@@ -10,3 +10,38 @@ Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
+
+## 2026-12-19 — By 2026-12-27 the core must be finished well (site, map, shop search, tenant cabinet). Analytics and other features come later; supersedes the scope entry below
+Why: The stakeholder answered #16: analytics and other features are added later, and the core must be finished fully by the date. The Telegram bot and admin panel are not named as core, so their status is open (OPEN_QUESTIONS #17). The date stays 2026-12-27.
+Rejected: Keeping the full MVP (bot, admin panel, analytics) for the date. It conflicts with the 8 days left and with the stakeholder's wish for a polished core.
+Revisit when: The stakeholder answers #17, or the core is not done by the date.
+
+## 2026-12-19 — Tenant data appears on the site immediately for now; the code must support both modes (immediate publish and admin approval)
+Why: The developer decided (answering OPEN_QUESTIONS #13): this question will be settled with the stakeholder later. Until then, data is published immediately, which is the simpler path for the 27-December core. The developer also asked that the code handle both modes, so switching later is a config change, not a rewrite.
+Rejected: Building only the approval flow now. It adds admin work that may not be needed, and the stakeholder has not decided yet.
+Revisit when: The stakeholder answers #13. Then we choose the mode and set the config value, and update this entry.
+
+## 2026-12-19 — The 2026-12-27 core includes a simple Telegram bot (search and contacts) and a simple admin panel (data entry only); analytics is later. Supersedes the core-only entry above for the bot and admin parts
+Why: The stakeholder answered #17 with "A": the bot and the admin panel are part of the core, in a simple version. Analytics and other features are later (#16). Work for the date: site, map, shop search, tenant cabinet, simple bot, simple admin. The volume is large for 8 days; this is a risk we must report.
+Rejected: Full bot features and a full admin panel (approval flows, roles, audit log) by the date. They are not part of the simple version.
+Revisit when: The stakeholder moves the date, or we cannot finish the simple versions by the date (then the cut list is discussed with the stakeholder).
+
+## 2026-12-19 — Scope for 2026-12-27 is the full MVP including the Telegram bot and admin panel (supersedes the open option in the entry below)
+Why: The stakeholder answered #15: all functions must be launched by 27 December, including the core site, map, shop search, tenant cabinet, Telegram bot and admin panel. Analytics is not named yet (OPEN_QUESTIONS #16). The date does not move. This is a scope and time risk, not a settled plan.
+Rejected: Shrinking the scope without the stakeholder's approval.
+Revisit when: The stakeholder moves the date or removes modules (#16 is the first candidate).
+
+## 2026-12-19 — The stakeholder asked for the full MVP (option C) for the 2026-12-27 date; this conflicts with the time and is open (OPEN_QUESTIONS #15)
+Why: The stakeholder answered question #14 with "C": all TZ modules (Telegram bot, admin panel, analytics) by 27 December. The TZ itself estimates 8–12 weeks for that scope, and 27 December is about 8 days away. Both cannot be true, so the scope or the date must change.
+Rejected: Choosing option A (demo) on our own. The stakeholder's answer decides the goal; we must ask which part to cut or which date to move.
+Revisit when: The stakeholder answers #15 (new date, or a smaller scope).
+
+## 2026-12-19 — Tenants manage their own shop data through a web cabinet, not a Telegram bot
+Why: The developer answered (brainstorm 01, question 4): each tenant enters products, prices and services in a personal cabinet and runs the shop itself. The bot stays a buyer-facing tool (search, contacts, map). This answers OPEN_QUESTIONS #1, which the TZ and the voice message described differently.
+Rejected: Telegram bot for tenant data entry. It is harder to show product lists and prices in a structured way, and the TZ mentions the cabinet in section 5.
+Revisit when: Tenants say they cannot use a web form on a phone, or the mall decides that tenants should only use the bot.
+
+## 2026-12-19 — Final delivery deadline is 2026-12-27, which replaces the TZ timeline of 8–12 weeks
+Why: The developer gave the deadline (brainstorm 01, question 5). It is about 8 days from today, so the TZ schedule (section 10, 8–12 weeks) cannot be met. MVP scope must be cut to what can be finished and tested by that date.
+Rejected: Keeping the full TZ MVP. It would not finish by the deadline. Splitting into more stages after the deadline is still open.
+Revisit when: The stakeholder gives a different deadline, or confirms that 27 December is only a demo date, not the full launch.
