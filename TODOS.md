@@ -1,5 +1,5 @@
 ## Now
-Phase 0: the template is forked, nothing started yet. Next step: choose a project in projects/ and start Phase 1 (brainstorm) with the AI.
+Phase 1 (mall-portal, deadline 2026-12-27). Brainstorm 01 done; PRD partly filled (F1–F13, goals, personas). Next: close OPEN_QUESTIONS #2–#14 with the stakeholder, then finish the PRD and commit.
 
 ## Open
 - [ ] Choose a project (projects/SUGGESTED_PROJECTS.md)
