@@ -88,6 +88,15 @@ Mahsulotda AI ishlatilmaydi (TZ da ko'rsatilmagan). Shu sababli bu bo'lim bo'sh.
 - Directus litsenziyasi (agar Payload o'rniga ko'rilsa).
 - Vercel Pro narxi va o'rnatish sharti.
 
+## 6. Ochiq tekshiruvlar natijasi (2026-12-20)
+
+> Stack qarori o'zgardi (Django + aiogram, `decisions.md`). Shu sababli quyidagilarning ayrimlari endi kerak emas, lekin fakt sifatida qoldirildi.
+
+- **Vercel Hobby:** rasmiy hujjat: Hobby faqat noncommercial, shaxsiy foydalanish uchun. Tijorat uchun Pro yoki Enterprise. Shubhali bo'lsa Vercel support'ga murojaat. Jamoa forumidagi javoblar rasmiy emas. Ichki, daromad keltirmaydigan biznes vositalari bo'yicha rasmiy javob topilmadi. Manba: https://vercel.com/docs/plans/hobby ; https://vercel.com/docs/limits/fair-use-guidelines. **Holat:** Django loyihasi uchun Vercel dolzarb emas, hosting phase 5 da tanlanadi.
+- **Supabase (bepul tarif):** har bir faol loyihaning bazasi 500 MB gacha (pricing sahifasi). Bepul loyiha kam faollikdan keyin pauzaga tushadi, Supabase ogohlantirish emaili yuboradi. Bepul tarifda 2 ta faol loyiha. Pullik tarifdagi loyiha pauzaga tushmaydi. Manba: https://supabase.com/pricing ; https://supabase.com/docs/guides/platform/free-project-pausing. **Xavf:** 27-dekabr demo paytida bepul loyiha pauzada bo'lishi mumkin. Bu hosting qarorida hisobga olinadi.
+- **Directus litsenziyasi:** BSL 1.1 da $5 mln dan kam daromadli tashkilotlar uchun bepul deb yozilgan. Keyinroq Directus MSCL va "Innovation Grant" modeliga o'tganini e'lon qildi: daromad <$5 mln va xodimlar <50 bo'lsa, to'liq platforma bepul. Qachon kuchga kirgani aniq emas. Manbalar: https://directus.io/blog/why-we-are-relicensing-directus ; https://directus.io/blog/directus-v12-license-change. **Holat:** Directus tanlanmadi (Django admin), shuning uchun dolzarb emas.
+- **react-floor-map:** npm README pkgstats mirror'da topildi (v1.0.3). Peer dependency: react, react-dom, lucide-react, motion, react-markdown. Maqsad: maktablar, tadbirlar, savdo markazlari. Rasmiy GitHub repo, litsenziya va relizlar tarixi tasdiqlanmadi. Manba: https://www.pkgstats.com/pkg:@chakkun1121/react-floor-map. **Holat:** xarita qarori keyinga qoldirilgan (OPEN_QUESTIONS #19), shuning uchun hozir tekshirish shart emas.
+
 ## Manbalar
 
 - Telegram Mini Apps: https://core.telegram.org/bots/webapps — tekshirildi 2026-12-19 (qidiruv natijasi orqali)
