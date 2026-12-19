@@ -26,6 +26,21 @@ Why: The stakeholder answered #17 with "A": the bot and the admin panel are part
 Rejected: Full bot features and a full admin panel (approval flows, roles, audit log) by the date. They are not part of the simple version.
 Revisit when: The stakeholder moves the date, or we cannot finish the simple versions by the date (then the cut list is discussed with the stakeholder).
 
+## 2026-12-20 — Stack: Python + Django (site and admin), aiogram (Telegram bot), PostgreSQL. Supersedes the Next.js + Payload + grammY choice in docs/RESEARCH.md section 5
+Why: The developer knows Django and wants one language for the site, the admin and the bot. Django has a ready admin panel (fits the simple admin in the 27-December core, OPEN_QUESTIONS #17). aiogram is an asyncio Telegram framework in Python (https://www.libhunt.com/compare-aiogram-vs-python-telegram-bot, not verified in detail). PostgreSQL is kept: it is the usual choice for Django and the TZ suggests it.
+Rejected: Next.js + Payload CMS. Strong option, but the developer does not know it, and 8 days is too short to learn it. grammY (Node.js) for the bot, because the stack would not be JavaScript.
+Revisit when: The developer finds Django slows the 27-December work, or the hosting cannot run Python (check in phase 5).
+
+## 2026-12-20 — Search data is entered by the admin in 3 languages (mandatory); no transliteration library is needed for search
+Why: The developer decided this. Each shop, product and service has a field per language, so search runs on the stored text. This removes the need for a lotin-kirill-type converter, which was the open point in RESEARCH.md section 2.3.
+Rejected: Automatic transliteration at search time (lotin-kirill or alifbo). It is less accurate for names and loanwords, and it adds work for the admin later.
+Revisit when: The stakeholder does not accept 3-language entry (OPEN_QUESTIONS #20), or the admin finds the entry too slow.
+
+## 2026-12-20 — The floor map is an open design topic; the developer will guess the approach and discuss it later
+Why: The developer said the map approach will be discussed in more detail later (OPEN_QUESTIONS #19). Until then, the research options (react-svg-pan-zoom and similar) are not chosen.
+Rejected: Choosing a map library now, before the stack and the time budget are settled.
+Revisit when: Phase 3 (architecture) starts. The map choice is needed for the stage plan.
+
 ## 2026-12-19 — Scope for 2026-12-27 is the full MVP including the Telegram bot and admin panel (supersedes the open option in the entry below)
 Why: The stakeholder answered #15: all functions must be launched by 27 December, including the core site, map, shop search, tenant cabinet, Telegram bot and admin panel. Analytics is not named yet (OPEN_QUESTIONS #16). The date does not move. This is a scope and time risk, not a settled plan.
 Rejected: Shrinking the scope without the stakeholder's approval.
