@@ -1,5 +1,5 @@
 ## Now
-Phase 1 (mall-portal, deadline 2026-12-27). Brainstorm 01 done; PRD partly filled (F1–F13, goals, personas). Next: close OPEN_QUESTIONS #2–#14 with the stakeholder, then finish the PRD and commit.
+Phase 2 (Research) on branch `phase/2-research`: RESEARCH.md done, pushed. Next: confirm the stack (Next.js + Payload + Postgres, grammY bot) and the Vercel Hobby conflict with the user, then write ARCHITECTURE.md and STAGES.md (phase 3). Deadline 2026-12-27.
 
 ## Open
 - [ ] Choose a project (projects/SUGGESTED_PROJECTS.md)
