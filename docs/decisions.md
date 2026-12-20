@@ -26,6 +26,16 @@ Why: The stakeholder answered #17 with "A": the bot and the admin panel are part
 Rejected: Full bot features and a full admin panel (approval flows, roles, audit log) by the date. They are not part of the simple version.
 Revisit when: The stakeholder moves the date, or we cannot finish the simple versions by the date (then the cut list is discussed with the stakeholder).
 
+## 2026-12-20 — Authentication: Django built-in auth with groups for roles (no third-party auth package, 2FA later)
+Why: Django's auth, groups and permissions cover the roles in ARCHITECTURE section 4 (content manager, tenant). This is the least code for 27 December. 2FA is required by the TZ (section 7) but is not in the 27-December core (OPEN_QUESTIONS #22).
+Rejected: django-allauth and other auth packages: more setup and more to learn in 7 days, and the core needs only passwords. 2FA now: adds a second login flow before the core works.
+Revisit when: The stakeholder requires 2FA for launch (#22), or social login is requested.
+
+## 2026-12-20 — Stage plan: seven stages from 2026-12-20 to 2026-12-27 (version 0.1.0 to 1.0.0), accepted as a risk
+Why: The 27-December core (site, map, search, tenant cabinet, simple bot, simple admin) must fit in 7 days. STAGES.md splits it into stages of 0.5 to 1.5 days. The plan is tight: if stage 0.5.0 slips, the bot (0.6.0) is cut to a minimal version, agreed with the stakeholder.
+Rejected: A longer plan. The date is fixed by the stakeholder (OPEN_QUESTIONS #15). Dropping the map or the cabinet: they are in the core.
+Revisit when: Any stage misses its definition of done by more than one day.
+
 ## 2026-12-20 — Stack: Python + Django (site and admin), aiogram (Telegram bot), PostgreSQL. Supersedes the Next.js + Payload + grammY choice in docs/RESEARCH.md section 5
 Why: The developer knows Django and wants one language for the site, the admin and the bot. Django has a ready admin panel (fits the simple admin in the 27-December core, OPEN_QUESTIONS #17). aiogram is an asyncio Telegram framework in Python (https://www.libhunt.com/compare-aiogram-vs-python-telegram-bot, not verified in detail). PostgreSQL is kept: it is the usual choice for Django and the TZ suggests it.
 Rejected: Next.js + Payload CMS. Strong option, but the developer does not know it, and 8 days is too short to learn it. grammY (Node.js) for the bot, because the stack would not be JavaScript.

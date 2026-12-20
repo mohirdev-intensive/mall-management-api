@@ -45,7 +45,7 @@
 - [ ] ASSUMPTION: vanilla JS. OPEN #19 bo'yicha o'zgarsa, shu bosqichda almashtiriladi.
 **DoD:** telefonda xaritada to'g'ri do'kon ajraladi; tag `v0.4.0`.
 
-## Stage 5 — Ijarachi kabineti · 0.5.0 (6-kun, 2026-12-26 pastki)
+## Stage 5 — Ijarachi kabineti · 0.5.0 (6-kun, 2026-12-26)
 **Maqsad:** Ijarachi o'z do'konini o'zi yuritadi.
 **Vazifalar:**
 - [ ] Login, group `tenant`, faqat o'z do'koni
