@@ -1,31 +1,100 @@
 # Arxitektura
 
-> Faza 3 da to'ldiriladi (`RESEARCH.md` asosida). Har bir muhim tanlov `decisions.md` ga yoziladi.
+> Faza 3. Asos: `docs/RESEARCH.md` va `docs/decisions.md`. Har bir muhim tanlov `decisions.md` da.
+> Holat: 2026-12-20. Bu loyiha 27-dekabrgacha asosiy qism bilan chegaralangan (OPEN_QUESTIONS #15, #17).
 
 ## 1. Umumiy ko'rinish
+
 ```mermaid
 flowchart LR
-  User[Foydalanuvchi] --> FE[Frontend]
-  FE --> BE[Backend / API]
-  BE --> DB[(Database)]
+  Xaridor[Xaridor: telefon/kompyuter] --> Site[Django sayt: shablonlar + SVG xarita]
+  Xaridor --> Bot[Telegram bot: aiogram]
+  Ijarachi[Ijarachi] --> Kabinet[Kabinet: Django views]
+  Admin[Markaz admin] --> AdminPanel[Django admin]
+  Site --> DB[(PostgreSQL)]
+  Bot --> DB
+  Kabinet --> DB
+  AdminPanel --> DB
+  Telegram[Telegram API] <--> Bot
 ```
 
-## 2. Stack
-| Qatlam | Texnologiya | Qaror (decisions.md) |
+Bitta Django loyiha, bitta ma'lumotlar bazasi. Bot alohida jarayon (aiogram), lekin bir xil modellarni o'qiydi.
+
+## 2. Komponentlar
+
+| Komponent | Vazifa | Texnologiya | Qaror |
+|---|---|---|---|
+| Sayt | Bosh sahifa, katalog, qidiruv, do'kon kartochkasi, qavat xaritasi | Django templates + oz CSS, ozgina JS (xarita) | `decisions.md` 2026-12-20 |
+| Kabinet | Ijarachi o'z do'konini kiritadi va tahrirlaydi | Django views + forms, guruh (group) asosida ruxsat | ARCHITECTURE 4-bo'lim |
+| Admin | Do'konlar, qavatlar, kategoriyalar, akciyalar, foydalanuvchilar | Django admin (sodda) | 2026-12-20 |
+| Bot | Qidiruv, do'kon kartochkasi, aloqa, akciyalar | aiogram (Python) | 2026-12-20 |
+| Ma'lumot | Barcha ma'lumot | PostgreSQL | 2026-12-20 |
+| Xarita | Qavat SVG, do'konni bosish va ajratish | ASSUMPTION: oddiy SVG + vanilla JS. OPEN_QUESTIONS #19 da muhokama | keyinga qoldirilgan |
+
+## 3. Ma'lumot modeli (asosiy)
+
+```mermaid
+erDiagram
+  FLOOR ||--o{ SHOP : "joylashgan"
+  CATEGORY ||--o{ SHOP : "turkum"
+  SHOP ||--o{ ITEM : "mahsulot/xizmat"
+  SHOP ||--o{ PROMOTION : "akciya"
+  USER ||--o| SHOP : "ijarachi (kabinet)"
+```
+
+| Model | Maydonlar (asosiy) | Izoh |
 |---|---|---|
-| Frontend | | |
-| Backend | | |
-| Database | | |
-| Hosting | | |
-| Auth | | |
+| Floor | number, name, map_svg (fayl), `ordering` | Qavat rejasi |
+| Category | slug, name_uz_lat, name_uz_cyr, name_ru | Erkaklar, ayollar, poyabzal, kosmetika... |
+| Shop | name_uz_lat, name_uz_cyr, name_ru, description_* (3 til), floor, zone_id (SVG id), category, phone, telegram, hours, photo, owner (User), is_published | 3 tilda kiritish majburiy (#18, #20) |
+| Item | shop, kind (product/service), name_* (3 til), price (ixtiyoriy), is_available | Mahsulot yoki xizmat |
+| Promotion | shop, title_* (3 til), starts_at, ends_at, banner | Muddati o'tsa chiqmaydi |
 
-## 3. Ma'lumotlar modeli
-<Asosiy jadvallar/entitylar va ular orasidagi bog'lanish.>
+**Qidiruv:** ma'lumot 3 tilda kiritiladi, shuning uchun qidiruv saqlangan matnda oddiy `icontains` bilan ishlaydi. Transliteratsiya kutubxonasi kerak emas (`decisions.md` 2026-12-20). PostgreSQL ning `pg_trgm` kengaytmasi keyinga qoldiriladi.
 
-## 4. Asosiy oqimlar (flows)
-<Masalan: ro'yxatdan o'tish, mahsulot qidirish, admin kontent qo'shishi.>
+## 4. Rollar va ruxsatlar
 
-## 5. Xavfsizlik
-<Auth, rollar, maxfiy ma'lumotlar, .env.>
+| Rol | Nima qila oladi | Qanday amalga oshiriladi |
+|---|---|---|
+| Superadmin | Hammasi | Django superuser |
+| Kontent-menejer (markaz) | Qavat, kategoriya, do'konlarni kiritish va tahrirlash | Django group `content_manager` + admin |
+| Ijarachi | Faqat o'z do'koni, mahsulot, xizmat, akciya | Group `tenant`; `Shop.owner = request.user` tekshiruvi |
+| Analitik | Hisobotlar | Keyingi bosqich (analitika keyin, OPEN #16) |
 
-## 6. Papkalar tuzilmasi
+**Auth:** Django built-in auth (parol). 2FA TZ §7 da talab qilingan, lekin 27-dekabr uchun kiritilmadi: ASSUMPTION, OPEN_QUESTIONS #22 (dasturchi).
+
+## 5. Asosiy oqimlar
+
+**a) Xaridor do'konni qidiradi**
+1. Qidiruv so'rovi (til bo'yicha ham, bo'lmasa hammasi) → `Shop` filtr (`icontains`, kategoriya, qavat).
+2. Natija ro'yxati → do'kon kartochkasi.
+3. Kartochkada "Xaritada ko'rish" → qavat SVG, `zone_id` bo'yicha do'kon ajratiladi.
+
+**b) Ijarachi o'z do'konini yangilaydi**
+1. Login → kabinet → o'z `Shop` ini ochadi (boshqaning do'koni 404).
+2. Mahsulot/akciya qo'shadi.
+3. Saqlash: `TENANT_PUBLISH_MODE`ga qarab: `immediate` → darhol chiqadi; `approval` → `is_published=False` holatda admin tasdiqlaydi (hozir `immediate`, `decisions.md` 2026-12-20).
+
+**c) Bot foydalanuvchisi**
+1. `/start` → til tanlash (uz-lat, uz-cyr, ru).
+2. Menyu: "Do'kon topish", "Akciyalar", "Aloqa", "Manzil".
+3. Qidiruv matni → `Shop` natijalari (tugma bilan kartochka).
+
+## 6. Muhim talablar (TZ dan)
+
+- Mobil birinchi (360 px). Xarita telefonda bosiladi.
+- HTTPS, rolga asoslangan kirish, kirish ma'lumotlarini tekshirish (Django forms, ORM: SQL injection yo'q).
+- Telefon/Telegram ID faqat ijarachi aloqa ma'lumoti sifatida (OPEN #7).
+- Maxfiy sozlamalar `.env` da, kodda yo'q (AGENTS.md §7).
+- Rate limit: login formasi uchun (AGENTS.md §7: rate limiting). Kutubxona keyin tanlanadi.
+- Testlar: qidiruv, ruxsat (ijarachi boshqa do'konni o'zgartira olmaydi), akciya muddati, til.
+
+## 7. Hosting va joylashtirish
+
+Hosting hali tanlanmagan: OPEN_QUESTIONS #21. Vercel Hobby tijorat uchun emas (rasmiy), Supabase bepul bazasi pauzaga tushishi mumkin. 27-dekabr uchun ishlaydigan demo kerak. Tanlov 5-fazada (Ship), lekin demo uchun 7-bosqichda kerak bo'ladi.
+
+## 8. Ochiq masalalar (arxitektura)
+
+- Xarita: react-svg-pan-zoom yoki oddiy SVG (OPEN #19).
+- Telegram bot: webhook yoki polling (ASSUMPTION: polling, sodda; deploy paytida qayta ko'rib chiqiladi).
+- Admin tasdiq rejimi (OPEN #13, sozlama tayyor).
