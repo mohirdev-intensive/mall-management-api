@@ -11,6 +11,52 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Stack changed: backend Django REST Framework, frontend React (TypeScript), database PostgreSQL. The site is no longer Django templates. Supersedes the 2026-12-20 stack entry
+Why: The developer decided this. The API is separated from the frontend, and the React frontend suits the interactive map, the site design and the mobile use. The Django admin panel is enough for the admin (mobile-friendly), so no React admin is built.
+Rejected: Django templates for the site (the previous decision, now replaced). Next.js (rejected on 2026-12-20).
+Revisit when: The 27-December schedule cannot hold the React and DRF work (Stage 1-4 are at risk). Then the scope or date is discussed with the stakeholder, not the stack changed silently.
+Consequence: React and DRF are new to the developer. The API and the auth between React and Django need a stage of their own.
+
+## 2026-12-21 — 2FA moves to the next stage (after 27 December). Supersedes the 2026-12-21 2FA entry below
+Why: The developer decided this, and asked not to reconsider it. The admin uses the Django admin panel, and the 27-December core is already large with the React frontend.
+Rejected: 2FA in the core (the earlier decision). Its risk to the date is now removed.
+Revisit when: The stakeholder requires 2FA before launch (OPEN #22 stays as a note), or the next stage starts.
+
+## 2026-12-21 — The marketplace is not cut: cart, orders and order status in the tenant cabinet all stay in the 27-December MVP. Supersedes the cut option in the bot entry below
+Why: The developer said the marketplace must be in the MVP (OPEN #12). Only the bot is made minimal. Order status in the cabinet is part of Stage 5b and is not moved out. The developer will send a file describing how the bot and the map work, which will be the basis for the next stage plan.
+Rejected: Cutting order status from the cabinet (the first option considered), because the developer wants the full marketplace.
+Revisit when: Stage 5b is not done by 2026-12-26. Then the date is discussed with the stakeholder (OPEN #15), not the scope cut silently.
+
+## 2026-12-21 — The Telegram bot is minimal for 27 December (search, shop card, contacts, language choice); 2FA stays in the core. Supersedes the bot scope of the 2026-12-19 entry
+Why: The developer decided this to free time for the marketplace (Stage 5b, OPEN #12) inside the 6 remaining days. 2FA is a TZ §7 security requirement, so it stays. The minimal bot is: /start, language choice (uz, ru, en), shop search by text, shop card with address and contact button. Promotions and marketplace features are not in the bot for now. This scope is an ASSUMPTION for the developer to confirm.
+Rejected: Dropping 2FA to save time (it is a TZ security requirement). Dropping the marketplace (the developer decided it is MVP).
+Revisit when: Stage 5b cannot finish by 2026-12-26; then the marketplace cut list is agreed with the stakeholder.
+
+## 2026-12-21 — Marketplace MVP: products, cart and orders; each shop runs its own sales. Delivery and payment come later, but the design must allow them without rework. Settles the open functions of the entry below
+Why: The developer decided (OPEN_QUESTIONS #12). Marketplace is one shared platform (like Uzum Market): each shop has its own storefront and manages its own sales. MVP needs products, cart and orders. Delivery and payment (Click/Payme, OPEN #6) are a later stage. The developer asked that the MVP data model does not need rewriting when they are added (ARCHITECTURE.md section 3.1: Order per shop, status field, provider hooks).
+Rejected: A single shared order for all shops (a cart with mixed shops produces one Order per shop instead). Building payment now (#6 is not confirmed by the stakeholder, and the date is 6 days away).
+Revisit when: The stakeholder answers #6, or the marketplace stage does not fit the 27-December plan (STAGES.md needs a re-split; the cut list is agreed with the stakeholder).
+
+## 2026-12-21 — The marketplace (tenant sales) is part of the MVP; the exact functions (cart, payment, delivery, order) are not yet decided
+Why: The developer decided this (OPEN_QUESTIONS #12). This reverses the 2026-12-20 assumption that marketplace is not in the MVP. It is the largest scope item, and 6 days are left. Online payment is open with the stakeholder (#6), so the payment part depends on that answer.
+Rejected: Keeping only a link from the portal to the tenant. This was the previous assumption, now replaced by the developer's decision.
+Revisit when: The functions are listed (cart and order only, or payment too). If the scope does not fit 27 December, the cut list is agreed with the stakeholder. STAGES.md needs a marketplace stage before this is built.
+
+## 2026-12-21 — 2FA is included in the 2026-12-27 core (supersedes "2FA later" in the 2026-12-20 authentication entry)
+Why: The developer decided this (OPEN_QUESTIONS #22). TZ §7 requires 2FA for the admin, and the developer wants it in the core. This adds a second login step to Stage 5 (tenant login) and the admin login. The risk to 27 December is noted in STAGES.md.
+Rejected: Adding 2FA after 27 December. It is a security requirement in the TZ, and the developer chose to include it now.
+Revisit when: The 2FA work (TOTP or similar) does not finish by 2026-12-26, then it is moved out and this is recorded.
+
+## 2026-12-21 — Site languages are uz, ru and en; admin input languages are 4 (uz Latin, uz Cyrillic, ru, en). Supersedes the 3-language mandatory entry of 2026-12-20
+Why: The developer decided this (OPEN_QUESTIONS #11 and #18). English was added for foreign guests. Which admin languages are mandatory, and whether English entry is mandatory, is still open (OPEN_QUESTIONS #20).
+Rejected: Only 3 languages (uz, ru and one more). The developer chose the 4-language set.
+Revisit when: The stakeholder answers #20 (which languages are mandatory). Search and admin forms may need changes.
+
+## 2026-12-21 — The 27-December demo runs on the developer's existing DigitalOcean server; the real (live) hosting is decided later with the stakeholder
+Why: The developer already runs small projects on a DigitalOcean server with Docker and Linux (OPEN_QUESTIONS #21). A demo there is the fastest way to test deployment before the date. Where to host the real product, and at what cost, is for the stakeholder talk.
+Rejected: Choosing a new PaaS now. The price and the free-tier limits are not checked yet, and the developer already has a working server.
+Revisit when: The stakeholder talk decides the live hosting, or the demo server cannot run Django and PostgreSQL.
+
 ## 2026-12-19 — By 2026-12-27 the core must be finished well (site, map, shop search, tenant cabinet). Analytics and other features come later; supersedes the scope entry below
 Why: The stakeholder answered #16: analytics and other features are added later, and the core must be finished fully by the date. The Telegram bot and admin panel are not named as core, so their status is open (OPEN_QUESTIONS #17). The date stays 2026-12-27.
 Rejected: Keeping the full MVP (bot, admin panel, analytics) for the date. It conflicts with the 8 days left and with the stakeholder's wish for a polished core.

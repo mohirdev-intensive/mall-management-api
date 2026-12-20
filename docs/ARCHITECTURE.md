@@ -18,18 +18,19 @@ flowchart LR
   Telegram[Telegram API] <--> Bot
 ```
 
-Bitta Django loyiha, bitta ma'lumotlar bazasi. Bot alohida jarayon (aiogram), lekin bir xil modellarni o'qiydi.
+Bitta Django loyiha (API + admin), bitta PostgreSQL. React frontend alohida loyiha, API orqali ishlaydi. Bot alohida jarayon (aiogram), lekin bir xil modellarni o'qiydi.
 
 ## 2. Komponentlar
 
 | Komponent | Vazifa | Texnologiya | Qaror |
 |---|---|---|---|
-| Sayt | Bosh sahifa, katalog, qidiruv, do'kon kartochkasi, qavat xaritasi | Django templates + oz CSS, ozgina JS (xarita) | `decisions.md` 2026-12-20 |
+| Frontend (sayt) | Bosh sahifa, katalog, qidiruv, do'kon kartochkasi, qavat xaritasi, dizayn | React + TypeScript (Vite), SVG xarita | `decisions.md` 2026-12-21 |
+| API | Frontend va bot uchun ma'lumot | Django REST Framework | `decisions.md` 2026-12-21 |
 | Kabinet | Ijarachi o'z do'konini kiritadi va tahrirlaydi | Django views + forms, guruh (group) asosida ruxsat | ARCHITECTURE 4-bo'lim |
-| Admin | Do'konlar, qavatlar, kategoriyalar, akciyalar, foydalanuvchilar | Django admin (sodda) | 2026-12-20 |
+| Admin | Do'konlar, qavatlar, kategoriyalar, akciyalar, foydalanuvchilar | Django admin (mobilda ham ishlaydi). React admin yo'q | 2026-12-21 |
 | Bot | Qidiruv, do'kon kartochkasi, aloqa, akciyalar | aiogram (Python) | 2026-12-20 |
 | Ma'lumot | Barcha ma'lumot | PostgreSQL | 2026-12-20 |
-| Xarita | Qavat SVG, do'konni bosish va ajratish | ASSUMPTION: oddiy SVG + vanilla JS. OPEN_QUESTIONS #19 da muhokama | keyinga qoldirilgan |
+| Xarita | Qavat SVG, do'konni bosish va ajratish | React komponenti, SVG. Kutubxona OPEN_QUESTIONS #19 da | ochiq |
 
 ## 3. Ma'lumot modeli (asosiy)
 
@@ -50,6 +51,17 @@ erDiagram
 | Item | shop, kind (product/service), name_* (3 til), price (ixtiyoriy), is_available | Mahsulot yoki xizmat |
 | Promotion | shop, title_* (3 til), starts_at, ends_at, banner | Muddati o'tsa chiqmaydi |
 
+### 3.1 Marketplace (savat va buyurtma, F14)
+
+| Model | Maydonlar (asosiy) | Izoh |
+|---|---|---|
+| Cart | user (yoki session), created_at | Bir foydalanuvchi uchun bitta savat |
+| CartItem | cart, item (Item), quantity | Bir savatda turli do'konlar mahsuloti bo'lishi mumkin |
+| Order | number, user (yoki telefon), status, total, created_at | Bitta buyurtma = bitta do'kon. Savatni checkout qilganda do'konga qarab bir nechta Order yaratiladi |
+| OrderItem | order, item, name_snapshot, price_snapshot, quantity | Narx va nom buyurtma paytidagi qiymatda saqlanadi |
+
+**Kengaytirish uchun tayyorlik (keyingi bosqich):** `Order.status` holatlari (new, confirmed, delivered, cancelled) oldindan belgilanadi. To'lov va yetkazib berish uchun alohida interfeys (`PaymentProvider`, `DeliveryProvider`) keyin qo'shiladi, hozir faqat nuqta (hook) sifatida joy qoldiriladi. Bu `decisions.md` 2026-12-21 qaroriga kiradi.
+
 **Qidiruv:** ma'lumot 3 tilda kiritiladi, shuning uchun qidiruv saqlangan matnda oddiy `icontains` bilan ishlaydi. Transliteratsiya kutubxonasi kerak emas (`decisions.md` 2026-12-20). PostgreSQL ning `pg_trgm` kengaytmasi keyinga qoldiriladi.
 
 ## 4. Rollar va ruxsatlar
@@ -61,7 +73,7 @@ erDiagram
 | Ijarachi | Faqat o'z do'koni, mahsulot, xizmat, akciya | Group `tenant`; `Shop.owner = request.user` tekshiruvi |
 | Analitik | Hisobotlar | Keyingi bosqich (analitika keyin, OPEN #16) |
 
-**Auth:** Django built-in auth (parol). 2FA TZ §7 da talab qilingan, lekin 27-dekabr uchun kiritilmadi: ASSUMPTION, OPEN_QUESTIONS #22 (dasturchi).
+**Auth:** Django built-in auth (parol). 2FA TZ §7 talabi bo'yicha keyingi bosqichda (dasturchi qarori, 2026-12-21, OPEN_QUESTIONS #22).
 
 ## 5. Asosiy oqimlar
 

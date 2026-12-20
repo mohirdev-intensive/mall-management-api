@@ -43,8 +43,9 @@ Manba belgilari: **TZ §n** = `projects/mall-portal/inputs/tz/TZ_UZ_RU.md` bo'li
 | F11 | Adaptiv dizayn: 360 px dan telefon, planshet va kompyuterda to'liq ishlaydi | Must | V2; TZ §8 |
 | F12 | Telegram Mini App ichida xarita ochiladi (yoki mobil veb-sahifa) | Should | TZ §4 |
 | F13 | Minimalistik, premium ko'rinish: haqiqiy foto va dron videosi. Video materiali buyurtmachidan keladi | Should | V1, V3; TZ §2 |
+| F14 | Marketplace (umumiy platforma, Uzum Market kabi): har bir do'kon o'z mahsulotlari, savdosi va buyurtmalarini o'zi yuritadi. MVP: mahsulotlar, savat, buyurtma. Yetkazib berish va to'lov integratsiyasi keyingi bosqich, lekin tizim ularga tayyor bo'lishi kerak | Must | Buyurtmachi (2026-12-21, dasturchi qarori); OPEN #12 |
 
-**ASSUMPTION:** MVP ro'yxati faqat TZ dagi "Majburiy MVP" jadvaliga asoslangan. Ovozli xabarlardagi marketplace, onlayn buyurtma va to'lov (Click/Payme) MVPga kirmaydi (TZ §9 — 2–3-bosqich).
+**ASSUMPTION:** MVP ro'yxati TZ dagi "Majburiy MVP" jadvaliga asoslangan. Marketplace (F14) MVP ga kiradi, lekin faqat mahsulot, savat va buyurtma. Yetkazib berish va to'lov (Click/Payme) keyingi bosqichga qoldi (TZ §9; OPEN #6 hali buyurtmachi tomonidan tasdiqlanmagan).
 
 ## 6. Nofunksional talablar
 <Tezlik, foydalanuvchilar soni, xavfsizlik, til(lar), mobil, SEO, accessibility.>

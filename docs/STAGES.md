@@ -52,20 +52,32 @@
 - [ ] Mahsulot/xizmat/akciya qo'shish va tahrirlash
 - [ ] `TENANT_PUBLISH_MODE` (immediate/approval)
 - [ ] Ruxsat testi: boshqa do'konni o'zgartirib bo'lmaydi
+- [ ] 2FA keyingi bosqichda (2026-12-21 qarori, OPEN #22), bu stage ga kirmaydi
 **DoD:** ruxsat testi o'tadi; tag `v0.5.0`.
 
-## Stage 6 — Telegram bot (sodda) · 0.6.0 (6–7-kun, 2026-12-26)
-**Maqsad:** Bot qidiruv va aloqani beradi.
+## Stage 5b — Marketplace: mahsulot, savat, buyurtma (REJALASHTIRILMAGAN)
+**Maqsad:** Xaridor savatga mahsulot qo'shadi va buyurtma beradi; har bir do'kon o'z buyurtmalarini ko'radi.
 **Vazifalar:**
-- [ ] aiogram, `/start`, til tanlash
-- [ ] Menyu: do'kon topish, akciyalar, aloqa, manzil
-- [ ] Qidiruv matni → natija
-**DoD:** botda do'kon topiladi; tag `v0.6.0`.
+- [ ] Cart, CartItem, Order, OrderItem modellari (ARCHITECTURE 3.1); Order.status
+- [ ] Savat sahifasi, checkout: savatdagi do'konlar bo'yicha bir nechta Order
+- [ ] Ijarachi kabinetida buyurtmalar ro'yxati va status o'zgartirish
+- [ ] Testlar: boshqa do'kon buyurtmasini ko'rib bo'lmaydi; narx snapshot
+**DoD:** buyurtma yaratiladi va do'kon kabinetida ko'rinadi; tag `v0.5.1` (yoki kelishilgan versiya).
+**Eslatma:** marketplace to'liq qoladi (2026-12-21 qarori): savat, buyurtma, kabinetda buyurtma holati. Muddat xavfi yuqori. Agar 5b 2026-12-26 gacha tugamasa, muddat buyurtmachi bilan muhokama qilinadi (OPEN #15).
+
+## Stage 6 — Telegram bot (minimal) · 0.6.0 (6–7-kun, 2026-12-26)
+**Maqsad:** Bot do'kon qidiruvi va aloqa ma'lumotini beradi. Minimal versiya (2026-12-21 qarori, `decisions.md`).
+**Vazifalar:**
+- [ ] aiogram, `/start`, til tanlash (uz, ru, en)
+- [ ] Qidiruv matni → do'kon ro'yxati (nom, qavat, telefon)
+- [ ] Do'kon kartochkasi: manzil va aloqa tugmasi
+- [ ] Akciyalar va marketplace (savat/buyurtma) botda yo'q, keyingi bosqich
+**DoD:** botda do'kon topiladi va kartochka ochiladi; tag `v0.6.0`.
 
 ## Stage 7 — Tayyorlash va deploy · 1.0.0 (7–8-kun, 2026-12-27)
 **Maqsad:** Ishlaydigan demo, hujjatlar.
 **Vazifalar:**
 - [ ] Demo ma'lumot (namunaviy), skrinshotlar
-- [ ] Hosting (OPEN #21), `docs/DEPLOY.md`, rollback
+- [ ] Demo: mavjud DigitalOcean serverida (OPEN #21 qarori), `docs/DEPLOY.md`, rollback. Jonli hosting buyurtmachi bilan kelishiladi
 - [ ] README (haqiqiy holat), `TODOS.md` yopish
 **DoD:** jonli havola ishlaydi; `/health/` 200; tag `v1.0.0`.

@@ -1,12 +1,14 @@
 ## Now
-Phase 3 (Planning) on branch `phase/3-planning`: ARCHITECTURE and STAGES written. Next: confirm the stage plan with the developer, then Stage 1 (0.1.0) in Phase 4 (Build). Deadline 2026-12-27. Hosting (#21) and 2FA (#22) still open.
+Phase 3 (Planning): open questions reviewed on 2026-12-21. Decided: stack DRF + React (TS) + PostgreSQL, admin in Django only, 2FA after 27 December, 3 site languages (uz, ru, en), 4 admin input languages, demo on the existing DigitalOcean server. Next: rewrite STAGES.md for the new stack, then start Stage 1 (0.1.0). Deadline 2026-12-27.
 
 ## Open
+- [ ] Rewrite docs/STAGES.md for DRF + React (Stage 1 and 3-4 change), 2FA moved out
 - [ ] Confirm the stage plan and the 7-day risk with the developer
 - [ ] Stage 1 (0.1.0): Django project, PostgreSQL, `/health/`, i18n skeleton
-- [ ] Hosting for the demo (OPEN_QUESTIONS #21)
 - [ ] Map approach (OPEN_QUESTIONS #19), to discuss before Stage 4
-- [ ] Stakeholder: 3 languages (#20), analytics later (#16), bot and admin scope (#17)
+- [ ] Stakeholder: which admin languages are mandatory (#20)
+- [ ] Stakeholder: sales/promo approval (#5), online payment in MVP (#6), data collection (#7), existing systems (#8), photo/drone material (#9), real hosting and cost (#21)
+- [ ] Developer: fit Stage 5b (marketplace: cart, orders) into the 6-day plan. Bot is minimal, 2FA stays in core. Stage 5b still needs a cut (#12)
 
 ## Phases
 - [ ] 3. Planning: detailed PRD, docs/ARCHITECTURE.md, docs/STAGES.md, decisions, project README
