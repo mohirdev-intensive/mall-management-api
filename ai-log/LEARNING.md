@@ -61,3 +61,11 @@
 - **Muqobil:** Secret ni frontend orqali emas, backend API orqali ishlatish (shunday qilamiz).
 - **Tekshiruv savoli:** Nega frontend `.env` ga API kalit yozish xavfli? Shunday kalit qayerda saqlanishi kerak?
 - **Holat:** needs review
+
+## 2026-12-22 — Per-language columns versus a translation table
+- **Stage / faza:** Stage 2 (0.2.0) tayyorlik, Phase 4
+- **Qaror / vaziyat:** Har bir matn maydoni 4 ta ustunda saqlanadi: `name_uz_lat`, `name_uz_cyr`, `name_ru`, `name_en`. Hammasi majburiy. Tarjima jadvali keyingi versiyaga qoldirildi.
+- **Nega:** Bitta til ikkinchisiga tarjima qilinsa, ma'no o'zgarishi mumkin. Ustunlar sodda, Django admin bilan ishlaydi va qidiruvni bitta `icontains` bilan bajarish mumkin.
+- **Muqobil:** Alohida tarjima jadvali (`django-parler` kabi). Ko'p tilga kengaytirish oson, lekin model va admin murakkablashadi. Keyingi versiya uchun saqlab qo'yildi.
+- **Tekshiruv savoli:** Nega ustunlar nomida til kodi aniq bo'lishi kerak (`uz_lat` va `uz_cyr`)? Tarjima jadvali qachon foydali bo'ladi?
+- **Holat:** needs review
