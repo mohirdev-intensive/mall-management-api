@@ -11,6 +11,31 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Frontend and backend run on separate hosts: React on Netlify, Django API on DigitalOcean. CORS allows only the listed frontend origins. Supersedes the Vite proxy / one-domain entry below
+Why: The developer's hosting is fixed: the frontend on Netlify, the backend on the DigitalOcean server. The browser calls the API from another origin, so the API must send CORS headers for the Netlify origin. Development uses the same setup (Vite on localhost:5173 calls localhost:8000), so dev and production behave the same. Implemented with django-cors-headers 4.9.0; origins come from `DJANGO_CORS_ALLOWED_ORIGINS`. An empty list blocks all cross-origin calls. Checked: the listed origin gets `Access-Control-Allow-Origin`, another origin gets none (test in core/tests/test_health.py and curl).
+Rejected: One domain with nginx serving React and /api (the earlier plan, ASSUMPTION): does not match the chosen hosting. Vite proxy in development: it hides the cross-origin setup, so such bugs would appear only after deploy.
+Revisit when: The API and the site share one domain (then CORS can be dropped), or session login fails across the two sites (Stage 5 auth: cookie SameSite/Secure settings or token auth).
+
+## 2026-12-21 — The backend runs in Docker in development and production (docker-compose.yml: PostgreSQL 18 + the Django web image, served by gunicorn)
+Why: One command (`docker compose up --build`) starts the same stack for everyone, and the same Python 3.12 image and gunicorn server run locally and on DigitalOcean. The database runs from a versioned image with a named volume. Secrets stay out of the image: `.dockerignore` excludes `**/.env`, and `find /app -name ".env*"` in the built image finds 0 files. The container runs as the non-root user `app`.
+Rejected: Running Django directly on the host only (works, but differences between machines show up late). PostgreSQL in Docker with runserver on the host: possible, but then dev and production run different servers. Podman: not used; the DigitalOcean server runs Docker.
+Revisit when: Docker cannot run on the DigitalOcean server (check at Stage 1.0.0), or image rebuilds slow the daily work too much.
+
+## 2026-12-21 — Project layout: backend in src/backend/, frontend in src/frontend/, Docker and deploy files at the repo root (developer's request)
+Why: The developer asked for `src/` so that one repository holds two separately deployed apps (Netlify and DigitalOcean) with clear folders. The Docker build context is the repo root, because settings.py reads `VERSION` from the repo root (in the image: /app/VERSION).
+Rejected: Keeping `backend/` and `frontend/` at the root (the developer asked for src/). Two repositories: more setup work for a 6-day project.
+Revisit when: A second repository is needed (for example a separate bot repository or a team split).
+
+## 2026-12-21 — Backend uses Django 5.2 LTS (not 6.1, the newest release)
+Why: Stage 1 needs a stable base for 6 days of work and for the portfolio. Django 5.2 is an LTS release (long security support). Django 6.1.4 was the newest on PyPI on 2026-12-21, and newer non-LTS releases change more often. Checked with `pip index versions django`. Works with Python 3.12 (ARCHITECTURE section 2 says 3.12+; the system Python 3.14 was not used for the venv).
+Rejected: Django 6.1 (newest, non-LTS, more frequent changes). Django 6.0 (non-LTS).
+Revisit when: The next LTS line is needed, or a package we need does not support 5.2.
+
+## 2026-12-21 — Development: Vite proxies /api to Django; production: one domain (nginx) serves both, so no CORS setup
+Why: The browser sees one origin in development (port 5173 proxies /api to port 8000), so Django needs no CORS settings. In production, nginx serves the React build and forwards /api to Django on the same domain (STAGES Stage 7, ASSUMPTION).
+Rejected: django-cors-headers with two separate origins: more settings to get right, and one more package to learn in 6 days.
+Revisit when: The API is used by another domain (for example a separate mobile app), then CORS is added.
+
 ## 2026-12-21 — Stack changed: backend Django REST Framework, frontend React (TypeScript), database PostgreSQL. The site is no longer Django templates. Supersedes the 2026-12-20 stack entry
 Why: The developer decided this. The API is separated from the frontend, and the React frontend suits the interactive map, the site design and the mobile use. The Django admin panel is enough for the admin (mobile-friendly), so no React admin is built.
 Rejected: Django templates for the site (the previous decision, now replaced). Next.js (rejected on 2026-12-20).

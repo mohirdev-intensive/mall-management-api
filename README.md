@@ -2,10 +2,10 @@
 
 <p align="center">
   Onlayn portal: xaridor savdo markazidagi do'konni topadi, ijarachi o'z do'konini o'zi yuritadi.<br>
-  <sub>Versiya 0.0.0 (rejalashtirish) · Django · aiogram · PostgreSQL</sub>
+  <sub>Versiya 0.1.0 (Stage 1: poydevor) · Django · React · PostgreSQL · aiogram (rejada)</sub>
 </p>
 
-<p align="center"><b>Holat:</b> rejalashtirish bosqichi. Kod hali yozilmagan. Jonli havola 1.0.0 dan keyin.</p>
+<p align="center"><b>Holat:</b> Stage 1 (0.1.0): backend va frontend ulanishi tayyor. Do'konlar va xarita hali yo'q. Jonli havola 1.0.0 dan keyin.</p>
 
 ---
 
@@ -40,12 +40,34 @@ Hozir: rejalashtirish. Hujjatlar:
 
 ## Stack
 
-Python 3, Django, aiogram (Telegram bot), PostgreSQL. Qaror: `docs/decisions.md` (2026-12-20).
+Backend: Python 3.12, Django 5.2 LTS, Django REST Framework, PostgreSQL 18, Docker (gunicorn). Frontend: React, TypeScript, Vite. Telegram bot: aiogram (keyingi bosqich). Qarorlar: `docs/decisions.md` (2026-12-20 va 2026-12-21).
+
+Joylashuv: backend `src/backend/`, frontend `src/frontend/`. Joylashtirish: frontend Netlify da, backend DigitalOcean serverida Docker bilan (`docs/ARCHITECTURE.md` 7-bo'lim).
 
 ## Ishga tushirish
 
-Hali yo'q. 0.1.0 bosqichida (Stage 1) qo'shiladi. Bu bo'lim o'sha paytda yangilanadi.
+Kerak: Docker (Compose bilan) va Node.js 22+ (frontend uchun).
+
+```bash
+# 1. Sirlar: shablonlar nusxalanadi va to'ldiriladi (git ga tushmaydi)
+cp .env.example src/backend/.env                # DJANGO_SECRET_KEY, POSTGRES_* ni to'ldiring
+cp src/frontend/.env.example src/frontend/.env
+
+# 2. Backend + PostgreSQL (Docker, repo ildizida)
+docker compose up --build
+#   API:   http://localhost:8000/api/v1/health/
+#   Admin: http://localhost:8000/admin/
+
+# 3. Frontend (boshqa terminalda)
+cd src/frontend
+npm install
+npm run dev                                      # http://localhost:5173
+```
+
+Tekshirish: `http://localhost:5173` sahifasida `Status: ok` va versiya ko'rinishi kerak.
+
+Backend faqat Docker orqali ishlatiladi. Sabab: `docs/decisions.md` (2026-12-21).
 
 ## Talab qilingan sirlar
 
-Kodda parol yoki API kalit bo'lmaydi. Sozlamalar `.env` da (`.env.example` ga qarang, u 0.1.0 da qo'shiladi).
+Kodda parol yoki API kalit bo'lmaydi. Backend sirlari `src/backend/.env` da, frontend sozlamasi `src/frontend/.env` da (`VITE_API_BASE_URL`, ochiq qiymat). Shablonlar: `.env.example` va `src/frontend/.env.example` (qiymatlarsiz). `DJANGO_SECRET_KEY` bo'sh bo'lsa, Django ishga tushmaydi. `POSTGRES_PASSWORD` bo'sh bo'lsa, PostgreSQL konteyneri ishga tushmaydi.

@@ -103,7 +103,14 @@ erDiagram
 
 ## 7. Hosting va joylashtirish
 
-Hosting hali tanlanmagan: OPEN_QUESTIONS #21. Vercel Hobby tijorat uchun emas (rasmiy), Supabase bepul bazasi pauzaga tushishi mumkin. 27-dekabr uchun ishlaydigan demo kerak. Tanlov 5-fazada (Ship), lekin demo uchun 7-bosqichda kerak bo'ladi.
+Ikki alohida joy (decisions 2026-12-21):
+
+- **Frontend (React):** Netlify. Netlify "Base directory" = `src/frontend`; build `npm run build`, papka `dist`. Netlify da `VITE_API_BASE_URL` = API manzili (ochiq qiymat, sir emas).
+- **Backend (Django API + admin) va PostgreSQL:** DigitalOcean serveri, Docker da (`docker-compose.yml`). Ma'lumotlar volume da, sirlar serverdagi env faylda, git da emas.
+- **CORS:** `DJANGO_CORS_ALLOWED_ORIGINS` = Netlify sayt manzili. HTTPS da admin uchun `DJANGO_CSRF_TRUSTED_ORIGINS` = API manzili.
+- **ASSUMPTION (Stage 1.0.0 da tekshiriladi):** serverda HTTPS (TLS, reverse proxy), domen, zaxira nusxa (backup), rollback. Jonli hosting va narx buyurtmachi bilan kelishiladi (OPEN_QUESTIONS #21).
+
+Demo muddati 27-dekabr. Tanlov 5-fazada (Ship) yakunlanadi, lekin deploy 7-bosqichda (Stage 1.0.0) qilinadi.
 
 ## 8. Ochiq masalalar (arxitektura)
 
