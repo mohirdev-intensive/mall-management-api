@@ -127,13 +127,15 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-# Site languages: Uzbek (Latin is the default), Russian, English (2026-12-21 decision).
-# The admin enters content in 4 variants; Cyrillic is a content field, not a UI language.
+# Site languages (2026-12-22 decision): 4 languages, all mandatory for content.
+# uz = Uzbek Latin (default), uz-cyrl = Uzbek Cyrillic, ru = Russian, en = English.
+# Content fields: name_uz_lat, name_uz_cyr, name_ru, name_en (see docs/decisions.md).
 
 LANGUAGE_CODE = 'uz'
 
 LANGUAGES = [
-    ('uz', 'O‘zbekcha'),
+    ('uz', 'O‘zbekcha (lotin)'),
+    ('uz-cyrl', 'Ўзбекча (кирилл)'),
     ('ru', 'Русский'),
     ('en', 'English'),
 ]

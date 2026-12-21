@@ -46,10 +46,10 @@ erDiagram
 | Model | Maydonlar (asosiy) | Izoh |
 |---|---|---|
 | Floor | number, name, map_svg (fayl), `ordering` | Qavat rejasi |
-| Category | slug, name_uz_lat, name_uz_cyr, name_ru | Erkaklar, ayollar, poyabzal, kosmetika... |
-| Shop | name_uz_lat, name_uz_cyr, name_ru, description_* (3 til), floor, zone_id (SVG id), category, phone, telegram, hours, photo, owner (User), is_published | 3 tilda kiritish majburiy (#18, #20) |
-| Item | shop, kind (product/service), name_* (3 til), price (ixtiyoriy), is_available | Mahsulot yoki xizmat |
-| Promotion | shop, title_* (3 til), starts_at, ends_at, banner | Muddati o'tsa chiqmaydi |
+| Category | slug, name_uz_lat, name_uz_cyr, name_ru, name_en | Erkaklar, ayollar, poyabzal, kosmetika... |
+| Shop | name_uz_lat, name_uz_cyr, name_ru, name_en, description_uz_lat, description_uz_cyr, description_ru, description_en, floor, zone_id (SVG id), category, phone, telegram, hours, photo, owner (User), is_published | 4 tilda kiritish majburiy (decisions 2026-12-22, OPEN #20 tasdiqlanmagan) |
+| Item | shop, kind (product/service), name_uz_lat, name_uz_cyr, name_ru, name_en, price (ixtiyoriy), is_available | Mahsulot yoki xizmat, 4 til |
+| Promotion | shop, title_uz_lat, title_uz_cyr, title_ru, title_en, starts_at, ends_at, banner | Muddati o'tsa chiqmaydi, 4 til |
 
 ### 3.1 Marketplace (savat va buyurtma, F14)
 
@@ -62,7 +62,7 @@ erDiagram
 
 **Kengaytirish uchun tayyorlik (keyingi bosqich):** `Order.status` holatlari (new, confirmed, delivered, cancelled) oldindan belgilanadi. To'lov va yetkazib berish uchun alohida interfeys (`PaymentProvider`, `DeliveryProvider`) keyin qo'shiladi, hozir faqat nuqta (hook) sifatida joy qoldiriladi. Bu `decisions.md` 2026-12-21 qaroriga kiradi.
 
-**Qidiruv:** ma'lumot 3 tilda kiritiladi, shuning uchun qidiruv saqlangan matnda oddiy `icontains` bilan ishlaydi. Transliteratsiya kutubxonasi kerak emas (`decisions.md` 2026-12-20). PostgreSQL ning `pg_trgm` kengaytmasi keyinga qoldiriladi.
+**Qidiruv:** ma'lumot 4 tilda kiritiladi (`name_uz_lat`, `name_uz_cyr`, `name_ru`, `name_en`). Standart qidiruv 4 maydonning hammasida `icontains` bilan ishlaydi. Checkbox bilan faqat tanlangan til bo'yicha qidirish mumkin. Transliteratsiya kutubxonasi kerak emas (`decisions.md` 2026-12-20, 2026-12-22). PostgreSQL ning `pg_trgm` kengaytmasi keyinga qoldiriladi.
 
 ## 4. Rollar va ruxsatlar
 
@@ -88,7 +88,7 @@ erDiagram
 3. Saqlash: `TENANT_PUBLISH_MODE`ga qarab: `immediate` → darhol chiqadi; `approval` → `is_published=False` holatda admin tasdiqlaydi (hozir `immediate`, `decisions.md` 2026-12-20).
 
 **c) Bot foydalanuvchisi**
-1. `/start` → til tanlash (uz-lat, uz-cyr, ru).
+1. `/start` → til tanlash (uz-lat, uz-cyr, ru, en).
 2. Menyu: "Do'kon topish", "Akciyalar", "Aloqa", "Manzil".
 3. Qidiruv matni → `Shop` natijalari (tugma bilan kartochka).
 
