@@ -39,7 +39,7 @@ Manba belgilari: **TZ §n** = `projects/mall-portal/inputs/tz/TZ_UZ_RU.md` bo'li
 | F7 | Admin panel: do'konlar, qavatlar, akciyalar, rollar va kontent boshqaruvi. Barcha o'zgarishlar jurnalga yoziladi | Must | TZ §3, §5 |
 | F8 | Ijarachi kabineti (veb): ijarachi o'z do'koni ma'lumotini (mahsulot, narx, xizmat, akciya) o'zi kiritadi va yuritadi. Yashirin maydonlar va admin tekshiruvi ochiq — OPEN_QUESTIONS #13. Qaror: `decisions.md` (2026-12-19) | Must | TZ §5; V2 |
 | F9 | Analitika: sayt qidiruvi, kartochka ko'rishlari, akciya ko'rishlari, telefon/Telegram tugmasi bosilishi. Kun/hafta/oy kesimida hisobot | Must | TZ §3, §8; V1 |
-| F10 | Ikki til: o'zbek (lotin va kirill qidiruvi bilan) va rus. Interfeysda tilni almashtirish | Must | TZ §6, §8 |
+| F10 | 4 til: o'zbek lotin, o'zbek kirill, rus, ingliz (hammasi majburiy kontentda). Interfeysda tilni almashtirish. Qidiruv 4 tilda; checkbox bilan bitta tilni tanlash mumkin | Must | TZ §6, §8 (TZ: o'zbek va rus; kirill va ingliz dasturchi qarori, 2026-12-22, OPEN #20) |
 | F11 | Adaptiv dizayn: 360 px dan telefon, planshet va kompyuterda to'liq ishlaydi | Must | V2; TZ §8 |
 | F12 | Telegram Mini App ichida xarita ochiladi (yoki mobil veb-sahifa) | Should | TZ §4 |
 | F13 | Minimalistik, premium ko'rinish: haqiqiy foto va dron videosi. Video materiali buyurtmachidan keladi | Should | V1, V3; TZ §2 |

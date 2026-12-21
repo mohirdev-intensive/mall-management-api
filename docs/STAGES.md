@@ -24,7 +24,8 @@
 **Maqsad:** Qavat, kategoriya, do'kon, mahsulot/xizmat, akciya modellari; admin 4 tilda kiritadi (Django admin, mobilda ham ishlaydi).
 **Vazifalar:**
 - [ ] Modellar (ARCHITECTURE 3-bo'lim): Mall, Floor, Category, Shop, Item, Promotion
-- [ ] Til maydonlari: uz-lat, uz-cyr, ru, en. Qaysi biri majburiy: OPEN #20 (hozircha ixtiyoriy deb olinadi, ASSUMPTION)
+- [ ] Til maydonlari: name_uz_lat, name_uz_cyr, name_ru, name_en. Hammasi majburiy (decisions 2026-12-22). Buyurtmachi tasdig'i OPEN #20 da kutilmoqda (ASSUMPTION)
+- [ ] Qidiruv: standart 4 maydonda; checkbox bilan bitta tilda
 - [ ] Django admin: ro'yxatlar, qidiruv, filtr, mobil ko'rinish
 - [ ] Migratsiyalar, demo ma'lumot yuklash (fixture)
 - [ ] Testlar: model `__str__`, akciya muddati tekshiruvi
@@ -77,7 +78,7 @@
 ## Stage 6 — Telegram bot (minimal) · 0.6.0 (26-kun)
 **Maqsad:** Bot do'kon qidiruvi va aloqa ma'lumotini beradi. Minimal versiya (2026-12-21 qarori, `decisions.md`).
 **Vazifalar:**
-- [ ] aiogram, `/start`, til tanlash (uz, ru, en); bot bir xil PostgreSQL modellarini o'qiydi
+- [ ] aiogram, `/start`, til tanlash (uz-lat, uz-cyr, ru, en); bot bir xil PostgreSQL modellarini o'qiydi
 - [ ] Qidiruv matni → do'kon ro'yxati (nom, qavat, telefon)
 - [ ] Do'kon kartochkasi: manzil va aloqa tugmasi
 - [ ] Akciyalar va marketplace (savat/buyurtma) botda yo'q, keyingi bosqich

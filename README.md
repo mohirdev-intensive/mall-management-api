@@ -17,7 +17,7 @@ Savdo markazida yuzlab do'kon bor, lekin xaridor kerakli do'konni topish uchun q
 
 ## Nima qiladi (rejalashtirilgan)
 
-- **Do'konni topish:** nom, kategoriya (kiyim, poyabzal, kosmetika...) yoki qavat bo'yicha qidiruv. Lotin, kirill va rus tillarida.
+- **Do'konni topish:** nom, kategoriya (kiyim, poyabzal, kosmetika...) yoki qavat bo'yicha qidiruv. O'zbek (lotin va kirill), rus va ingliz tillarida.
 - **Qavat xaritasi:** do'konni tanlasangiz, u qaysi qavatda ekanini xaritada ko'rasiz (telefonda ham).
 - **Ijarachi kabineti:** ijarachi o'z mahsulot, xizmat va akciyasini kiritadi.
 - **Telegram bot:** qidiruv, akciyalar va aloqa telefonda.
