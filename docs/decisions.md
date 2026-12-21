@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Git workflow: one `main` branch; work goes through feature branches and pull requests; each deploy watches only its own folder
+Why: The developer chose option 1 (2026-12-21). One history keeps version tags, VERSION, CHANGELOG and docs in one place (the project has one version for the whole app). The two deploy targets are separated by folder, not by branch: Netlify skips a build when `src/frontend` did not change (`ignore` in src/frontend/netlify.toml), and the DigitalOcean deploy will use the same rule (`src/backend`) once its deploy mechanism exists (Stage 1.0.0). Stage 1 was merged into `main` by PR #1 with a merge commit, so tag v0.1.0 (965fb03) is in main's history.
+Rejected: Two long-lived branches `main_backend` and `main_frontend`: shared files (VERSION, CHANGELOG, docs, docker-compose.yml, .env.example) would need to live in both and drift apart; a change that touches API and frontend needs two merges in the right order. Two repositories: more setup for a 6-day project. Squash merges: they would drop the release tag's commit from main's history, so use merge commits for releases.
+Revisit when: The team grows and needs separate review rules per app, or a deploy target cannot filter by folder.
+
 ## 2026-12-21 — Frontend and backend run on separate hosts: React on Netlify, Django API on DigitalOcean. CORS allows only the listed frontend origins. Supersedes the Vite proxy / one-domain entry below
 Why: The developer's hosting is fixed: the frontend on Netlify, the backend on the DigitalOcean server. The browser calls the API from another origin, so the API must send CORS headers for the Netlify origin. Development uses the same setup (Vite on localhost:5173 calls localhost:8000), so dev and production behave the same. Implemented with django-cors-headers 4.9.0; origins come from `DJANGO_CORS_ALLOWED_ORIGINS`. An empty list blocks all cross-origin calls. Checked: the listed origin gets `Access-Control-Allow-Origin`, another origin gets none (test in core/tests/test_health.py and curl).
 Rejected: One domain with nginx serving React and /api (the earlier plan, ASSUMPTION): does not match the chosen hosting. Vite proxy in development: it hides the cross-origin setup, so such bugs would appear only after deploy.
