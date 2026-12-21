@@ -1,0 +1,19 @@
+# Files that must NOT go into the Docker build context (and so never into the image).
+# Secrets first: src/backend/.env holds DJANGO_SECRET_KEY and the database password.
+**/.env
+**/.env.*
+!**/.env.example
+
+.git
+**/.venv
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/staticfiles
+
+# Not needed by the backend image
+src/frontend
+ai-log
+docs
+guide
+projects
