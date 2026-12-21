@@ -10,3 +10,134 @@ Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
+
+## 2026-12-21 — Frontend and backend run on separate hosts: React on Netlify, Django API on DigitalOcean. CORS allows only the listed frontend origins. Supersedes the Vite proxy / one-domain entry below
+Why: The developer's hosting is fixed: the frontend on Netlify, the backend on the DigitalOcean server. The browser calls the API from another origin, so the API must send CORS headers for the Netlify origin. Development uses the same setup (Vite on localhost:5173 calls localhost:8000), so dev and production behave the same. Implemented with django-cors-headers 4.9.0; origins come from `DJANGO_CORS_ALLOWED_ORIGINS`. An empty list blocks all cross-origin calls. Checked: the listed origin gets `Access-Control-Allow-Origin`, another origin gets none (test in core/tests/test_health.py and curl).
+Rejected: One domain with nginx serving React and /api (the earlier plan, ASSUMPTION): does not match the chosen hosting. Vite proxy in development: it hides the cross-origin setup, so such bugs would appear only after deploy.
+Revisit when: The API and the site share one domain (then CORS can be dropped), or session login fails across the two sites (Stage 5 auth: cookie SameSite/Secure settings or token auth).
+
+## 2026-12-21 — The backend runs in Docker in development and production (docker-compose.yml: PostgreSQL 18 + the Django web image, served by gunicorn)
+Why: One command (`docker compose up --build`) starts the same stack for everyone, and the same Python 3.12 image and gunicorn server run locally and on DigitalOcean. The database runs from a versioned image with a named volume. Secrets stay out of the image: `.dockerignore` excludes `**/.env`, and `find /app -name ".env*"` in the built image finds 0 files. The container runs as the non-root user `app`.
+Rejected: Running Django directly on the host only (works, but differences between machines show up late). PostgreSQL in Docker with runserver on the host: possible, but then dev and production run different servers. Podman: not used; the DigitalOcean server runs Docker.
+Revisit when: Docker cannot run on the DigitalOcean server (check at Stage 1.0.0), or image rebuilds slow the daily work too much.
+
+## 2026-12-21 — Project layout: backend in src/backend/, frontend in src/frontend/, Docker and deploy files at the repo root (developer's request)
+Why: The developer asked for `src/` so that one repository holds two separately deployed apps (Netlify and DigitalOcean) with clear folders. The Docker build context is the repo root, because settings.py reads `VERSION` from the repo root (in the image: /app/VERSION).
+Rejected: Keeping `backend/` and `frontend/` at the root (the developer asked for src/). Two repositories: more setup work for a 6-day project.
+Revisit when: A second repository is needed (for example a separate bot repository or a team split).
+
+## 2026-12-21 — Backend uses Django 5.2 LTS (not 6.1, the newest release)
+Why: Stage 1 needs a stable base for 6 days of work and for the portfolio. Django 5.2 is an LTS release (long security support). Django 6.1.4 was the newest on PyPI on 2026-12-21, and newer non-LTS releases change more often. Checked with `pip index versions django`. Works with Python 3.12 (ARCHITECTURE section 2 says 3.12+; the system Python 3.14 was not used for the venv).
+Rejected: Django 6.1 (newest, non-LTS, more frequent changes). Django 6.0 (non-LTS).
+Revisit when: The next LTS line is needed, or a package we need does not support 5.2.
+
+## 2026-12-21 — Development: Vite proxies /api to Django; production: one domain (nginx) serves both, so no CORS setup
+Why: The browser sees one origin in development (port 5173 proxies /api to port 8000), so Django needs no CORS settings. In production, nginx serves the React build and forwards /api to Django on the same domain (STAGES Stage 7, ASSUMPTION).
+Rejected: django-cors-headers with two separate origins: more settings to get right, and one more package to learn in 6 days.
+Revisit when: The API is used by another domain (for example a separate mobile app), then CORS is added.
+
+## 2026-12-21 — Stack changed: backend Django REST Framework, frontend React (TypeScript), database PostgreSQL. The site is no longer Django templates. Supersedes the 2026-12-20 stack entry
+Why: The developer decided this. The API is separated from the frontend, and the React frontend suits the interactive map, the site design and the mobile use. The Django admin panel is enough for the admin (mobile-friendly), so no React admin is built.
+Rejected: Django templates for the site (the previous decision, now replaced). Next.js (rejected on 2026-12-20).
+Revisit when: The 27-December schedule cannot hold the React and DRF work (Stage 1-4 are at risk). Then the scope or date is discussed with the stakeholder, not the stack changed silently.
+Consequence: React and DRF are new to the developer. The API and the auth between React and Django need a stage of their own.
+
+## 2026-12-21 — 2FA moves to the next stage (after 27 December). Supersedes the 2026-12-21 2FA entry below
+Why: The developer decided this, and asked not to reconsider it. The admin uses the Django admin panel, and the 27-December core is already large with the React frontend.
+Rejected: 2FA in the core (the earlier decision). Its risk to the date is now removed.
+Revisit when: The stakeholder requires 2FA before launch (OPEN #22 stays as a note), or the next stage starts.
+
+## 2026-12-21 — The marketplace is not cut: cart, orders and order status in the tenant cabinet all stay in the 27-December MVP. Supersedes the cut option in the bot entry below
+Why: The developer said the marketplace must be in the MVP (OPEN #12). Only the bot is made minimal. Order status in the cabinet is part of Stage 5b and is not moved out. The developer will send a file describing how the bot and the map work, which will be the basis for the next stage plan.
+Rejected: Cutting order status from the cabinet (the first option considered), because the developer wants the full marketplace.
+Revisit when: Stage 5b is not done by 2026-12-26. Then the date is discussed with the stakeholder (OPEN #15), not the scope cut silently.
+
+## 2026-12-21 — The Telegram bot is minimal for 27 December (search, shop card, contacts, language choice); 2FA stays in the core. Supersedes the bot scope of the 2026-12-19 entry
+Why: The developer decided this to free time for the marketplace (Stage 5b, OPEN #12) inside the 6 remaining days. 2FA is a TZ §7 security requirement, so it stays. The minimal bot is: /start, language choice (uz, ru, en), shop search by text, shop card with address and contact button. Promotions and marketplace features are not in the bot for now. This scope is an ASSUMPTION for the developer to confirm.
+Rejected: Dropping 2FA to save time (it is a TZ security requirement). Dropping the marketplace (the developer decided it is MVP).
+Revisit when: Stage 5b cannot finish by 2026-12-26; then the marketplace cut list is agreed with the stakeholder.
+
+## 2026-12-21 — Marketplace MVP: products, cart and orders; each shop runs its own sales. Delivery and payment come later, but the design must allow them without rework. Settles the open functions of the entry below
+Why: The developer decided (OPEN_QUESTIONS #12). Marketplace is one shared platform (like Uzum Market): each shop has its own storefront and manages its own sales. MVP needs products, cart and orders. Delivery and payment (Click/Payme, OPEN #6) are a later stage. The developer asked that the MVP data model does not need rewriting when they are added (ARCHITECTURE.md section 3.1: Order per shop, status field, provider hooks).
+Rejected: A single shared order for all shops (a cart with mixed shops produces one Order per shop instead). Building payment now (#6 is not confirmed by the stakeholder, and the date is 6 days away).
+Revisit when: The stakeholder answers #6, or the marketplace stage does not fit the 27-December plan (STAGES.md needs a re-split; the cut list is agreed with the stakeholder).
+
+## 2026-12-21 — The marketplace (tenant sales) is part of the MVP; the exact functions (cart, payment, delivery, order) are not yet decided
+Why: The developer decided this (OPEN_QUESTIONS #12). This reverses the 2026-12-20 assumption that marketplace is not in the MVP. It is the largest scope item, and 6 days are left. Online payment is open with the stakeholder (#6), so the payment part depends on that answer.
+Rejected: Keeping only a link from the portal to the tenant. This was the previous assumption, now replaced by the developer's decision.
+Revisit when: The functions are listed (cart and order only, or payment too). If the scope does not fit 27 December, the cut list is agreed with the stakeholder. STAGES.md needs a marketplace stage before this is built.
+
+## 2026-12-21 — 2FA is included in the 2026-12-27 core (supersedes "2FA later" in the 2026-12-20 authentication entry)
+Why: The developer decided this (OPEN_QUESTIONS #22). TZ §7 requires 2FA for the admin, and the developer wants it in the core. This adds a second login step to Stage 5 (tenant login) and the admin login. The risk to 27 December is noted in STAGES.md.
+Rejected: Adding 2FA after 27 December. It is a security requirement in the TZ, and the developer chose to include it now.
+Revisit when: The 2FA work (TOTP or similar) does not finish by 2026-12-26, then it is moved out and this is recorded.
+
+## 2026-12-21 — Site languages are uz, ru and en; admin input languages are 4 (uz Latin, uz Cyrillic, ru, en). Supersedes the 3-language mandatory entry of 2026-12-20
+Why: The developer decided this (OPEN_QUESTIONS #11 and #18). English was added for foreign guests. Which admin languages are mandatory, and whether English entry is mandatory, is still open (OPEN_QUESTIONS #20).
+Rejected: Only 3 languages (uz, ru and one more). The developer chose the 4-language set.
+Revisit when: The stakeholder answers #20 (which languages are mandatory). Search and admin forms may need changes.
+
+## 2026-12-21 — The 27-December demo runs on the developer's existing DigitalOcean server; the real (live) hosting is decided later with the stakeholder
+Why: The developer already runs small projects on a DigitalOcean server with Docker and Linux (OPEN_QUESTIONS #21). A demo there is the fastest way to test deployment before the date. Where to host the real product, and at what cost, is for the stakeholder talk.
+Rejected: Choosing a new PaaS now. The price and the free-tier limits are not checked yet, and the developer already has a working server.
+Revisit when: The stakeholder talk decides the live hosting, or the demo server cannot run Django and PostgreSQL.
+
+## 2026-12-19 — By 2026-12-27 the core must be finished well (site, map, shop search, tenant cabinet). Analytics and other features come later; supersedes the scope entry below
+Why: The stakeholder answered #16: analytics and other features are added later, and the core must be finished fully by the date. The Telegram bot and admin panel are not named as core, so their status is open (OPEN_QUESTIONS #17). The date stays 2026-12-27.
+Rejected: Keeping the full MVP (bot, admin panel, analytics) for the date. It conflicts with the 8 days left and with the stakeholder's wish for a polished core.
+Revisit when: The stakeholder answers #17, or the core is not done by the date.
+
+## 2026-12-19 — Tenant data appears on the site immediately for now; the code must support both modes (immediate publish and admin approval)
+Why: The developer decided (answering OPEN_QUESTIONS #13): this question will be settled with the stakeholder later. Until then, data is published immediately, which is the simpler path for the 27-December core. The developer also asked that the code handle both modes, so switching later is a config change, not a rewrite.
+Rejected: Building only the approval flow now. It adds admin work that may not be needed, and the stakeholder has not decided yet.
+Revisit when: The stakeholder answers #13. Then we choose the mode and set the config value, and update this entry.
+
+## 2026-12-19 — The 2026-12-27 core includes a simple Telegram bot (search and contacts) and a simple admin panel (data entry only); analytics is later. Supersedes the core-only entry above for the bot and admin parts
+Why: The stakeholder answered #17 with "A": the bot and the admin panel are part of the core, in a simple version. Analytics and other features are later (#16). Work for the date: site, map, shop search, tenant cabinet, simple bot, simple admin. The volume is large for 8 days; this is a risk we must report.
+Rejected: Full bot features and a full admin panel (approval flows, roles, audit log) by the date. They are not part of the simple version.
+Revisit when: The stakeholder moves the date, or we cannot finish the simple versions by the date (then the cut list is discussed with the stakeholder).
+
+## 2026-12-20 — Authentication: Django built-in auth with groups for roles (no third-party auth package, 2FA later)
+Why: Django's auth, groups and permissions cover the roles in ARCHITECTURE section 4 (content manager, tenant). This is the least code for 27 December. 2FA is required by the TZ (section 7) but is not in the 27-December core (OPEN_QUESTIONS #22).
+Rejected: django-allauth and other auth packages: more setup and more to learn in 7 days, and the core needs only passwords. 2FA now: adds a second login flow before the core works.
+Revisit when: The stakeholder requires 2FA for launch (#22), or social login is requested.
+
+## 2026-12-20 — Stage plan: seven stages from 2026-12-20 to 2026-12-27 (version 0.1.0 to 1.0.0), accepted as a risk
+Why: The 27-December core (site, map, search, tenant cabinet, simple bot, simple admin) must fit in 7 days. STAGES.md splits it into stages of 0.5 to 1.5 days. The plan is tight: if stage 0.5.0 slips, the bot (0.6.0) is cut to a minimal version, agreed with the stakeholder.
+Rejected: A longer plan. The date is fixed by the stakeholder (OPEN_QUESTIONS #15). Dropping the map or the cabinet: they are in the core.
+Revisit when: Any stage misses its definition of done by more than one day.
+
+## 2026-12-20 — Stack: Python + Django (site and admin), aiogram (Telegram bot), PostgreSQL. Supersedes the Next.js + Payload + grammY choice in docs/RESEARCH.md section 5
+Why: The developer knows Django and wants one language for the site, the admin and the bot. Django has a ready admin panel (fits the simple admin in the 27-December core, OPEN_QUESTIONS #17). aiogram is an asyncio Telegram framework in Python (https://www.libhunt.com/compare-aiogram-vs-python-telegram-bot, not verified in detail). PostgreSQL is kept: it is the usual choice for Django and the TZ suggests it.
+Rejected: Next.js + Payload CMS. Strong option, but the developer does not know it, and 8 days is too short to learn it. grammY (Node.js) for the bot, because the stack would not be JavaScript.
+Revisit when: The developer finds Django slows the 27-December work, or the hosting cannot run Python (check in phase 5).
+
+## 2026-12-20 — Search data is entered by the admin in 3 languages (mandatory); no transliteration library is needed for search
+Why: The developer decided this. Each shop, product and service has a field per language, so search runs on the stored text. This removes the need for a lotin-kirill-type converter, which was the open point in RESEARCH.md section 2.3.
+Rejected: Automatic transliteration at search time (lotin-kirill or alifbo). It is less accurate for names and loanwords, and it adds work for the admin later.
+Revisit when: The stakeholder does not accept 3-language entry (OPEN_QUESTIONS #20), or the admin finds the entry too slow.
+
+## 2026-12-20 — The floor map is an open design topic; the developer will guess the approach and discuss it later
+Why: The developer said the map approach will be discussed in more detail later (OPEN_QUESTIONS #19). Until then, the research options (react-svg-pan-zoom and similar) are not chosen.
+Rejected: Choosing a map library now, before the stack and the time budget are settled.
+Revisit when: Phase 3 (architecture) starts. The map choice is needed for the stage plan.
+
+## 2026-12-19 — Scope for 2026-12-27 is the full MVP including the Telegram bot and admin panel (supersedes the open option in the entry below)
+Why: The stakeholder answered #15: all functions must be launched by 27 December, including the core site, map, shop search, tenant cabinet, Telegram bot and admin panel. Analytics is not named yet (OPEN_QUESTIONS #16). The date does not move. This is a scope and time risk, not a settled plan.
+Rejected: Shrinking the scope without the stakeholder's approval.
+Revisit when: The stakeholder moves the date or removes modules (#16 is the first candidate).
+
+## 2026-12-19 — The stakeholder asked for the full MVP (option C) for the 2026-12-27 date; this conflicts with the time and is open (OPEN_QUESTIONS #15)
+Why: The stakeholder answered question #14 with "C": all TZ modules (Telegram bot, admin panel, analytics) by 27 December. The TZ itself estimates 8–12 weeks for that scope, and 27 December is about 8 days away. Both cannot be true, so the scope or the date must change.
+Rejected: Choosing option A (demo) on our own. The stakeholder's answer decides the goal; we must ask which part to cut or which date to move.
+Revisit when: The stakeholder answers #15 (new date, or a smaller scope).
+
+## 2026-12-19 — Tenants manage their own shop data through a web cabinet, not a Telegram bot
+Why: The developer answered (brainstorm 01, question 4): each tenant enters products, prices and services in a personal cabinet and runs the shop itself. The bot stays a buyer-facing tool (search, contacts, map). This answers OPEN_QUESTIONS #1, which the TZ and the voice message described differently.
+Rejected: Telegram bot for tenant data entry. It is harder to show product lists and prices in a structured way, and the TZ mentions the cabinet in section 5.
+Revisit when: Tenants say they cannot use a web form on a phone, or the mall decides that tenants should only use the bot.
+
+## 2026-12-19 — Final delivery deadline is 2026-12-27, which replaces the TZ timeline of 8–12 weeks
+Why: The developer gave the deadline (brainstorm 01, question 5). It is about 8 days from today, so the TZ schedule (section 10, 8–12 weeks) cannot be met. MVP scope must be cut to what can be finished and tested by that date.
+Rejected: Keeping the full TZ MVP. It would not finish by the deadline. Splitting into more stages after the deadline is still open.
+Revisit when: The stakeholder gives a different deadline, or confirms that 27 December is only a demo date, not the full launch.

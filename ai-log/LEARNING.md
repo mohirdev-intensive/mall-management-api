@@ -13,3 +13,51 @@
 - **Tekshiruv savoli:** ...
 - **Holat:** needs review | understood
 -->
+
+## 2026-12-21 — Django LTS versus the newest release
+- **Stage / faza:** Stage 1 (0.1.0), Phase 4
+- **Qaror / vaziyat:** Django 5.2 LTS tanlandi, eng so'nggi 6.1 emas.
+- **Nega:** LTS versiyalar uzoq vaqt xavfsizlik yangilanishi oladi. Yangi, LTS bo'lmagan versiyalar tez o'zgaradi, bu o'rganishda va deployda qo'shimcha ish beradi.
+- **Muqobil:** Django 6.1. U yangi funksiyalarga ega, lekin qisqa muddat qo'llab-quvvatlanadi. Keyingi LTS chiqqanda ko'chish mumkin.
+- **Tekshiruv savoli:** Nega biz eng so'nggi versiyani emas, LTS ni tanladik? Uni qachon yangilash kerak bo'ladi?
+- **Holat:** needs review
+
+## 2026-12-21 — Secrets in .env, settings fail fast without them
+- **Stage / faza:** Stage 1 (0.1.0), Phase 4
+- **Qaror / vaziyat:** `SECRET_KEY` `settings.py` dan olib tashlandi. Kalit `backend/.env` dan o'qiladi, bo'lmasa Django ishga tushmaydi.
+- **Nega:** `startproject` yaratgan kalit kodga yozilgan edi. Kod GitHub ga tushsa, kalit ham tushadi. `.env` esa `.gitignore` da.
+- **Muqobil:** Kalitni environment variable orqali serverda o'rnatish (deployda shunday qilamiz). Hozir lokal `.env` qulay.
+- **Tekshiruv savoli:** Nega kalit kodda bo'lmasligi kerak? Git tarixiga tushgan sirni qanday tuzatasiz?
+- **Holat:** needs review
+
+## 2026-12-21 — Vite proxy instead of CORS in development
+- **Stage / faza:** Stage 1 (0.1.0), Phase 4
+- **Qaror / vaziyat:** React (5173-port) `/api` so'rovlarini Vite orqali Django (8000-port) ga yo'naltiradi.
+- **Nega:** Brauzer bitta origin ko'radi. Django'da CORS sozlamasi kerak emas.
+- **Muqobil:** `django-cors-headers`. Bir nechta domen bo'lsa kerak bo'ladi.
+- **Tekshiruv savoli:** CORS nima uchun kerak, va qachon proxy yetarli emas?
+- **Holat:** needs review
+
+## 2026-12-21 — CORS: separate frontend and API hosts (Netlify and DigitalOcean)
+- **Stage / faza:** Stage 1 (0.1.0), Phase 4
+- **Qaror / vaziyat:** Frontend Netlify da, API DigitalOcean da. Yuqoridagi proxy qarori bekor qilindi: dev ham production bilan bir xil ishlaydi. Django `django-cors-headers` bilan faqat ro'yxatdagi originlarga ruxsat beradi.
+- **Nega:** Brauzer "origin" ni (sxema + domen + port) tekshiradi. Boshqa origin dan kelgan so'rovga server `Access-Control-Allow-Origin` yuborsa, brauzer javobni o'qishga ruxsat beradi. Proxy production dagi muammoni yashirardi.
+- **Muqobil:** Bitta domen (nginx hamma narsani bir joydan beradi). Bu bizning hosting tanlovimizga mos emas.
+- **Tekshiruv savoli:** "Origin" nima? Server nega CORS header yuboradi, brauzer nimani to'xtatadi? Nega ro'yxat bo'sh bo'lsa hamma so'rov bloklanadi?
+- **Holat:** needs review
+
+## 2026-12-21 — Docker: the backend image contains no secrets
+- **Stage / faza:** Stage 1 (0.1.0), Phase 4
+- **Qaror / vaziyat:** Backend Docker image da ishlaydi (gunicorn, `app` foydalanuvchisi). `.dockerignore` `**/.env` ni chiqarib tashlaydi. Sirlar `docker-compose.yml` orqali `env_file` bilan konteynerga run vaqtida beriladi.
+- **Nega:** Image ni hamma yuklab olishi mumkin (registry). Sir image ga yozilgan bo'lsa, u tarixda qoladi, xuddi git kabi.
+- **Muqobil:** `ENV` buyrug'i bilan Dockerfile ichiga sir yozish (xato). Docker secrets (katta loyihalar uchun).
+- **Tekshiruv savoli:** Image ichida `.env` bor-yo'qligini qanday tekshirdik? `image` va `container` farqi nima?
+- **Holat:** needs review
+
+## 2026-12-21 — Vite: variables with the VITE_ prefix are public
+- **Stage / faza:** Stage 1 (0.1.0), Phase 4
+- **Qaror / vaziyat:** `VITE_API_BASE_URL` brauzer bundle ichiga tushadi. Frontend `.env` da sir bo'lmaydi; sirlar faqat backend `.env` da.
+- **Nega:** Brauzerdagi kodni hamma o'qiy oladi. `VITE_` prefiksi Vite tomonidan kodga "ko'chiriladi".
+- **Muqobil:** Secret ni frontend orqali emas, backend API orqali ishlatish (shunday qilamiz).
+- **Tekshiruv savoli:** Nega frontend `.env` ga API kalit yozish xavfli? Shunday kalit qayerda saqlanishi kerak?
+- **Holat:** needs review

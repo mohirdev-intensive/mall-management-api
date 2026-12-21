@@ -1,0 +1,8 @@
+# Netlify build settings. In the Netlify dashboard set "Base directory" to src/frontend
+# (this file is read from there), then set the environment variable VITE_API_BASE_URL.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
