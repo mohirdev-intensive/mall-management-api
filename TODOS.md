@@ -1,8 +1,8 @@
 ## Now
-Phase 4 (Build), Stage 1 (0.1.0) is done in code and docs: code in `src/backend` (Django API in Docker with PostgreSQL) and `src/frontend` (React, CORS for Netlify). Next: developer review, small commits, tag `v0.1.0`, then Stage 2 (0.2.0). Deadline 2026-12-27.
+Phase 4 (Build), Stage 1 (0.1.0) is done in code and docs: code in `src/backend` (Django API in Docker with PostgreSQL) and `src/frontend` (React, CORS for Netlify). Next: developer review, then tag `v0.1.0` (commits are made, not pushed), then Stage 2 (0.2.0). Deadline 2026-12-27.
 
 ## Open
-- [ ] Review Stage 1 with the developer, then commit in small steps and tag `v0.1.0` (commits are not made yet)
+- [ ] Review Stage 1 with the developer, then tag `v0.1.0` (5 commits on phase/4-build, not pushed)
 - [ ] Stage 2 (0.2.0): data models and Django admin (STAGES.md)
 - [ ] Map approach (OPEN_QUESTIONS #19): recommend react-zoom-pan-pinch, to decide before Stage 4
 - [ ] Stakeholder: which admin languages are mandatory (#20)
