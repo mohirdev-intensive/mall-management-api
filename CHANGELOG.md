@@ -2,6 +2,27 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-22 — Katalog, akkauntlar, savat, bot: Stage 2–6 backend (0.6.0)
+Source: Ilyos, 2026-12-22 ("27 dekabrgacha reja bo'yicha hammasini tugatamiz")
+
+### Added
+- Data models: Mall, Floor (4-language description, SVG map, photos), Category, Shop (ManyToMany tenants, photos, Instagram links), Item (sellable quantity), Promotion (discount, pinned, approval status, channel date), InstagramPost, Notification.
+- Customer accounts: register and log in with phone + password, log out, profile, email verification link, password reset by verified email, Telegram account linking.
+- Phone-based login backend; verification flags on the user (phone, email, Telegram).
+- Cart in the database and checkout: one order per shop, all or nothing, price copied at checkout. Only verified customers may buy.
+- Tenant console (/tenant/) for orders: tenants see and change the status of their own shops' orders.
+- Public catalog API: mall, categories, floors, shops (search in 4 languages, "this language only" filter, category and floor filters, pagination), shop detail, active promotions, mall Instagram posts.
+- Floor SVG maps are checked on upload (scripts, event handlers and external links are rejected).
+- Telegram bot (aiogram): `python manage.py runbot` links an account after a phone check. Needs TELEGRAM_BOT_TOKEN.
+- React site (frontend): home, catalog with URL filters, shop page, interactive floor map (zoom and pan), 4 interface languages, mobile layout for 360 px.
+- Demo data fixture `core/fixtures/demo_catalog.json` and a demo floor map `core/fixtures/demo_floor_0.svg`.
+- Rate limits: 10 requests per minute for login, register and reset; 300 per minute for other public calls.
+- Production HTTPS settings (secure cookies, proxy header, redirect, HSTS), switched on by environment variables.
+
+### Changed
+- Shop owner is now a list of tenants (ManyToMany), not one owner.
+- The tenant cabinet stays on the Django admin (decision 2026-12-22); no separate React cabinet.
+
 ## 2026-12-21 — Poydevor: Django API, React frontend, PostgreSQL ulanishi (0.1.0)
 Source: Ilyos, 2026-12-21 ("Stage 1 ni boshlaymiz")
 

@@ -1,7 +1,11 @@
 ## Now
-Phase 4 (Build). Stage 2 (0.2.0) is in progress on branch `feat/stage-2-users`: custom User and two admin sites, catalog models, tenant console (50 tests). Left: search (4 fields, language checkbox), mobile check, then tag v0.2.0. Deadline 2026-12-27. Next decision: #5 deadline vs marketplace scope.
+Phase 4 (Build), sprint to 27 December (decisions 2026-12-22 override). Backend for Stages 2–6 is done and tested (114 tests); frontend has catalog, shop page and map. Left: React pages for login, cart, orders and Telegram link; mobile check; Stage 7 deploy (not executed). Next: finish React auth and cart.
 
 ## Open
+- [ ] React pages: login, register, cart, orders, Telegram link (backend ready)
+- [ ] Mobile check of the whole site on a real phone (360 px)
+- [ ] Stage 7: deploy to DigitalOcean and Netlify, then tag v1.0.0 (docs/DEPLOY.md not executed)
+- [ ] Telegram channel posting and bot-based password reset
 - [ ] Stage 2 (0.2.0): data models and Django admin (STAGES.md)
 - [ ] Map approach (OPEN_QUESTIONS #19): recommend react-zoom-pan-pinch, to decide before Stage 4
 - [ ] Stakeholder: confirm that all 4 languages are mandatory for content (#20; developer decided 2026-12-22)
