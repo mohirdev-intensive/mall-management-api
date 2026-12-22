@@ -1,5 +1,5 @@
 ## Now
-Phase 4 (Build), Stage 1 (0.1.0) is done in code and docs: code in `src/backend` (Django API in Docker with PostgreSQL) and `src/frontend` (React, CORS for Netlify). Stage 1 is tagged v0.1.0 locally (not pushed). Next: Stage 2 (0.2.0), data models and Django admin. Deadline 2026-12-27.
+Phase 4 (Build). Stage 1 (0.1.0) is done and tagged v0.1.0, pushed. Stage 2 (0.2.0) started on branch `feat/stage-2-users`: custom User with roles and two admin sites are committed; the 2-3 user decisions are recorded. Next: phone + password sign-up with Telegram/email verification, then Stage 2 models. Deadline 2026-12-27.
 
 ## Open
 - [ ] Stage 2 (0.2.0): data models and Django admin (STAGES.md)

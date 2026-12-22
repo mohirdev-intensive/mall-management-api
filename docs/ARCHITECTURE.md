@@ -28,7 +28,7 @@ Bitta Django loyiha (API + admin), bitta PostgreSQL. React frontend alohida loyi
 | API | Frontend va bot uchun ma'lumot | Django REST Framework | `decisions.md` 2026-12-21 |
 | Kabinet | Ijarachi o'z do'konini kiritadi va tahrirlaydi | Django views + forms, guruh (group) asosida ruxsat | ARCHITECTURE 4-bo'lim |
 | Admin | Do'konlar, qavatlar, kategoriyalar, akciyalar, foydalanuvchilar | Django admin (mobilda ham ishlaydi). React admin yo'q | 2026-12-21 |
-| Bot | Qidiruv, do'kon kartochkasi, aloqa, akciyalar | aiogram (Python) | 2026-12-20 |
+| Bot | Ro'yxatdan o'tish (telefon tasdiqlash), aloqa, buyurtma va akciya haqida shaxsiy xabar. Katalog va xarid saytda; yangilik kanal orqali (decisions 2026-12-22) | aiogram (Python) | 2026-12-22 |
 | Ma'lumot | Barcha ma'lumot | PostgreSQL | 2026-12-20 |
 | Xarita | Qavat SVG, do'konni bosish va ajratish | React komponenti, SVG. Kutubxona OPEN_QUESTIONS #19 da | ochiq |
 
@@ -87,10 +87,12 @@ erDiagram
 2. Mahsulot/akciya qo'shadi.
 3. Saqlash: `TENANT_PUBLISH_MODE`ga qarab: `immediate` → darhol chiqadi; `approval` → `is_published=False` holatda admin tasdiqlaydi (hozir `immediate`, `decisions.md` 2026-12-20).
 
-**c) Bot foydalanuvchisi**
+**c) Bot foydalanuvchisi** (decisions 2026-12-22)
 1. `/start` → til tanlash (uz-lat, uz-cyr, ru, en).
-2. Menyu: "Do'kon topish", "Akciyalar", "Aloqa", "Manzil".
-3. Qidiruv matni → `Shop` natijalari (tugma bilan kartochka).
+2. Telefonni tasdiqlash: kontakt tugmasi orqali. Parol saytda o'rnatiladi, botda yozilmaydi.
+3. Shaxsiy xabarlar: buyurtma holati, do'kon aloqasi, botni boshlagan xaridor uchun akciya.
+4. Katalog, xarita va xarid saytda. Yangiliklar Telegram kanali orqali (hammaga ochiq).
+Telegram'siz xaridor email orqali tasdiqlanadi.
 
 ## 6. Muhim talablar (TZ dan)
 

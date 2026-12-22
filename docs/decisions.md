@@ -11,6 +11,34 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — Confirmed by the developer: "verified" means phone verified by the bot OR email verified
+Why: The developer confirmed the ASSUMPTION in the 2026-12-22 entry above. Cart and purchase open after either verification. This confirms that entry; it does not replace it.
+Rejected: Requiring both phone and email (more friction, the developer chose either one).
+Revisit when: The stakeholder asks for both channels to be required.
+
+## 2026-12-22 — Telegram bot scope: option A (registration, contact, order and promo messages); catalog and purchase on the website; news through a channel
+Why: The developer approved the proposal. The bot is strong at personal messages and phone verification, and weak at large screens (catalog, map, cart). A Telegram channel reaches everyone, while the bot can only write to users who pressed /start.
+Rejected: Full bot with Mini App catalog and cart (much more work, separate skills, not needed for the 27 December demo). Bot only for verification (drops the developer's "universal bot" requirement).
+Revisit when: The Mini App is wanted for a second release, or the bot's broadcast limits block the promotions flow.
+
+## 2026-12-22 — Customers without Telegram verify with email; the phone stays required
+Why: The developer decided it. Telegram is not on every phone, so email is the second way to verify an account. ASSUMPTION: "verified" means phone verified by the bot OR email verified. Purchase and cart need one of them (developer to confirm).
+Rules: Email is verified with a link or code. Password reset goes to Telegram first, then to a verified email. The phone number is still required at sign-up and used for contact.
+Rejected: Telegram-only verification (excludes people without Telegram). SMS (not researched yet, costs money).
+Revisit when: The developer confirms or changes the ASSUMPTION above.
+
+## 2026-12-22 — Cart and purchase only for verified customers; cart stored in the database
+Why: The developer decided it (3-masala). Only a customer with a verified phone can add to cart or buy. Guest carts are not kept, which keeps one rule for everyone and avoids merging a guest cart at login.
+Rejected: Session-based guest cart with merge at login (extra code, no benefit for the developer's rules).
+Revisit when: Guests must be allowed to buy without sign-up.
+
+## 2026-12-22 — Customer sign-up: phone + password required, email optional; phone verified by Telegram bot
+Why: The developer decided it. Phone is the main contact channel for customers, so it is the login identifier. Telegram is free and the bot is already in the plan (Stage 6). Password reset goes to Telegram first, to email only when the email is verified.
+Rules: (1) Phone and password are required; email is optional and must be verified before it is used. (2) Login uses phone + password (custom auth backend). (3) Unverified customers can browse the site, read news and use the map, but cannot add to cart or buy. (4) Password reset: Telegram first, email if verified; before the bot exists, only admin reset.
+Consequence: Buying needs phone verification, so the Telegram bot's contact step must exist before customers can buy. This affects the order of Stage 5 and Stage 6 (to be decided).
+Rejected: SMS OTP now (needs an SMS provider and paid messages; not researched yet). Email-only sign-up (the developer wants phone contact).
+Revisit when: The bot's contact step is delayed, or SMS is added as a second verification channel.
+
 ## 2026-12-22 — Custom user model core.User with a role field; two separate admin sites
 Why: Stage 2 needs customers, tenants and mall admins in one login system. AUTH_USER_MODEL can only be changed before the first users migration, so it is set now (the dev database had no users and was reset). Roles: customer (self-registered), tenant and admin (set only in the admin). Two admin sites make a tenant unable to reach models that are not registered on the tenant site (safe by default).
 Rejected: Standard User with a Profile model (two tables, harder phone login). One admin site with permission checks everywhere (one missed get_queryset would leak another shop's data).

@@ -35,7 +35,7 @@ Manba belgilari: **TZ §n** = `projects/mall-portal/inputs/tz/TZ_UZ_RU.md` bo'li
 | F3 | Interaktiv qavat xaritasi: qavat tanlash, SVG zonalar, tanlangan do'kon rangda ajralib turadi, masshtab. Mobilda to'g'ri do'konni ko'rsatadi | Must | TZ §3, §6; V1 |
 | F4 | Do'kon kartochkasi: foto, tavsif, ish vaqti, telefon, Telegram, qavat va joylashuv. Ma'lumot admin tomonidan tahrirlanadi | Must | TZ §3; V1, V2 |
 | F5 | Akciyalar: muddat, shart, do'kon, baner. Muddati o'tgan akciya avtomatik yashirinadi | Must | TZ §3; V2 |
-| F6 | Telegram bot: til tanlash, do'kon/kategoriya qidiruvi, akciyalar, manzil, aloqa. Sayt bilan bitta ma'lumotlar bazasi | Must | TZ §3, §4; V2 |
+| F6 | Telegram bot: til tanlash, telefonni tasdiqlash, shaxsiy xabarlar (buyurtma, aloqa, akciya). Yangilik kanal orqali. Katalog va xarid saytda. Sayt bilan bitta ma'lumotlar bazasi | Must | TZ §3, §4; V2; decisions 2026-12-22 |
 | F7 | Admin panel: do'konlar, qavatlar, akciyalar, rollar va kontent boshqaruvi. Barcha o'zgarishlar jurnalga yoziladi | Must | TZ §3, §5 |
 | F8 | Ijarachi kabineti (veb): ijarachi o'z do'koni ma'lumotini (mahsulot, narx, xizmat, akciya) o'zi kiritadi va yuritadi. Yashirin maydonlar va admin tekshiruvi ochiq — OPEN_QUESTIONS #13. Qaror: `decisions.md` (2026-12-19) | Must | TZ §5; V2 |
 | F9 | Analitika: sayt qidiruvi, kartochka ko'rishlari, akciya ko'rishlari, telefon/Telegram tugmasi bosilishi. Kun/hafta/oy kesimida hisobot | Must | TZ §3, §8; V1 |
