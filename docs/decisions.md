@@ -11,6 +11,18 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — Stage 2 confirmations: Item languages, Floor descriptions, sellable quantity
+Why: The developer confirmed the ASSUMPTIONS of the 2026-12-22 Stage 2 entry, with one change. Item: uz-lat and ru are required, uz-cyr and en optional. Floor: description is required in all 4 languages. Item gets sellable_quantity: the count of items the shop admin has approved as ready to sell. It is not the warehouse stock, because some goods are in stock but not ready for sale.
+Rules: sellable_quantity empty = no count set. A count of 0 must mark the item unavailable (is_available=False). A promotion's items must belong to the promotion's own shop (checked in the admin form).
+Rejected: Syncing sellable_quantity with a warehouse system (no such system in the MVP).
+Revisit when: The stakeholder defines how stock and sellable counts relate (OPEN #8 existing systems).
+
+## 2026-12-22 — Stage 2 data model: 6 catalog models plus photos, Instagram posts and Notification; shop tenants via ManyToMany
+Why: The developer approved the model list model by model on 2026-12-22. Shop has many photos and a tenant may own several shops, so Shop.owner (ForeignKey) becomes Shop.tenants (ManyToMany). Prices are whole sums (integer) to avoid rounding errors. Shop and Promotion use soft delete (is_active) because later orders need their history. Floor is hidden until its map is ready (is_published).
+Rejected: Single owner ForeignKey on Shop (one tenant per shop only). Float prices (rounding). Hard delete of shops (breaks order history later). Cron job to hide expired promotions (queryset filter is simpler and cannot be forgotten).
+ASSUMPTION (to confirm): Item names: uz-lat and ru required, uz-cyr and en optional. Floor description optional. Shop and Promotion status default to published (approval mode immediate, decisions 2026-12-20).
+Revisit when: The stakeholder answers OPEN #20 or #5, or an order flow needs Item stock counts.
+
 ## 2026-12-22 — Confirmed by the developer: "verified" means phone verified by the bot OR email verified
 Why: The developer confirmed the ASSUMPTION in the 2026-12-22 entry above. Cart and purchase open after either verification. This confirms that entry; it does not replace it.
 Rejected: Requiring both phone and email (more friction, the developer chose either one).

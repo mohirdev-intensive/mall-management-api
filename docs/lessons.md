@@ -3,6 +3,8 @@
 One line per mistake that was corrected or gotcha that was found, plus the rule
 that prevents it next time. Newest first.
 
+- 2026-12-22 — `loaddata` failed with NOT NULL on `created_at`, because `auto_now_add` is skipped when a fixture is loaded → Rule: put every auto_now_add value in the fixture file, and load the fixture into the dev database before calling it done.
+- 2026-12-22 — A test expected 404 for another tenant's shop, but Django admin redirects to the site index when the row is not in the user's queryset (no data leak) → Rule: test for the absence of the other tenant's data, not for one exact status code.
 - 2026-12-22 — A user with role=admin got 403 on the admin list, because Django checks model permissions and our role did not grant any → Rule: when a role must have full access, give it permissions in code (User.has_perm) and test it with a request to the admin URL, not only with the model.
 - 2026-12-22 — `makemigrations --check` failed with InconsistentMigrationHistory after AUTH_USER_MODEL was added, because the dev database already had the default auth migrations → Rule: set AUTH_USER_MODEL before the first migrate; if it is too late and the database is empty, reset the schema.
 - 2026-12-21 — Moved `backend/` to `src/backend/` and the copied `.venv` still pointed to the old path → Rule: never move a virtualenv; delete it and recreate it in the new folder.

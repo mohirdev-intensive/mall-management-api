@@ -1,8 +1,22 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.admin import AdminSite
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.core.exceptions import ValidationError
 
-from .models import User
+from .models import (
+    Category,
+    Floor,
+    FloorPhoto,
+    InstagramPost,
+    Item,
+    Mall,
+    Notification,
+    Promotion,
+    Shop,
+    ShopPhoto,
+    User,
+)
 
 
 class MallAdminSite(AdminSite):
@@ -21,13 +35,12 @@ class MallAdminSite(AdminSite):
 class TenantAdminSite(AdminSite):
     """Separate admin for shop tenants, served at /tenant/.
 
-    Models are registered on this site only when they are safe for tenants.
-    A model that is not registered here cannot be reached from this site at all.
+    A model that is not registered on this site cannot be reached from it.
     """
 
     site_header = 'Tenant console'
     site_title = 'Tenant console'
-    index_title = 'My shop'
+    index_title = 'My shops'
 
     def has_permission(self, request):
         user = request.user
@@ -41,6 +54,55 @@ mall_admin_site = MallAdminSite(name='mall_admin')
 tenant_admin_site = TenantAdminSite(name='tenant_admin')
 
 
+# ---------- Shared pieces ----------
+
+LANGUAGE_SEARCH = ['name_uz_lat', 'name_uz_cyr', 'name_ru', 'name_en']
+
+
+class TenantScopeMixin:
+    """For tenants: only rows that belong to their own shops are shown and allowed.
+
+    shop_path is the lookup from this model to Shop ("shop" for Item, Promotion...).
+    Admins (role admin) see everything.
+    """
+
+    shop_path = 'shop'
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        if request.user.role == User.Role.TENANT:
+            qs = qs.filter(**{f'{self.shop_path}__tenants': request.user}).distinct()
+        return qs
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == 'shop' and request.user.role == User.Role.TENANT:
+            kwargs['queryset'] = Shop.objects.filter(tenants=request.user)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.name == 'items' and request.user.role == User.Role.TENANT:
+            kwargs['queryset'] = Item.objects.filter(shop__tenants=request.user).distinct()
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
+
+
+class FloorPhotoInline(admin.TabularInline):
+    model = FloorPhoto
+    extra = 1
+
+
+class ShopPhotoInline(admin.TabularInline):
+    model = ShopPhoto
+    extra = 1
+
+
+class InstagramPostInline(admin.TabularInline):
+    model = InstagramPost
+    fk_name = 'shop'
+    extra = 0
+
+
+# ---------- Mall admin site (/admin/): everything ----------
+
 @admin.register(User, site=mall_admin_site)
 class UserAdmin(BaseUserAdmin):
     fieldsets = BaseUserAdmin.fieldsets + (
@@ -51,3 +113,128 @@ class UserAdmin(BaseUserAdmin):
     list_display = ('username', 'role', 'phone', 'is_active')
     list_filter = ('role', 'is_active')
     search_fields = ('username', 'phone', 'email')
+
+
+@admin.register(Mall, site=mall_admin_site)
+class MallAdmin(admin.ModelAdmin):
+    list_display = ('name_uz_lat', 'phone', 'opens_at', 'closes_at')
+    search_fields = LANGUAGE_SEARCH
+
+
+@admin.register(Floor, site=mall_admin_site)
+class FloorAdmin(admin.ModelAdmin):
+    list_display = ('number', 'name_uz_lat', 'mall', 'order', 'is_published')
+    list_filter = ('mall', 'is_published')
+    search_fields = LANGUAGE_SEARCH
+    inlines = [FloorPhotoInline]
+
+
+@admin.register(Category, site=mall_admin_site)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ('name_uz_lat', 'slug', 'order')
+    search_fields = LANGUAGE_SEARCH
+    prepopulated_fields = {'slug': ('name_en',)}
+
+
+@admin.register(Shop, site=mall_admin_site)
+class ShopAdmin(admin.ModelAdmin):
+    list_display = ('name_uz_lat', 'floor', 'category', 'status', 'is_active')
+    list_filter = ('floor', 'category', 'status', 'is_active')
+    search_fields = LANGUAGE_SEARCH + ['phone', 'telegram']
+    filter_horizontal = ('tenants',)
+    inlines = [ShopPhotoInline, InstagramPostInline]
+
+
+@admin.register(Item, site=mall_admin_site)
+class ItemAdmin(admin.ModelAdmin):
+    list_display = ('name_uz_lat', 'shop', 'kind', 'price_type', 'price', 'is_available')
+    list_filter = ('shop', 'kind', 'is_available')
+    search_fields = ['name_uz_lat', 'name_ru', 'name_uz_cyr', 'name_en']
+
+
+class PromotionAdminForm(forms.ModelForm):
+    """Items in a promotion must belong to the promotion's own shop.
+
+    A model's clean() cannot see the many-to-many items before they are saved,
+    so the check lives in the form.
+    """
+
+    class Meta:
+        model = Promotion
+        fields = '__all__'
+
+    def clean(self):
+        cleaned = super().clean()
+        shop = cleaned.get('shop')
+        items = cleaned.get('items') or []
+        if shop and any(item.shop_id != shop.pk for item in items):
+            raise ValidationError({'items': "All items must belong to this promotion's shop."})
+        return cleaned
+
+
+@admin.register(Promotion, site=mall_admin_site)
+class PromotionAdmin(admin.ModelAdmin):
+    form = PromotionAdminForm
+    list_display = ('title_uz_lat', 'shop', 'status', 'starts_at', 'ends_at', 'is_pinned', 'channel_sent_at')
+    list_filter = ('status', 'is_pinned', 'shop')
+    search_fields = ['title_uz_lat', 'title_ru', 'title_uz_cyr', 'title_en']
+    filter_horizontal = ('items',)
+
+
+@admin.register(InstagramPost, site=mall_admin_site)
+class InstagramPostAdmin(admin.ModelAdmin):
+    list_display = ('url', 'kind', 'mall', 'shop', 'is_published')
+    list_filter = ('kind', 'is_published')
+
+
+@admin.register(Notification, site=mall_admin_site)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ('title', 'channel', 'status', 'user', 'created_at', 'sent_at')
+    list_filter = ('channel', 'status')
+    search_fields = ['title']
+    readonly_fields = ('created_at', 'sent_at')
+
+
+# ---------- Tenant console (/tenant/): only their own shops ----------
+
+@admin.register(Shop, site=tenant_admin_site)
+class ShopTenantAdmin(TenantScopeMixin, admin.ModelAdmin):
+    """A tenant edits their shop's contacts, texts, photos and Instagram links.
+
+    Tenants cannot create shops, move them, change their category, or add other tenants.
+    """
+
+    shop_path = None  # the shop is the row itself
+    list_display = ('name_uz_lat', 'floor', 'category', 'status')
+    search_fields = LANGUAGE_SEARCH
+    readonly_fields = ('slug', 'floor', 'zone_id', 'category', 'status', 'is_active', 'tenants', 'created_at')
+    inlines = [ShopPhotoInline, InstagramPostInline]
+
+    def get_queryset(self, request):
+        qs = admin.ModelAdmin.get_queryset(self, request)
+        if request.user.role == User.Role.TENANT:
+            qs = qs.filter(tenants=request.user).distinct()
+        return qs
+
+    def has_add_permission(self, request):
+        return request.user.role == User.Role.ADMIN
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.role == User.Role.ADMIN
+
+
+@admin.register(Item, site=tenant_admin_site)
+class ItemTenantAdmin(TenantScopeMixin, ItemAdmin):
+    pass
+
+
+@admin.register(Promotion, site=tenant_admin_site)
+class PromotionTenantAdmin(TenantScopeMixin, PromotionAdmin):
+    form = PromotionAdminForm
+    readonly_fields = ('channel_sent_at', 'created_at')
+
+
+@admin.register(InstagramPost, site=tenant_admin_site)
+class InstagramPostTenantAdmin(TenantScopeMixin, admin.ModelAdmin):
+    exclude = ('mall',)  # the mall's own posts are managed by the mall admin only
+    list_display = ('url', 'kind', 'shop', 'is_published')

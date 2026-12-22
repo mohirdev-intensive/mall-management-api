@@ -40,16 +40,21 @@ erDiagram
   CATEGORY ||--o{ SHOP : "turkum"
   SHOP ||--o{ ITEM : "mahsulot/xizmat"
   SHOP ||--o{ PROMOTION : "akciya"
-  USER ||--o| SHOP : "ijarachi (kabinet)"
+  USER }o--o{ SHOP : "ijarachi (kabinet)"
 ```
 
 | Model | Maydonlar (asosiy) | Izoh |
 |---|---|---|
-| Floor | number, name, map_svg (fayl), `ordering` | Qavat rejasi |
-| Category | slug, name_uz_lat, name_uz_cyr, name_ru, name_en | Erkaklar, ayollar, poyabzal, kosmetika... |
-| Shop | name_uz_lat, name_uz_cyr, name_ru, name_en, description_uz_lat, description_uz_cyr, description_ru, description_en, floor, zone_id (SVG id), category, phone, telegram, hours, photo, owner (User), is_published | 4 tilda kiritish majburiy (decisions 2026-12-22, OPEN #20 tasdiqlanmagan) |
-| Item | shop, kind (product/service), name_uz_lat, name_uz_cyr, name_ru, name_en, price (ixtiyoriy), is_available | Mahsulot yoki xizmat, 4 til |
-| Promotion | shop, title_uz_lat, title_uz_cyr, title_ru, title_en, starts_at, ends_at, banner | Muddati o'tsa chiqmaydi, 4 til |
+| Floor | mall, number, name_* (4 til), description_* (4 til, majburiy), map_svg (fayl), order, is_published | Qavat; xarita yuklanmaguncha yashirin. Tavsif qidiruvda kichik detal sifatida chiqadi |
+| Category | slug, name_* (4 til), order | Yassi ro'yxat; ierarxiya keyinroq |
+| Shop | slug, name_* (4 til), description_* (4 til), floor, zone_id (SVG id), category, phone, telegram, instagram, website, opens_at, closes_at, status (draft/published), is_active, tenants (ManyToMany User) | Do'kon. Soft delete: is_active. Ijarachi faqat o'z do'konini ko'radi |
+| Item | shop, kind (product/service), name_uz_lat, name_ru (majburiy), name_uz_cyr, name_en (ixtiyoriy), price_type (fixed/from/ask), price (butun so'm), sellable_quantity (do'kon tasdiqlagan sotuvga tayyor soni, ombor emas), is_available | Decisions 2026-12-22 |
+| Promotion | shop, items (ManyToMany), title_* (4 til), discount_percent, banner, starts_at, ends_at, is_pinned, status, channel_sent_at | Muddati o'tsa chiqmaydi (queryset filtri, cron emas) |
+| Mall | name_* (4 til), address_* (4 til), phone, opens_at, closes_at, latitude, longitude, website, instagram | Savdo markazi. Odatda bitta qator. Mall instagrami saytda postlarini ko'rsatadi |
+| FloorPhoto | floor, image, order | Qavat uchun ko'p rasm |
+| ShopPhoto | shop, image, order | Do'kon uchun ko'p rasm, doimiy qo'shiladi |
+| InstagramPost | mall yoki shop (bittasi), url, kind (post/video), order, is_published | Instagram post/video havolasi, saytda ko'rsatiladi |
+| Notification | user, channel (telegram/email/web), title, body, promotion, status, sent_at | Yuborilgan xabarlar tarixi. Yuborish Stage 6 da |
 
 ### 3.1 Marketplace (savat va buyurtma, F14)
 

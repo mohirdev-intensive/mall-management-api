@@ -23,12 +23,12 @@
 ## Stage 2 — Ma'lumot modeli va admin · 0.2.0 (22-kun)
 **Maqsad:** Qavat, kategoriya, do'kon, mahsulot/xizmat, akciya modellari; admin 4 tilda kiritadi (Django admin, mobilda ham ishlaydi).
 **Vazifalar:**
-- [ ] Modellar (ARCHITECTURE 3-bo'lim): Mall, Floor, Category, Shop, Item, Promotion
+- [x] Modellar (ARCHITECTURE 3-bo'lim): Mall, Floor, Category, Shop, Item, Promotion (+ FloorPhoto, ShopPhoto, InstagramPost, Notification)
 - [ ] Til maydonlari: name_uz_lat, name_uz_cyr, name_ru, name_en. Hammasi majburiy (decisions 2026-12-22). Buyurtmachi tasdig'i OPEN #20 da kutilmoqda (ASSUMPTION)
-- [ ] Qidiruv: standart 4 maydonda; checkbox bilan bitta tilda
-- [ ] Django admin: ro'yxatlar, qidiruv, filtr, mobil ko'rinish
-- [ ] Migratsiyalar, demo ma'lumot yuklash (fixture)
-- [ ] Testlar: model `__str__`, akciya muddati tekshiruvi
+- [ ] Qidiruv: standart 4 maydonda; checkbox bilan bitta tilda (keyingi qadam: API yoki admin qidiruvi)
+- [x] Django admin: ro'yxatlar, qidiruv, filtr (ikki sayt: /admin/ va /tenant/). Mobil ko'rinish: tekshirilmagan
+- [x] Migratsiyalar, demo ma'lumot yuklash (fixture: core/fixtures/demo_catalog.json)
+- [x] Testlar: model `__str__`, akciya muddati, ijarachi boshqa do'konni ko'rmasligi (46 test)
 **DoD:** admin dan do'kon yaratish mumkin (telefon brauzerida ham); testlar o'tadi; tag `v0.2.0`.
 
 ## Stage 3 — API va sayt: katalog, qidiruv, kartochka · 0.3.0 (23-kun)
