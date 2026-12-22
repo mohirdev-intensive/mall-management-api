@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import catalog_views, views
+from . import auth_views, catalog_views, order_views, views
 
 urlpatterns = [
     path('health/', views.health, name='health'),
@@ -11,4 +11,20 @@ urlpatterns = [
     path('shops/<slug:slug>/', catalog_views.ShopDetailView.as_view(), name='shop-detail'),
     path('promotions/', catalog_views.PromotionListView.as_view(), name='promotions'),
     path('instagram/', catalog_views.InstagramPostListView.as_view(), name='instagram'),
+    path('auth/csrf/', auth_views.CsrfView.as_view(), name='auth-csrf'),
+    path('auth/register/', auth_views.RegisterView.as_view(), name='auth-register'),
+    path('auth/login/', auth_views.LoginView.as_view(), name='auth-login'),
+    path('auth/logout/', auth_views.LogoutView.as_view(), name='auth-logout'),
+    path('auth/me/', auth_views.MeView.as_view(), name='auth-me'),
+    path('auth/telegram/link/', auth_views.TelegramLinkView.as_view(), name='auth-telegram-link'),
+    path('auth/email/verify/request/', auth_views.EmailVerificationRequestView.as_view(), name='auth-email-request'),
+    path('auth/email/verify/confirm/', auth_views.EmailVerificationConfirmView.as_view(), name='auth-email-confirm'),
+    path('auth/password/reset/', auth_views.PasswordResetRequestView.as_view(), name='auth-password-reset'),
+    path('auth/password/reset/confirm/', auth_views.PasswordResetConfirmView.as_view(), name='auth-password-confirm'),
+    path('cart/', order_views.CartView.as_view(), name='cart'),
+    path('cart/items/', order_views.CartItemsView.as_view(), name='cart-items'),
+    path('cart/items/<int:item_id>/', order_views.CartItemDetailView.as_view(), name='cart-item'),
+    path('cart/checkout/', order_views.CheckoutView.as_view(), name='cart-checkout'),
+    path('orders/', order_views.OrderListView.as_view(), name='orders'),
+    path('orders/<int:pk>/', order_views.OrderDetailView.as_view(), name='order-detail'),
 ]

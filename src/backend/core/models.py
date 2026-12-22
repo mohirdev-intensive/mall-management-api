@@ -28,6 +28,16 @@ class User(AbstractUser):
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.CUSTOMER)
     # Null is allowed (admins may have no phone); PostgreSQL lets many rows have NULL.
     phone = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    # Verification (decisions 2026-12-22): phone is confirmed through the Telegram bot,
+    # email through a link. Buying needs at least one of them (see is_verified_buyer).
+    phone_verified = models.BooleanField(default=False)
+    email_verified = models.BooleanField(default=False)
+    telegram_id = models.BigIntegerField(unique=True, null=True, blank=True)
+
+    @property
+    def is_verified_buyer(self):
+        """Only verified customers may add to cart and buy (decision 2026-12-22)."""
+        return self.is_active and (self.phone_verified or self.email_verified)
 
     def save(self, *args, **kwargs):
         # Superusers are always admins, so createsuperuser cannot create a "customer" superuser.
@@ -54,6 +64,7 @@ TENANT_PERMISSIONS = {
     'core.view_item', 'core.add_item', 'core.change_item', 'core.delete_item',
     'core.view_promotion', 'core.add_promotion', 'core.change_promotion', 'core.delete_promotion',
     'core.view_instagrampost', 'core.add_instagrampost', 'core.change_instagrampost', 'core.delete_instagrampost',
+    'core.view_order', 'core.change_order',
 }
 
 
@@ -375,3 +386,88 @@ class Notification(models.Model):
 
     def __str__(self):
         return f'{self.channel}: {self.title}'
+
+
+class Cart(models.Model):
+    """One cart per customer. Stored in the database, so it follows the customer to any device."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='cart')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'Cart of {self.user}'
+
+
+class CartItem(models.Model):
+    cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='lines')
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='cart_lines')
+    quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['cart', 'item'], name='unique_item_per_cart'),
+        ]
+
+    def __str__(self):
+        return f'{self.quantity} x {self.item}'
+
+
+class Order(models.Model):
+    """One order per shop. A checkout with products from 3 shops makes 3 orders."""
+
+    class Status(models.TextChoices):
+        NEW = 'new', 'New'
+        ACCEPTED = 'accepted', 'Accepted by the shop'
+        READY = 'ready', 'Ready'
+        DONE = 'done', 'Done'
+        CANCELLED = 'cancelled', 'Cancelled'
+
+    number = models.CharField(max_length=12, unique=True)
+    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name='orders')
+    shop = models.ForeignKey(Shop, on_delete=models.PROTECT, related_name='orders')
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
+    # Snapshot of the buyer's contact at checkout time (the profile may change later).
+    buyer_phone = models.CharField(max_length=20, blank=True)
+    buyer_email = models.EmailField(blank=True)
+    # Sum of the priced lines. Lines with "ask the shop" are not in the sum.
+    total = models.PositiveIntegerField(default=0)
+    has_unpriced_items = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.number
+
+
+class OrderItem(models.Model):
+    """A line of an order. Name and price are copied, so later changes do not rewrite history."""
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='lines')
+    item = models.ForeignKey(Item, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_lines')
+    name = models.CharField(max_length=200)
+    unit_price = models.PositiveIntegerField(null=True, blank=True)  # None = ask the shop
+    price_type = models.CharField(max_length=10)
+    quantity = models.PositiveIntegerField(default=1)
+
+    def __str__(self):
+        return f'{self.quantity} x {self.name}'
+
+
+class TelegramLinkCode(models.Model):
+    """One-time code that links a website account to the Telegram bot.
+
+    Flow: the site creates the code and opens t.me/<bot>?start=<code>; the bot
+    receives it, asks for the contact, and checks the phone against the account.
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='telegram_link_codes')
+    code = models.CharField(max_length=32, unique=True)
+    expires_at = models.DateTimeField()
+    telegram_id = models.BigIntegerField(null=True, blank=True)  # set when the bot receives the code
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f'Link code for {self.user}'
+

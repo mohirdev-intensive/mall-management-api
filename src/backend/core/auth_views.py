@@ -1,0 +1,257 @@
+"""Accounts for customers: register, login (phone + password), logout, profile,
+email verification and password reset.
+
+Every answer that could reveal whether a phone or email exists is kept generic.
+"""
+
+from django.conf import settings
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.mail import send_mail
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.middleware.csrf import get_token
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import ensure_csrf_cookie
+from rest_framework import serializers, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+
+from .models import User
+from .phone import normalize_phone
+from .tokens import email_verification_token
+
+GENERIC_LOGIN_ERROR = 'Phone or password is wrong.'
+
+
+def user_summary(user):
+    return {
+        'id': user.pk,
+        'phone': user.phone,
+        'email': user.email,
+        'role': user.role,
+        'phone_verified': user.phone_verified,
+        'email_verified': user.email_verified,
+        'telegram_linked': user.telegram_id is not None,
+        'can_buy': user.is_verified_buyer,
+    }
+
+
+class AuthThrottleMixin:
+    """Login, register and reset are the easiest targets for guessing: 10 per minute."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
+
+
+@method_decorator(ensure_csrf_cookie, name='dispatch')
+class CsrfView(APIView):
+    """GET /api/v1/auth/csrf/ — sets the CSRF cookie and returns the token.
+
+    The React site is on another domain, so it cannot read the cookie itself.
+    It keeps this token and sends it in the X-CSRFToken header.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({'csrfToken': get_token(request)})
+
+
+class RegisterSerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=20)
+    password = serializers.CharField(write_only=True, min_length=8, max_length=128)
+    email = serializers.EmailField(required=False, allow_blank=True, default='')
+
+    def validate_phone(self, value):
+        normalized = normalize_phone(value)
+        if normalized is None:
+            raise serializers.ValidationError('Enter a valid phone number, for example +998901234567.')
+        if User.objects.filter(phone=normalized).exists():
+            raise serializers.ValidationError('This phone number is already registered.')
+        return normalized
+
+    def validate_email(self, value):
+        if value and User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError('This email is already used.')
+        return value
+
+    def validate(self, attrs):
+        user = User(phone=attrs['phone'], email=attrs.get('email', ''))
+        try:
+            validate_password(attrs['password'], user=user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({'password': list(error.messages)})
+        return attrs
+
+
+class RegisterView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/register/ — a new customer. The role is always customer."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        user = User(
+            username=data['phone'],  # unique, and a readable login name for the admin
+            phone=data['phone'],
+            email=data.get('email', ''),
+            role=User.Role.CUSTOMER,  # never taken from the request
+        )
+        user.set_password(data['password'])
+        user.save()
+
+        if user.email:
+            _send_verification_email(user)
+        login(request, user, backend='core.auth_backends.PhoneBackend')
+        return Response(user_summary(user), status=status.HTTP_201_CREATED)
+
+
+class LoginView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/login/ with {phone, password}."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        phone = normalize_phone(request.data.get('phone', ''))
+        password = request.data.get('password', '')
+        user = authenticate(request, phone=phone or '', password=password)
+        if user is None:
+            return Response({'detail': GENERIC_LOGIN_ERROR}, status=status.HTTP_400_BAD_REQUEST)
+        login(request, user, backend='core.auth_backends.PhoneBackend')
+        return Response(user_summary(user))
+
+
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        logout(request)
+        return Response({'detail': 'logged out'})
+
+
+class MeView(APIView):
+    """GET /api/v1/auth/me/ — who is logged in and what is verified."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(user_summary(request.user))
+
+
+def _send_verification_email(user):
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = email_verification_token.make_token(user)
+    link = f'{settings.FRONTEND_URL}/verify-email?uid={uid}&token={token}'
+    send_mail(
+        subject='Confirm your email',
+        message=f'Open this link to confirm your email: {link}\nIf you did not register, ignore this message.',
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+    )
+
+
+class EmailVerificationRequestView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/email/verify/request/ — send the link to the email on the account."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        if not user.email:
+            return Response({'detail': 'Add an email to your account first.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not user.email_verified:
+            _send_verification_email(user)
+        return Response({'detail': 'If the email is not confirmed yet, a link was sent.'})
+
+
+class EmailVerificationConfirmView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/email/verify/confirm/ with {uid, token}."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        user = _user_from_uid(request.data.get('uid', ''))
+        token = request.data.get('token', '')
+        if user is None or not email_verification_token.check_token(user, token):
+            return Response({'detail': 'The link is wrong or expired.'}, status=status.HTTP_400_BAD_REQUEST)
+        user.email_verified = True
+        user.save(update_fields=['email_verified'])
+        return Response(user_summary(user))
+
+
+class PasswordResetRequestView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/password/reset/ with {email}.
+
+    Always answers the same way, so it does not reveal which emails exist.
+    Only a verified email gets a link (decisions 2026-12-22). Telegram reset comes in Stage 6.
+    """
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = (request.data.get('email') or '').strip()
+        user = User.objects.filter(email__iexact=email, email_verified=True).first() if email else None
+        if user is not None:
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            link = f'{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}'
+            send_mail(
+                subject='Reset your password',
+                message=f'Open this link to set a new password (valid for a limited time): {link}',
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[user.email],
+            )
+        return Response({'detail': 'If this email is verified, a link was sent.'})
+
+
+class PasswordResetConfirmView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/password/reset/confirm/ with {uid, token, password}."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        user = _user_from_uid(request.data.get('uid', ''))
+        token = request.data.get('token', '')
+        password = request.data.get('password', '')
+        if user is None or not default_token_generator.check_token(user, token):
+            return Response({'detail': 'The link is wrong or expired.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            validate_password(password, user=user)
+        except DjangoValidationError as error:
+            return Response({'password': list(error.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(password)
+        user.save(update_fields=['password'])
+        return Response({'detail': 'Password changed. Log in with the new password.'})
+
+
+def _user_from_uid(uid):
+    try:
+        return User.objects.filter(pk=force_str(urlsafe_base64_decode(uid))).first()
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+class TelegramLinkView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/telegram/link/ — returns the bot link for a one-time code."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from .telegram import create_link_code
+
+        bot_username = getattr(settings, 'TELEGRAM_BOT_USERNAME', '')
+        if not bot_username:
+            return Response({'detail': 'The Telegram bot is not configured yet.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        link = create_link_code(request.user)
+        return Response({
+            'url': f'https://t.me/{bot_username}?start={link.code}',
+            'expires_at': link.expires_at,
+        })

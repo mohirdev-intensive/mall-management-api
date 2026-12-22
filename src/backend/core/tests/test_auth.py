@@ -1,0 +1,196 @@
+import re
+
+from django.core import mail
+from django.core.cache import cache
+from django.test import override_settings
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
+from rest_framework.test import APITestCase
+
+from core.models import User
+from core.phone import normalize_phone
+from core.tokens import email_verification_token
+from django.contrib.auth.tokens import default_token_generator
+
+PASSWORD = 'Strong-pass-2026'
+
+
+class PhoneNormalizeTests(APITestCase):
+    def test_accepts_common_formats(self):
+        self.assertEqual(normalize_phone('+998 90 123-45-67'), '+998901234567')
+        self.assertEqual(normalize_phone('00998901234567'), '+998901234567')
+        self.assertEqual(normalize_phone('901234567'), '+998901234567')  # local Uzbek number
+
+    def test_rejects_garbage(self):
+        self.assertIsNone(normalize_phone('abc'))
+        self.assertIsNone(normalize_phone('+12'))
+        self.assertIsNone(normalize_phone(''))
+
+
+class AuthTests(APITestCase):
+    def setUp(self):
+        cache.clear()  # the auth throttle counts per visitor; start every test from zero
+
+    def register(self, phone='+998901234567', **extra):
+        data = {'phone': phone, 'password': PASSWORD, **extra}
+        return self.client.post('/api/v1/auth/register/', data, format='json')
+
+    def test_register_creates_customer_and_logs_in(self):
+        response = self.register()
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['role'], 'customer')
+        user = User.objects.get(phone='+998901234567')
+        self.assertTrue(user.check_password(PASSWORD))
+        self.assertFalse(user.is_verified_buyer)  # not verified yet
+        self.assertEqual(self.client.get('/api/v1/auth/me/').status_code, 200)
+
+    def test_register_ignores_role_sent_by_client(self):
+        # Mass-assignment check: a visitor cannot make themselves an admin.
+        response = self.register(role='admin', is_superuser=True)
+
+        self.assertEqual(response.json()['role'], 'customer')
+        self.assertFalse(User.objects.get(phone='+998901234567').is_superuser)
+
+    def test_register_rejects_bad_phone_weak_password_and_duplicates(self):
+        self.assertEqual(self.register(phone='abc').status_code, 400)
+        cache.clear()
+        weak = self.client.post('/api/v1/auth/register/', {'phone': '+998901234567', 'password': '12345678'}, format='json')
+        self.assertEqual(weak.status_code, 400)
+        cache.clear()
+        self.register()
+        cache.clear()
+        duplicate = self.register()
+        self.assertEqual(duplicate.status_code, 400)
+
+    def test_login_with_phone_and_password(self):
+        User.objects.create_user(username='+998901234567', phone='+998901234567', password=PASSWORD)
+
+        response = self.client.post('/api/v1/auth/login/', {'phone': '+998901234567', 'password': PASSWORD}, format='json')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['phone'], '+998901234567')
+
+    def test_login_accepts_local_number(self):
+        User.objects.create_user(username='+998901234567', phone='+998901234567', password=PASSWORD)
+
+        response = self.client.post('/api/v1/auth/login/', {'phone': '901234567', 'password': PASSWORD}, format='json')
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_wrong_password_and_unknown_phone_give_the_same_answer(self):
+        User.objects.create_user(username='+998901234567', phone='+998901234567', password=PASSWORD)
+
+        wrong = self.client.post('/api/v1/auth/login/', {'phone': '+998901234567', 'password': 'nope'}, format='json')
+        cache.clear()
+        unknown = self.client.post('/api/v1/auth/login/', {'phone': '+998999999999', 'password': 'nope'}, format='json')
+
+        self.assertEqual(wrong.status_code, 400)
+        self.assertEqual(wrong.json(), unknown.json())
+
+    def test_logout_ends_the_session(self):
+        self.register()
+        self.client.post('/api/v1/auth/logout/')
+
+        self.assertEqual(self.client.get('/api/v1/auth/me/').status_code, 403)
+
+    def test_me_requires_login(self):
+        self.assertEqual(self.client.get('/api/v1/auth/me/').status_code, 403)
+
+    def test_csrf_endpoint_returns_a_token(self):
+        response = self.client.get('/api/v1/auth/csrf/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['csrfToken'])
+
+    def test_login_is_rate_limited(self):
+        statuses = [
+            self.client.post('/api/v1/auth/login/', {'phone': '+998900000000', 'password': 'x'}, format='json').status_code
+            for _ in range(11)
+        ]
+
+        self.assertEqual(statuses[-1], 429)
+
+
+class EmailVerificationTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            username='+998901111111', phone='+998901111111', password=PASSWORD, email='buyer@example.com',
+        )
+
+    def link_token(self):
+        body = mail.outbox[-1].body
+        match = re.search(r'uid=([^&\s]+)&token=([^\s]+)', body)
+        return match.group(1), match.group(2)
+
+    def test_link_in_email_verifies_the_email_and_allows_buying(self):
+        self.client.force_login(self.user)
+        self.client.post('/api/v1/auth/email/verify/request/')
+        uid, token = self.link_token()
+
+        response = self.client.post('/api/v1/auth/email/verify/confirm/', {'uid': uid, 'token': token}, format='json')
+
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.email_verified)
+        self.assertTrue(self.user.is_verified_buyer)
+
+    def test_wrong_token_is_rejected(self):
+        uid = urlsafe_base64_encode(force_bytes(self.user.pk))
+
+        response = self.client.post('/api/v1/auth/email/verify/confirm/', {'uid': uid, 'token': 'bad'}, format='json')
+
+        self.assertEqual(response.status_code, 400)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.email_verified)
+
+    def test_token_stops_working_after_the_email_changes(self):
+        token = email_verification_token.make_token(self.user)
+        self.user.email = 'other@example.com'
+        self.user.save()
+
+        self.assertFalse(email_verification_token.check_token(self.user, token))
+
+
+class PasswordResetTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            username='+998902222222', phone='+998902222222', password=PASSWORD, email='reset@example.com',
+        )
+
+    def test_no_email_is_sent_for_an_unverified_email(self):
+        self.client.post('/api/v1/auth/password/reset/', {'email': 'reset@example.com'}, format='json')
+
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_reset_link_changes_the_password_once(self):
+        self.user.email_verified = True
+        self.user.save()
+
+        self.client.post('/api/v1/auth/password/reset/', {'email': 'reset@example.com'}, format='json')
+        match = re.search(r'uid=([^&\s]+)&token=([^\s]+)', mail.outbox[-1].body)
+        uid, token = match.group(1), match.group(2)
+        cache.clear()
+        response = self.client.post(
+            '/api/v1/auth/password/reset/confirm/',
+            {'uid': uid, 'token': token, 'password': 'New-strong-2026'},
+            format='json',
+        )
+        again = self.client.post(
+            '/api/v1/auth/password/reset/confirm/',
+            {'uid': uid, 'token': token, 'password': 'Other-strong-2026'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(again.status_code, 400)  # a used link stops working
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('New-strong-2026'))
+
+    def test_answer_is_the_same_for_unknown_email(self):
+        response = self.client.post('/api/v1/auth/password/reset/', {'email': 'nobody@example.com'}, format='json')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)

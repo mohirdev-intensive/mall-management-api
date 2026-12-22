@@ -7,3 +7,4 @@ psycopg[binary]==3.3.10
 python-dotenv==1.2.4
 pillow==13.0.0
 defusedxml==0.7.1
+aiogram==3.34.0

@@ -160,6 +160,36 @@ STATIC_URL = 'static/'
 # collectstatic writes here; WhiteNoise serves it (the Django admin needs its CSS and JS).
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# HTTPS settings for production. Off in local development (DEBUG=1), so the local
+# Docker stack on plain http keeps working. The reverse proxy (Caddy/Nginx) sends the
+# X-Forwarded-Proto header; DJANGO_BEHIND_PROXY=1 tells Django to trust it.
+if env_bool('DJANGO_BEHIND_PROXY', default=False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', default=False)
+SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '0'))  # e.g. 31536000 after HTTPS works
+
+# Login: phone + password for customers (core.auth_backends.PhoneBackend),
+# username + password for the admin sites (Django's ModelBackend).
+AUTHENTICATION_BACKENDS = [
+    'core.auth_backends.PhoneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# Cookies cross-site: the React app (Netlify) and the API (DigitalOcean) are on different
+# domains. In production the cookies must be Secure and SameSite=None (decisions, Stage 5).
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SAMESITE = 'None' if not DEBUG else 'Lax'
+CSRF_COOKIE_SAMESITE = 'None' if not DEBUG else 'Lax'
+
+# Email (verification and password reset). The console backend prints mails in development.
+EMAIL_BACKEND = os.environ.get('DJANGO_EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'no-reply@localhost')
+# Telegram bot. The token itself is secret (TELEGRAM_BOT_TOKEN in .env, never in code).
+TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '')
+# Where the React site lives, for links in emails.
+FRONTEND_URL = os.environ.get('DJANGO_FRONTEND_URL', 'http://localhost:5173')
+
 # Uploaded files (floor maps, photos, banners). In production they must be served by
 # a web server or storage service; see docs/DEPLOY.md (Stage 7).
 MEDIA_URL = 'media/'
@@ -170,6 +200,13 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    # Session cookie only: no Basic auth, so passwords are never sent on every request.
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.SessionAuthentication'],
+    'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.AnonRateThrottle'],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '300/min',  # every public call by one visitor
+        'auth': '10/min',   # login, register, password reset (AGENTS.md §7)
+    },
 }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

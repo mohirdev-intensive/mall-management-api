@@ -12,6 +12,8 @@ from .models import (
     Item,
     Mall,
     Notification,
+    Order,
+    OrderItem,
     Promotion,
     Shop,
     ShopPhoto,
@@ -238,3 +240,42 @@ class PromotionTenantAdmin(TenantScopeMixin, PromotionAdmin):
 class InstagramPostTenantAdmin(TenantScopeMixin, admin.ModelAdmin):
     exclude = ('mall',)  # the mall's own posts are managed by the mall admin only
     list_display = ('url', 'kind', 'shop', 'is_published')
+
+
+# ---------- Orders: the mall sees all; a tenant sees orders of their shops and sets the status ----------
+
+class OrderLineInline(admin.TabularInline):
+    model = OrderItem
+    extra = 0
+    can_delete = False
+    readonly_fields = ('name', 'unit_price', 'price_type', 'quantity', 'item')
+
+
+class OrderReadOnlyMixin:
+    """Buyer, shop and amounts are a record of the purchase: nobody edits them after checkout."""
+
+    readonly_fields = ('number', 'user', 'shop', 'buyer_phone', 'buyer_email', 'total', 'has_unpriced_items', 'created_at')
+    inlines = [OrderLineInline]
+
+    def has_add_permission(self, request):
+        return False  # orders are made by checkout on the website, not in the admin
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Order, site=mall_admin_site)
+class OrderAdmin(OrderReadOnlyMixin, admin.ModelAdmin):
+    list_display = ('number', 'shop', 'user', 'status', 'total', 'has_unpriced_items', 'created_at')
+    list_filter = ('status', 'shop', 'has_unpriced_items')
+    search_fields = ('number', 'buyer_phone', 'buyer_email')
+
+
+@admin.register(Order, site=tenant_admin_site)
+class OrderTenantAdmin(TenantScopeMixin, OrderReadOnlyMixin, admin.ModelAdmin):
+    list_display = ('number', 'shop', 'status', 'total', 'has_unpriced_items', 'created_at')
+    list_filter = ('status',)
+    # Tenants see the buyer's phone (needed to call them) but not the account itself.
+    readonly_fields = ('number', 'shop', 'buyer_phone', 'buyer_email', 'total', 'has_unpriced_items', 'created_at')
+    exclude = ('user',)
+
