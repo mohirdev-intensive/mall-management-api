@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — Custom user model core.User with a role field; two separate admin sites
+Why: Stage 2 needs customers, tenants and mall admins in one login system. AUTH_USER_MODEL can only be changed before the first users migration, so it is set now (the dev database had no users and was reset). Roles: customer (self-registered), tenant and admin (set only in the admin). Two admin sites make a tenant unable to reach models that are not registered on the tenant site (safe by default).
+Rejected: Standard User with a Profile model (two tables, harder phone login). One admin site with permission checks everywhere (one missed get_queryset would leak another shop's data).
+Revisit when: login by phone is built (decision #2), or the tenant cabinet moves to the API in Stage 5 (the tenant site may then be replaced).
+
 ## 2026-12-22 — All language content and the site UI use 4 languages, all mandatory: uz-lat, uz-cyr, ru, en. Fields are stored per language (name_uz_lat, name_uz_cyr, name_ru, name_en). Supersedes the 2026-12-21 site-language entry (uz, ru, en) and the 2026-12-20 3-language entry
 Why: The developer decided this (OPEN_QUESTIONS #20, answered by the developer on 2026-12-22). Translating one language into another changes the meaning, so every value is entered by its owner in all 4 languages. Search runs on the stored text of all 4 fields. Stakeholder confirmation of "all mandatory" is still open (OPEN #20), so the choice is an ASSUMPTION until then.
 Rejected: 3 mandatory languages (the developer chose 4). A separate translation table now: it is the next version (see Revisit). Machine translation: it changes the meaning. Generic names such as name_uz, name_eng: the codes must show the script (lotin or kirill) so that they are not confused.

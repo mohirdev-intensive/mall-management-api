@@ -14,6 +14,14 @@
 - **Holat:** needs review | understood
 -->
 
+## 2026-12-22 — Custom user model and two admin sites
+- **Stage / faza:** Stage 2 (0.2.0), Phase 4
+- **Qaror / vaziyat:** core.User (AbstractUser) with role (customer, tenant, admin) and phone. Two admin sites: /admin/ for the mall admin, /tenant/ for tenants.
+- **Nega:** Django admin only checks is_staff, so role is the one source of truth and is_staff is calculated from it in User.save(). A model that is not registered on the tenant site cannot be opened there, even by a typed URL.
+- **Muqobil:** Standard User + Profile (two tables). One admin with get_queryset rules (easy to forget one check).
+- **Tekshiruv savoli:** Why is the tenant console safer when a model is not registered on it, and what would happen if we registered the Shop model on both sites without restricting the tenant queryset?
+- **Holat:** needs review
+
 ## 2026-12-21 — Django LTS versus the newest release
 - **Stage / faza:** Stage 1 (0.1.0), Phase 4
 - **Qaror / vaziyat:** Django 5.2 LTS tanlandi, eng so'nggi 6.1 emas.
