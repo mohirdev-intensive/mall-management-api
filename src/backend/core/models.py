@@ -1,5 +1,9 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
+from django.utils.text import slugify
 
 
 class User(AbstractUser):
@@ -7,7 +11,7 @@ class User(AbstractUser):
 
     Role decides what a person may do:
     - customer: registers themselves, shops and reads the catalog (no admin access)
-    - tenant: logs in to the tenant admin site and manages their own shop's items
+    - tenant: logs in to the tenant console and manages their own shops
     - admin: logs in to the mall admin site and manages everything
 
     Tenant and admin roles are set only by an existing admin, in the Django admin.
@@ -31,8 +35,336 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
     def has_perm(self, perm, obj=None):
-        # The admin role may do everything on the mall admin site. Tenants get model
-        # permissions one by one (added later), so this is not a superuser shortcut.
+        # The admin role may do everything on the admin sites.
         if self.is_active and self.role == self.Role.ADMIN:
             return True
+        # A tenant gets only the model permissions listed here. Row-level limits
+        # (only their own shops) are applied in the tenant admin's get_queryset().
+        if self.is_active and self.role == self.Role.TENANT:
+            return perm in TENANT_PERMISSIONS
         return super().has_perm(perm, obj)
+
+
+TENANT_PERMISSIONS = {
+    'core.view_shop', 'core.change_shop',
+    'core.view_shopphoto', 'core.add_shopphoto', 'core.change_shopphoto', 'core.delete_shopphoto',
+    'core.view_item', 'core.add_item', 'core.change_item', 'core.delete_item',
+    'core.view_promotion', 'core.add_promotion', 'core.change_promotion', 'core.delete_promotion',
+    'core.view_instagrampost', 'core.add_instagrampost', 'core.change_instagrampost', 'core.delete_instagrampost',
+}
+
+
+class Mall(models.Model):
+    """The shopping center itself. The mall admin normally keeps one row."""
+
+    name_uz_lat = models.CharField(max_length=200)
+    name_uz_cyr = models.CharField(max_length=200)
+    name_ru = models.CharField(max_length=200)
+    name_en = models.CharField(max_length=200)
+    address_uz_lat = models.CharField(max_length=300)
+    address_uz_cyr = models.CharField(max_length=300)
+    address_ru = models.CharField(max_length=300)
+    address_en = models.CharField(max_length=300)
+    phone = models.CharField(max_length=20, blank=True)
+    opens_at = models.TimeField(null=True, blank=True)
+    closes_at = models.TimeField(null=True, blank=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    website = models.URLField(blank=True)
+    # The mall's own Instagram account (its posts and videos are shown on the site).
+    instagram = models.URLField(blank=True)
+
+    def __str__(self):
+        return self.name_uz_lat
+
+
+class Floor(models.Model):
+    """One floor of the mall, with its SVG map and photos."""
+
+    mall = models.ForeignKey(Mall, on_delete=models.PROTECT, related_name='floors')
+    number = models.IntegerField(help_text='Example: -1 for basement, 0 for ground, 1, 2...')
+    name_uz_lat = models.CharField(max_length=200)
+    name_uz_cyr = models.CharField(max_length=200)
+    name_ru = models.CharField(max_length=200)
+    name_en = models.CharField(max_length=200)
+    # Required in all 4 languages. Shown as a small detail in search results.
+    description_uz_lat = models.TextField()
+    description_uz_cyr = models.TextField()
+    description_ru = models.TextField()
+    description_en = models.TextField()
+    map_svg = models.FileField(upload_to='floors/maps/', blank=True)
+    order = models.PositiveSmallIntegerField(default=0)
+    # A floor stays hidden until its map is ready.
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['order', 'number']
+        constraints = [
+            models.UniqueConstraint(fields=['mall', 'number'], name='unique_floor_number_per_mall'),
+        ]
+
+    def __str__(self):
+        return self.name_uz_lat
+
+
+class FloorPhoto(models.Model):
+    """Many photos per floor."""
+
+    floor = models.ForeignKey(Floor, on_delete=models.CASCADE, related_name='photos')
+    image = models.ImageField(upload_to='floors/photos/')
+    order = models.PositiveSmallIntegerField(default=0)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f'Photo {self.pk} of {self.floor}'
+
+
+class Category(models.Model):
+    """Groups shops for filtering, e.g. Clothing, Shoes, Cosmetics."""
+
+    slug = models.SlugField(unique=True)
+    name_uz_lat = models.CharField(max_length=100)
+    name_uz_cyr = models.CharField(max_length=100)
+    name_ru = models.CharField(max_length=100)
+    name_en = models.CharField(max_length=100)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'slug']
+        verbose_name_plural = 'categories'
+
+    def __str__(self):
+        return self.name_uz_lat
+
+
+class Shop(models.Model):
+    """A shop card. Tenants manage their own shops; the mall admin creates them."""
+
+    class Status(models.TextChoices):
+        DRAFT = 'draft', 'Draft'
+        PUBLISHED = 'published', 'Published'
+
+    name_uz_lat = models.CharField(max_length=200)
+    name_uz_cyr = models.CharField(max_length=200)
+    name_ru = models.CharField(max_length=200)
+    name_en = models.CharField(max_length=200)
+    description_uz_lat = models.TextField()
+    description_uz_cyr = models.TextField()
+    description_ru = models.TextField()
+    description_en = models.TextField()
+    slug = models.SlugField(unique=True, blank=True, help_text='Filled from the English name if empty.')
+    floor = models.ForeignKey(Floor, on_delete=models.PROTECT, related_name='shops')
+    # The id of the shop's element in the floor SVG, so the map can highlight it.
+    zone_id = models.CharField(max_length=50, blank=True)
+    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='shops')
+    phone = models.CharField(max_length=20, blank=True)
+    # Telegram username without @. Telegram is not the same as the phone field.
+    telegram = models.CharField(max_length=64, blank=True)
+    instagram = models.URLField(blank=True)
+    website = models.URLField(blank=True)
+    opens_at = models.TimeField(null=True, blank=True)
+    closes_at = models.TimeField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PUBLISHED)
+    # Soft delete: an inactive shop is hidden but its data (and history) stays.
+    is_active = models.BooleanField(default=True)
+    tenants = models.ManyToManyField(
+        User,
+        blank=True,
+        related_name='shops',
+        limit_choices_to={'role': User.Role.TENANT},
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name_uz_lat']
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name_en or self.name_uz_lat)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name_uz_lat
+
+
+class ShopPhoto(models.Model):
+    """Many photos per shop, added over time."""
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='photos')
+    image = models.ImageField(upload_to='shops/photos/')
+    order = models.PositiveSmallIntegerField(default=0)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f'Photo {self.pk} of {self.shop}'
+
+
+class Item(models.Model):
+    """A product or a service sold in a shop."""
+
+    class Kind(models.TextChoices):
+        PRODUCT = 'product', 'Product'
+        SERVICE = 'service', 'Service'
+
+    class PriceType(models.TextChoices):
+        FIXED = 'fixed', 'Fixed price'
+        FROM = 'from', 'Price from'
+        ASK = 'ask', 'Ask the shop'
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='items')
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.PRODUCT)
+    # ASSUMPTION (to confirm): uz-lat and ru are required, uz-cyr and en are optional.
+    name_uz_lat = models.CharField(max_length=200)
+    name_uz_cyr = models.CharField(max_length=200, blank=True)
+    name_ru = models.CharField(max_length=200)
+    name_en = models.CharField(max_length=200, blank=True)
+    price_type = models.CharField(max_length=10, choices=PriceType.choices, default=PriceType.FIXED)
+    # Whole sums only (no decimals), so no rounding errors.
+    price = models.PositiveIntegerField(null=True, blank=True)
+    # Shop-approved count of items ready to sell. Not the warehouse stock: some goods
+    # are in stock but not ready for sale. Empty = the shop has not set a count.
+    sellable_quantity = models.PositiveIntegerField(null=True, blank=True)
+    is_available = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name_uz_lat']
+
+    def clean(self):
+        if self.sellable_quantity == 0 and self.is_available:
+            raise ValidationError({'is_available': 'Set is_available to No when nothing is ready to sell.'})
+        if self.price_type == self.PriceType.ASK and self.price is not None:
+            raise ValidationError({'price': "Leave the price empty when the price type is 'Ask the shop'."})
+        if self.price_type != self.PriceType.ASK and self.price is None:
+            raise ValidationError({'price': "Enter a price, or choose 'Ask the shop'."})
+
+    def __str__(self):
+        return self.name_uz_lat
+
+
+class PromotionQuerySet(models.QuerySet):
+    def active(self, now=None):
+        """Promotions that are published and running now. Expired ones drop out by themselves."""
+        now = now or timezone.now()
+        return self.filter(
+            status=Promotion.Status.PUBLISHED,
+            starts_at__lte=now,
+            ends_at__gt=now,
+        )
+
+
+class Promotion(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = 'draft', 'Draft'
+        PUBLISHED = 'published', 'Published'
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='promotions')
+    items = models.ManyToManyField(Item, blank=True, related_name='promotions')
+    title_uz_lat = models.CharField(max_length=200)
+    title_uz_cyr = models.CharField(max_length=200)
+    title_ru = models.CharField(max_length=200)
+    title_en = models.CharField(max_length=200)
+    discount_percent = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    banner = models.ImageField(upload_to='promotions/banners/', blank=True)
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    is_pinned = models.BooleanField(default=False, help_text='Show on the home page first.')
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PUBLISHED)
+    # When the promotion was posted to the Telegram channel (empty = not posted yet).
+    channel_sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = PromotionQuerySet.as_manager()
+
+    class Meta:
+        ordering = ['-starts_at']
+
+    def clean(self):
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            raise ValidationError({'ends_at': 'The end time must be after the start time.'})
+
+    def __str__(self):
+        return self.title_uz_lat
+
+
+class InstagramPost(models.Model):
+    """A link to an Instagram post or video, shown on the site.
+
+    Belongs to the mall (its own account) or to one shop. Not both.
+    """
+
+    class Kind(models.TextChoices):
+        POST = 'post', 'Post'
+        VIDEO = 'video', 'Video'
+
+    mall = models.ForeignKey(Mall, on_delete=models.CASCADE, null=True, blank=True, related_name='instagram_posts')
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, null=True, blank=True, related_name='instagram_posts')
+    url = models.URLField()
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.POST)
+    order = models.PositiveSmallIntegerField(default=0)
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', '-created_at']
+
+    def clean(self):
+        if bool(self.mall) == bool(self.shop):
+            raise ValidationError('Choose exactly one owner: the mall or a shop.')
+
+    def __str__(self):
+        return self.url
+
+
+class Notification(models.Model):
+    """A message sent (or to be sent) to a user through a channel.
+
+    The sending itself is built in Stage 6; this table keeps the history.
+    """
+
+    class Channel(models.TextChoices):
+        TELEGRAM = 'telegram', 'Telegram'
+        EMAIL = 'email', 'Email'
+        WEB = 'web', 'Website'
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        SENT = 'sent', 'Sent'
+        FAILED = 'failed', 'Failed'
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='notifications',
+    )
+    channel = models.CharField(max_length=20, choices=Channel.choices)
+    title = models.CharField(max_length=200)
+    body = models.TextField(blank=True)
+    promotion = models.ForeignKey(
+        Promotion,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='notifications',
+    )
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.channel}: {self.title}'
