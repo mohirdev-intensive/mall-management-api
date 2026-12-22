@@ -160,4 +160,16 @@ STATIC_URL = 'static/'
 # collectstatic writes here; WhiteNoise serves it (the Django admin needs its CSS and JS).
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Uploaded files (floor maps, photos, banners). In production they must be served by
+# a web server or storage service; see docs/DEPLOY.md (Stage 7).
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Public API: paginated lists, JSON only.
+REST_FRAMEWORK = {
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 20,
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+}
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

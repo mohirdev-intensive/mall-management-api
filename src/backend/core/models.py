@@ -1,9 +1,12 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
+
+from .svg_validation import validate_svg
 
 
 class User(AbstractUser):
@@ -92,7 +95,11 @@ class Floor(models.Model):
     description_uz_cyr = models.TextField()
     description_ru = models.TextField()
     description_en = models.TextField()
-    map_svg = models.FileField(upload_to='floors/maps/', blank=True)
+    map_svg = models.FileField(
+        upload_to='floors/maps/',
+        blank=True,
+        validators=[FileExtensionValidator(['svg']), validate_svg],
+    )
     order = models.PositiveSmallIntegerField(default=0)
     # A floor stays hidden until its map is ready.
     is_published = models.BooleanField(default=False)

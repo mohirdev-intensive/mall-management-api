@@ -1,11 +1,89 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+/* Mobile first: designed for 360 px phones, then widened for desktop. */
+:root {
+  --ink: #1d1d1f;
+  --muted: #6b6b70;
+  --line: #e4e4e7;
+  --accent: #0b5cad;
+  --ok: #1a7f37;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: #fafafa;
+  line-height: 1.45;
 }
 
-main {
-  max-width: 40rem;
-  margin: 3rem auto;
-  padding: 0 1rem;
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3 { line-height: 1.2; }
+a { color: var(--accent); }
+img { max-width: 100%; height: auto; display: block; }
+.muted { color: var(--muted); }
+.ok { color: var(--ok); }
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header .brand { font-weight: 700; color: var(--ink); text-decoration: none; margin-right: auto; }
+.site-header nav { display: flex; gap: 12px; }
+.site-header nav a { color: var(--ink); text-decoration: none; }
+.site-header nav a.active { color: var(--accent); font-weight: 600; }
+
+.page { padding: 14px; max-width: 1100px; margin: 0 auto; }
+
+.hero { padding: 8px 0 16px; }
+.search, .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.search input, .filters input { flex: 1 1 200px; min-height: 44px; padding: 10px; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.filters select { min-height: 44px; padding: 8px; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; flex: 1 1 140px; }
+.checkbox { display: flex; align-items: center; gap: 8px; min-height: 44px; flex: 1 1 100%; }
+.checkbox input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; padding: 0; flex: 0 0 20px; margin: 0; }
+button, .search button {
+  min-height: 44px; padding: 0 16px; font-size: 16px; border: 0; border-radius: 8px;
+  background: var(--accent); color: #fff; cursor: pointer;
+}
+button:disabled { background: #b8c4d0; cursor: default; }
+
+.shop-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.shop-card { display: flex; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.shop-card img, .shop-card__placeholder { width: 96px; min-height: 96px; object-fit: cover; background: #eef1f4; flex-shrink: 0; }
+.shop-card__body { padding: 10px 10px 10px 0; }
+.shop-card h3 { margin: 0 0 4px; font-size: 17px; }
+.shop-card h3 a { color: var(--ink); text-decoration: none; }
+.shop-card p { margin: 2px 0; font-size: 14px; }
+.map-link { font-size: 14px; }
+
+.pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin: 16px 0; }
+
+.promo-list, .post-list, .item-list { list-style: none; padding: 0; }
+.promo { display: flex; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+.promo img { width: 120px; height: 68px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.item-list li { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.item-list .price { margin-left: auto; font-weight: 600; }
+
+.shop-page .back { display: inline-block; margin-bottom: 8px; }
+.photo-row { display: flex; gap: 8px; overflow-x: auto; margin: 10px 0; }
+.photo-row img { width: 220px; height: 160px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.contacts { list-style: none; padding: 0; }
+.contacts li { padding: 4px 0; }
+
+/* Floor map: zoom and pan are handled by react-zoom-pan-pinch. */
+.map-wrapper { width: 100%; height: min(70vh, 520px); border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.map-content { width: 100%; }
+.floor-map svg { width: 100%; height: auto; }
+.floor-map [id] { cursor: pointer; }
+.floor-map .is-selected { fill: #ffb703 !important; stroke: #fb8500 !important; stroke-width: 2; }
+
+@media (min-width: 640px) {
+  .shop-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 960px) {
+  .shop-grid { grid-template-columns: repeat(3, 1fr); }
+  .page { padding: 24px; }
 }

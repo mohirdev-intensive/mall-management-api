@@ -9,3 +9,10 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+# Single-page app: every address (for example /shops/nike-store) serves index.html,
+# and React Router shows the right page. Without this, a reload on a sub-page gives 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
