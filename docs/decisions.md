@@ -11,6 +11,18 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — Tenant cabinet stays on the Django admin (/tenant/); no separate React cabinet in Stage 5
+Why: The Stage 5 plan asked for a React cabinet with DRF. The 2026-12-22 decision (ARCHITECTURE 3, "only Django admin") and the developer's choice of two admin sites already give tenants a safe console with row-level limits (tested). Building a second, React cabinet in the same five days would duplicate the same permissions twice. This is a deviation from STAGES.md, recorded here.
+Rejected: A React cabinet with DRF write endpoints for items, promotions and shops (duplicate permission code, more risk before 27 December).
+Revisit when: Tenants need a mobile-first editing screen, or the cabinet must work without Django admin.
+
+## 2026-12-22 — Developer override: finish the whole plan by 2026-12-27 (scope not cut)
+Why: The developer chose to finish every stage in STAGES.md by 27 December, against the advice to demo a smaller scope (option B). This overrides the recommendation in the 2026-12-22 deadline discussion. AGENTS.md: the developer's instruction wins; recorded here.
+Rejected: Cutting scope to a demo (option B), which the developer had recommended against us.
+Risks accepted: Stages 5, 5b and 6 may be thin. Items that need outside input cannot be finished alone: the Telegram bot token (created by the developer in BotFather), an email provider, the DigitalOcean server access, the floor SVG files (OPEN #23), and the stakeholder content (OPEN #5, #20).
+Rule for this sprint: each stage is tested before the next one starts. What is not done is listed in TODOS.md, not hidden.
+Revisit when: A stage is more than one day late, or an outside input is missing on 26 December.
+
 ## 2026-12-22 — Stage 2 confirmations: Item languages, Floor descriptions, sellable quantity
 Why: The developer confirmed the ASSUMPTIONS of the 2026-12-22 Stage 2 entry, with one change. Item: uz-lat and ru are required, uz-cyr and en optional. Floor: description is required in all 4 languages. Item gets sellable_quantity: the count of items the shop admin has approved as ready to sell. It is not the warehouse stock, because some goods are in stock but not ready for sale.
 Rules: sellable_quantity empty = no count set. A count of 0 must mark the item unavailable (is_available=False). A promotion's items must belong to the promotion's own shop (checked in the admin form).
