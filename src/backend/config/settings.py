@@ -70,6 +70,10 @@ INSTALLED_APPS = [
     'core',
 ]
 
+# Our own user model (core.User) with a role field. Must be set before the first
+# migration that creates the users table; changing it later is very hard.
+AUTH_USER_MODEL = 'core.User'
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
