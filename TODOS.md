@@ -1,5 +1,5 @@
 ## Now
-Phase 4 (Build). Stage 1 (0.1.0) is done and tagged v0.1.0, pushed. Stage 2 (0.2.0) started on branch `feat/stage-2-users`: custom User with roles and two admin sites are committed; the 2-3 user decisions are recorded. Next: phone + password sign-up with Telegram/email verification, then Stage 2 models. Deadline 2026-12-27.
+Phase 4 (Build). Stage 2 (0.2.0) is in progress on branch `feat/stage-2-users`: custom User and two admin sites, catalog models, tenant console (50 tests). Left: search (4 fields, language checkbox), mobile check, then tag v0.2.0. Deadline 2026-12-27. Next decision: #5 deadline vs marketplace scope.
 
 ## Open
 - [ ] Stage 2 (0.2.0): data models and Django admin (STAGES.md)
