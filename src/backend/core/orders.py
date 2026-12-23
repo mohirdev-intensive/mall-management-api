@@ -74,7 +74,11 @@ def checkout(user):
             OrderItem.objects.create(
                 order=order,
                 item=item,
-                name=item.name_uz_lat,  # snapshot: later renames do not change the order
+                # Snapshot in all 4 languages: later renames do not change the order.
+                name_uz_lat=item.name_uz_lat,
+                name_uz_cyr=item.name_uz_cyr,
+                name_ru=item.name_ru,
+                name_en=item.name_en,
                 unit_price=item.price,
                 price_type=item.price_type,
                 quantity=line.quantity,

@@ -66,7 +66,7 @@ class CartView(APIView):
 
 
 class AddToCartSerializer(serializers.Serializer):
-    item = serializers.IntegerField()
+    item = serializers.UUIDField()
     quantity = serializers.IntegerField(min_value=1, max_value=999, default=1)
 
 
@@ -142,20 +142,20 @@ class CheckoutView(APIView):
                 orders = checkout(request.user)
         except CheckoutError as error:
             return Response({'detail': error.problems}, status=status.HTTP_400_BAD_REQUEST)
-        return Response([_order_json(o) for o in orders], status=status.HTTP_201_CREATED)
+        return Response([_order_json(o, _lang(request)) for o in orders], status=status.HTTP_201_CREATED)
 
 
-def _order_json(order):
+def _order_json(order, lang=DEFAULT_LANGUAGE):
     return {
         'id': order.pk,
         'number': order.number,
-        'shop': {'id': order.shop_id, 'name': order.shop.name_uz_lat},
+        'shop': {'id': order.shop_id, 'name': localized(order.shop, 'name', lang)},
         'status': order.status,
         'total': order.total,
         'has_unpriced_items': order.has_unpriced_items,
         'created_at': order.created_at,
         'lines': [
-            {'name': line.name, 'quantity': line.quantity, 'unit_price': line.unit_price, 'price_type': line.price_type}
+            {'name': localized(line, 'name', lang), 'quantity': line.quantity, 'unit_price': line.unit_price, 'price_type': line.price_type}
             for line in order.lines.all()
         ],
     }
@@ -168,7 +168,7 @@ class OrderListView(APIView):
 
     def get(self, request):
         orders = Order.objects.filter(user=request.user).select_related('shop').prefetch_related('lines')
-        return Response([_order_json(o) for o in orders])
+        return Response([_order_json(o, _lang(request)) for o in orders])
 
 
 class OrderDetailView(APIView):
@@ -178,4 +178,4 @@ class OrderDetailView(APIView):
         order = Order.objects.select_related('shop').prefetch_related('lines').filter(pk=pk, user=request.user).first()
         if order is None:
             raise NotFound('Order not found.')
-        return Response(_order_json(order))
+        return Response(_order_json(order, _lang(request)))

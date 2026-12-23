@@ -76,7 +76,7 @@ class TelegramLinkTests(APITestCase):
         self.assertIsNotNone(other.telegram_id)
 
     def test_website_returns_link_when_bot_is_configured(self):
-        self.client.force_login(self.user)
+        self.client.force_authenticate(user=self.user)
         with override_settings(TELEGRAM_BOT_USERNAME='mall_demo_bot'):
             response = self.client.post('/api/v1/auth/telegram/link/')
 
@@ -85,7 +85,7 @@ class TelegramLinkTests(APITestCase):
         self.assertEqual(TelegramLinkCode.objects.filter(user=self.user).count(), 1)
 
     def test_website_says_not_configured_without_bot_name(self):
-        self.client.force_login(self.user)
+        self.client.force_authenticate(user=self.user)
         with override_settings(TELEGRAM_BOT_USERNAME=''):
             response = self.client.post('/api/v1/auth/telegram/link/')
 

@@ -1,7 +1,7 @@
 [
   {
     "model": "core.mall",
-    "pk": 1,
+    "pk": "b9f81d80-61c5-46b3-ba7d-4b4561655c2b",
     "fields": {
       "name_uz_lat": "Demo savdo markazi",
       "name_uz_cyr": "Демо савдо маркази",
@@ -22,9 +22,9 @@
   },
   {
     "model": "core.floor",
-    "pk": 1,
+    "pk": "805ee336-5f69-4061-944a-b295515ce271",
     "fields": {
-      "mall": 1,
+      "mall": "b9f81d80-61c5-46b3-ba7d-4b4561655c2b",
       "number": 0,
       "name_uz_lat": "Birinchi qavat",
       "name_uz_cyr": "Биринчи қават",
@@ -41,9 +41,9 @@
   },
   {
     "model": "core.floor",
-    "pk": 2,
+    "pk": "68b81de3-bab6-4ec1-b991-9f471f97a3d1",
     "fields": {
-      "mall": 1,
+      "mall": "b9f81d80-61c5-46b3-ba7d-4b4561655c2b",
       "number": 1,
       "name_uz_lat": "Ikkinchi qavat",
       "name_uz_cyr": "Иккинчи қават",
@@ -60,7 +60,7 @@
   },
   {
     "model": "core.category",
-    "pk": 1,
+    "pk": "77224838-4811-4b2b-9c8c-70cf03c22531",
     "fields": {
       "slug": "clothing",
       "name_uz_lat": "Kiyim",
@@ -72,7 +72,7 @@
   },
   {
     "model": "core.category",
-    "pk": 2,
+    "pk": "852984bb-d263-41fa-ab04-f440cc797918",
     "fields": {
       "slug": "cosmetics",
       "name_uz_lat": "Kosmetika",
@@ -84,7 +84,7 @@
   },
   {
     "model": "core.shop",
-    "pk": 1,
+    "pk": "ae0b2c37-6940-46df-a9fc-c0c705388a50",
     "fields": {
       "name_uz_lat": "DEMO Kiyim do'koni",
       "name_uz_cyr": "DEMO Кийим дўкони",
@@ -95,9 +95,9 @@
       "description_ru": "DEMO описание",
       "description_en": "DEMO description",
       "slug": "demo-clothing-shop",
-      "floor": 1,
+      "floor": "805ee336-5f69-4061-944a-b295515ce271",
       "zone_id": "shop-01",
-      "category": 1,
+      "category": "77224838-4811-4b2b-9c8c-70cf03c22531",
       "phone": "",
       "telegram": "",
       "instagram": "",
@@ -111,7 +111,7 @@
   },
   {
     "model": "core.shop",
-    "pk": 2,
+    "pk": "2ba78ab2-6850-4a38-88bf-ca4135ee60c7",
     "fields": {
       "name_uz_lat": "DEMO Kosmetika",
       "name_uz_cyr": "DEMO Косметика",
@@ -122,9 +122,9 @@
       "description_ru": "DEMO описание",
       "description_en": "DEMO description",
       "slug": "demo-cosmetics",
-      "floor": 1,
+      "floor": "805ee336-5f69-4061-944a-b295515ce271",
       "zone_id": "shop-02",
-      "category": 2,
+      "category": "852984bb-d263-41fa-ab04-f440cc797918",
       "phone": "",
       "telegram": "",
       "instagram": "",
@@ -138,9 +138,9 @@
   },
   {
     "model": "core.item",
-    "pk": 1,
+    "pk": "eee609e9-fdc6-499e-9fc8-e204ddbcdef7",
     "fields": {
-      "shop": 1,
+      "shop": "ae0b2c37-6940-46df-a9fc-c0c705388a50",
       "kind": "product",
       "name_uz_lat": "DEMO ko'ylak",
       "name_uz_cyr": "",
@@ -155,9 +155,9 @@
   },
   {
     "model": "core.item",
-    "pk": 2,
+    "pk": "46ec8b7b-5332-4022-8aaa-d53405df5ebd",
     "fields": {
-      "shop": 2,
+      "shop": "2ba78ab2-6850-4a38-88bf-ca4135ee60c7",
       "kind": "product",
       "name_uz_lat": "DEMO krem",
       "name_uz_cyr": "",
@@ -172,9 +172,9 @@
   },
   {
     "model": "core.promotion",
-    "pk": 1,
+    "pk": "a7eee84a-4dc4-42b2-9be4-ae1106ebca99",
     "fields": {
-      "shop": 1,
+      "shop": "ae0b2c37-6940-46df-a9fc-c0c705388a50",
       "title_uz_lat": "DEMO yozgi chegirma",
       "title_uz_cyr": "DEMO ёзги чегирма",
       "title_ru": "DEMO летняя скидка",

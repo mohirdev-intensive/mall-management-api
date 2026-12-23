@@ -52,6 +52,9 @@ ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
 # Netlify (frontend) origins allowed to call the API. Empty = no cross-origin calls (fail closed).
 CORS_ALLOWED_ORIGINS = env_list('DJANGO_CORS_ALLOWED_ORIGINS')
 
+# Login and the cart use the session cookie, so the browser must send cookies cross-origin.
+CORS_ALLOW_CREDENTIALS = True
+
 # Origins allowed to POST forms (admin login) when the site is reached over HTTPS.
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 
@@ -67,6 +70,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'corsheaders',
     'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
     'core',
 ]
 
@@ -200,8 +204,8 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
-    # Session cookie only: no Basic auth, so passwords are never sent on every request.
-    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.SessionAuthentication'],
+    # JWT in the Authorization header (decisions 2026-12-22). Django admin sites keep their sessions.
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework_simplejwt.authentication.JWTAuthentication'],
     'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.AnonRateThrottle'],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '300/min',  # every public call by one visitor
@@ -210,3 +214,20 @@ REST_FRAMEWORK = {
 }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# JWT for the API. The access token lives in the browser's memory (React); the refresh token
+# lives in an httpOnly cookie that JavaScript cannot read. Each refresh gives a new refresh token,
+# and the old one is blacklisted (ROTATE + BLACKLIST), so a stolen one stops working quickly.
+from datetime import timedelta  # noqa: E402
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=14),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+    'ALGORITHM': 'HS256',
+    'SIGNING_KEY': SECRET_KEY,
+}
+

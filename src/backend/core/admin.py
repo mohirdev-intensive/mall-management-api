@@ -248,7 +248,7 @@ class OrderLineInline(admin.TabularInline):
     model = OrderItem
     extra = 0
     can_delete = False
-    readonly_fields = ('name', 'unit_price', 'price_type', 'quantity', 'item')
+    readonly_fields = ('name_uz_lat', 'name_uz_cyr', 'name_ru', 'name_en', 'unit_price', 'price_type', 'quantity', 'item')
 
 
 class OrderReadOnlyMixin:

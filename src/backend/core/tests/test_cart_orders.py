@@ -27,13 +27,13 @@ class CartAndOrderTests(APITestCase):
         cls.unverified = User.objects.create_user(username='+998901000002', phone='+998901000002', password=PASSWORD)
 
     def setUp(self):
-        self.client.force_login(self.buyer)
+        self.client.force_authenticate(user=self.buyer)
 
     def add(self, item, quantity=1):
         return self.client.post('/api/v1/cart/items/', {'item': item.pk, 'quantity': quantity}, format='json')
 
     def test_unverified_customer_cannot_use_the_cart(self):
-        self.client.force_login(self.unverified)
+        self.client.force_authenticate(user=self.unverified)
 
         self.assertEqual(self.client.get('/api/v1/cart/').status_code, 403)
         self.assertEqual(self.add(self.shirt).status_code, 403)
@@ -88,7 +88,7 @@ class CartAndOrderTests(APITestCase):
         self.bread.price = 9999
         self.bread.save()
 
-        line = OrderItem.objects.get(name='Non')
+        line = OrderItem.objects.get(name_uz_lat='Non')
         self.assertEqual(line.unit_price, 4000)
 
     def test_ask_the_shop_item_is_flagged_and_not_summed(self):
@@ -105,7 +105,7 @@ class CartAndOrderTests(APITestCase):
         other = User.objects.create_user(
             username='+998901000003', phone='+998901000003', password=PASSWORD, phone_verified=True,
         )
-        self.client.force_login(other)
+        self.client.force_authenticate(user=other)
 
         self.assertEqual(self.client.get('/api/v1/orders/').json(), [])
         own_order = Order.objects.get(user=self.buyer)

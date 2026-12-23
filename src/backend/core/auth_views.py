@@ -5,18 +5,18 @@ Every answer that could reveal whether a phone or email exists is kept generic.
 """
 
 from django.conf import settings
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-from django.middleware.csrf import get_token
-from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -48,18 +48,34 @@ class AuthThrottleMixin:
     throttle_scope = 'auth'
 
 
-@method_decorator(ensure_csrf_cookie, name='dispatch')
-class CsrfView(APIView):
-    """GET /api/v1/auth/csrf/ — sets the CSRF cookie and returns the token.
+REFRESH_COOKIE = 'refresh_token'
+REFRESH_COOKIE_PATH = '/api/v1/auth/'  # the cookie is sent only to the auth endpoints
 
-    The React site is on another domain, so it cannot read the cookie itself.
-    It keeps this token and sends it in the X-CSRFToken header.
-    """
 
-    permission_classes = [AllowAny]
+def _set_refresh_cookie(response, refresh_token):
+    """The refresh token goes in an httpOnly cookie: JavaScript cannot read it (protects against XSS)."""
+    response.set_cookie(
+        REFRESH_COOKIE,
+        str(refresh_token),
+        max_age=int(settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'].total_seconds()),
+        httponly=True,
+        secure=not settings.DEBUG,
+        # The React site is on another domain, so the cookie must be allowed cross-site (production).
+        samesite='None' if not settings.DEBUG else 'Lax',
+        path=REFRESH_COOKIE_PATH,
+    )
 
-    def get(self, request):
-        return Response({'csrfToken': get_token(request)})
+
+def _clear_refresh_cookie(response):
+    response.delete_cookie(REFRESH_COOKIE, path=REFRESH_COOKIE_PATH, samesite='None' if not settings.DEBUG else 'Lax')
+
+
+def _login_response(user, status_code=status.HTTP_200_OK):
+    """User summary + a short-lived access token in the body. The refresh token goes in the cookie."""
+    refresh = RefreshToken.for_user(user)
+    response = Response({**user_summary(user), 'access': str(refresh.access_token)}, status=status_code)
+    _set_refresh_cookie(response, refresh)
+    return response
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -110,8 +126,7 @@ class RegisterView(AuthThrottleMixin, APIView):
 
         if user.email:
             _send_verification_email(user)
-        login(request, user, backend='core.auth_backends.PhoneBackend')
-        return Response(user_summary(user), status=status.HTTP_201_CREATED)
+        return _login_response(user, status.HTTP_201_CREATED)
 
 
 class LoginView(AuthThrottleMixin, APIView):
@@ -125,16 +140,53 @@ class LoginView(AuthThrottleMixin, APIView):
         user = authenticate(request, phone=phone or '', password=password)
         if user is None:
             return Response({'detail': GENERIC_LOGIN_ERROR}, status=status.HTTP_400_BAD_REQUEST)
-        login(request, user, backend='core.auth_backends.PhoneBackend')
-        return Response(user_summary(user))
+        return _login_response(user)
+
+
+class RefreshView(APIView):
+    """POST /api/v1/auth/refresh/ — new access token from the refresh cookie (the token is rotated).
+
+    Cross-site POSTs cannot send a custom header without a CORS preflight, so requiring
+    X-Requested-With blocks a forged request from another website.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = []
+
+    def post(self, request):
+        if 'HTTP_X_REQUESTED_WITH' not in request.META:
+            return Response({'detail': 'Missing header.'}, status=status.HTTP_403_FORBIDDEN)
+        token = request.COOKIES.get(REFRESH_COOKIE)
+        if not token:
+            return Response({'detail': 'Not logged in.'}, status=status.HTTP_401_UNAUTHORIZED)
+        serializer = TokenRefreshSerializer(data={'refresh': token})
+        try:
+            serializer.is_valid(raise_exception=True)
+        except (InvalidToken, TokenError):
+            response = Response({'detail': 'Session expired. Log in again.'}, status=status.HTTP_401_UNAUTHORIZED)
+            _clear_refresh_cookie(response)
+            return response
+        data = serializer.validated_data
+        response = Response({'access': data['access']})
+        _set_refresh_cookie(response, data['refresh'])
+        return response
 
 
 class LogoutView(APIView):
-    permission_classes = [IsAuthenticated]
+    """POST /api/v1/auth/logout/ — blacklists the refresh token and clears the cookie."""
+
+    permission_classes = [AllowAny]
 
     def post(self, request):
-        logout(request)
-        return Response({'detail': 'logged out'})
+        token = request.COOKIES.get(REFRESH_COOKIE)
+        if token:
+            try:
+                RefreshToken(token).blacklist()
+            except TokenError:
+                pass  # already expired or blacklisted: logging out is still fine
+        response = Response({'detail': 'logged out'})
+        _clear_refresh_cookie(response)
+        return response
 
 
 class MeView(APIView):

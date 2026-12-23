@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
@@ -7,6 +9,19 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from .svg_validation import validate_svg
+
+
+class UUIDModel(models.Model):
+    """Base for every table: the primary key is a random UUID4, not a counter.
+
+    Why: sequential IDs show how many orders or shops exist and can be guessed in URLs.
+    (decisions 2026-12-22)
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    class Meta:
+        abstract = True
 
 
 class User(AbstractUser):
@@ -25,6 +40,7 @@ class User(AbstractUser):
         TENANT = 'tenant', 'Tenant'
         ADMIN = 'admin', 'Admin'
 
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.CUSTOMER)
     # Null is allowed (admins may have no phone); PostgreSQL lets many rows have NULL.
     phone = models.CharField(max_length=20, unique=True, null=True, blank=True)
@@ -68,7 +84,7 @@ TENANT_PERMISSIONS = {
 }
 
 
-class Mall(models.Model):
+class Mall(UUIDModel):
     """The shopping center itself. The mall admin normally keeps one row."""
 
     name_uz_lat = models.CharField(max_length=200)
@@ -92,7 +108,7 @@ class Mall(models.Model):
         return self.name_uz_lat
 
 
-class Floor(models.Model):
+class Floor(UUIDModel):
     """One floor of the mall, with its SVG map and photos."""
 
     mall = models.ForeignKey(Mall, on_delete=models.PROTECT, related_name='floors')
@@ -125,7 +141,7 @@ class Floor(models.Model):
         return self.name_uz_lat
 
 
-class FloorPhoto(models.Model):
+class FloorPhoto(UUIDModel):
     """Many photos per floor."""
 
     floor = models.ForeignKey(Floor, on_delete=models.CASCADE, related_name='photos')
@@ -140,7 +156,7 @@ class FloorPhoto(models.Model):
         return f'Photo {self.pk} of {self.floor}'
 
 
-class Category(models.Model):
+class Category(UUIDModel):
     """Groups shops for filtering, e.g. Clothing, Shoes, Cosmetics."""
 
     slug = models.SlugField(unique=True)
@@ -158,7 +174,7 @@ class Category(models.Model):
         return self.name_uz_lat
 
 
-class Shop(models.Model):
+class Shop(UUIDModel):
     """A shop card. Tenants manage their own shops; the mall admin creates them."""
 
     class Status(models.TextChoices):
@@ -208,7 +224,7 @@ class Shop(models.Model):
         return self.name_uz_lat
 
 
-class ShopPhoto(models.Model):
+class ShopPhoto(UUIDModel):
     """Many photos per shop, added over time."""
 
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='photos')
@@ -223,7 +239,7 @@ class ShopPhoto(models.Model):
         return f'Photo {self.pk} of {self.shop}'
 
 
-class Item(models.Model):
+class Item(UUIDModel):
     """A product or a service sold in a shop."""
 
     class Kind(models.TextChoices):
@@ -277,7 +293,7 @@ class PromotionQuerySet(models.QuerySet):
         )
 
 
-class Promotion(models.Model):
+class Promotion(UUIDModel):
     class Status(models.TextChoices):
         DRAFT = 'draft', 'Draft'
         PUBLISHED = 'published', 'Published'
@@ -315,7 +331,7 @@ class Promotion(models.Model):
         return self.title_uz_lat
 
 
-class InstagramPost(models.Model):
+class InstagramPost(UUIDModel):
     """A link to an Instagram post or video, shown on the site.
 
     Belongs to the mall (its own account) or to one shop. Not both.
@@ -344,7 +360,7 @@ class InstagramPost(models.Model):
         return self.url
 
 
-class Notification(models.Model):
+class Notification(UUIDModel):
     """A message sent (or to be sent) to a user through a channel.
 
     The sending itself is built in Stage 6; this table keeps the history.
@@ -388,7 +404,7 @@ class Notification(models.Model):
         return f'{self.channel}: {self.title}'
 
 
-class Cart(models.Model):
+class Cart(UUIDModel):
     """One cart per customer. Stored in the database, so it follows the customer to any device."""
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='cart')
@@ -398,7 +414,7 @@ class Cart(models.Model):
         return f'Cart of {self.user}'
 
 
-class CartItem(models.Model):
+class CartItem(UUIDModel):
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='lines')
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='cart_lines')
     quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
@@ -412,7 +428,7 @@ class CartItem(models.Model):
         return f'{self.quantity} x {self.item}'
 
 
-class Order(models.Model):
+class Order(UUIDModel):
     """One order per shop. A checkout with products from 3 shops makes 3 orders."""
 
     class Status(models.TextChoices):
@@ -441,21 +457,26 @@ class Order(models.Model):
         return self.number
 
 
-class OrderItem(models.Model):
+class OrderItem(UUIDModel):
     """A line of an order. Name and price are copied, so later changes do not rewrite history."""
 
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='lines')
     item = models.ForeignKey(Item, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_lines')
-    name = models.CharField(max_length=200)
+    # The name is copied in all 4 languages at checkout, so the order still has a name
+    # after the item is deleted, and the buyer sees it in their own language (decisions 2026-12-22).
+    name_uz_lat = models.CharField(max_length=200)
+    name_uz_cyr = models.CharField(max_length=200, blank=True)
+    name_ru = models.CharField(max_length=200, blank=True)
+    name_en = models.CharField(max_length=200, blank=True)
     unit_price = models.PositiveIntegerField(null=True, blank=True)  # None = ask the shop
     price_type = models.CharField(max_length=10)
     quantity = models.PositiveIntegerField(default=1)
 
     def __str__(self):
-        return f'{self.quantity} x {self.name}'
+        return f'{self.quantity} x {self.name_uz_lat}'
 
 
-class TelegramLinkCode(models.Model):
+class TelegramLinkCode(UUIDModel):
     """One-time code that links a website account to the Telegram bot.
 
     Flow: the site creates the code and opens t.me/<bot>?start=<code>; the bot

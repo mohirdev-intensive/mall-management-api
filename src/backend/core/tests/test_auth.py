@@ -43,7 +43,8 @@ class AuthTests(APITestCase):
         user = User.objects.get(phone='+998901234567')
         self.assertTrue(user.check_password(PASSWORD))
         self.assertFalse(user.is_verified_buyer)  # not verified yet
-        self.assertEqual(self.client.get('/api/v1/auth/me/').status_code, 200)
+        access = response.json()['access']
+        self.assertEqual(self.client.get('/api/v1/auth/me/', HTTP_AUTHORIZATION=f'Bearer {access}').status_code, 200)
 
     def test_register_ignores_role_sent_by_client(self):
         # Mass-assignment check: a visitor cannot make themselves an admin.
@@ -88,20 +89,62 @@ class AuthTests(APITestCase):
         self.assertEqual(wrong.status_code, 400)
         self.assertEqual(wrong.json(), unknown.json())
 
-    def test_logout_ends_the_session(self):
+    def test_logout_blacklists_the_refresh_token(self):
         self.register()
+        refresh_cookie = self.client.cookies['refresh_token'].value
         self.client.post('/api/v1/auth/logout/')
+        # The old refresh token must not give a new access token any more.
+        self.client.cookies['refresh_token'] = refresh_cookie
+        response = self.client.post('/api/v1/auth/refresh/', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
 
-        self.assertEqual(self.client.get('/api/v1/auth/me/').status_code, 403)
+        self.assertEqual(response.status_code, 401)
 
     def test_me_requires_login(self):
-        self.assertEqual(self.client.get('/api/v1/auth/me/').status_code, 403)
+        self.assertEqual(self.client.get('/api/v1/auth/me/').status_code, 401)
 
-    def test_csrf_endpoint_returns_a_token(self):
-        response = self.client.get('/api/v1/auth/csrf/')
+    def test_login_returns_access_token_and_httponly_refresh_cookie(self):
+        User.objects.create_user(username='+998901234567', phone='+998901234567', password=PASSWORD)
+
+        response = self.client.post('/api/v1/auth/login/', {'phone': '+998901234567', 'password': PASSWORD}, format='json')
+
+        self.assertTrue(response.json()['access'])
+        self.assertTrue(self.client.cookies['refresh_token']['httponly'])
+        self.assertEqual(self.client.cookies['refresh_token']['path'], '/api/v1/auth/')
+
+    def test_access_token_opens_the_api(self):
+        User.objects.create_user(username='+998901234567', phone='+998901234567', password=PASSWORD)
+        access = self.client.post('/api/v1/auth/login/', {'phone': '+998901234567', 'password': PASSWORD}, format='json').json()['access']
+
+        self.client.cookies.clear()  # no cookie: only the header can authenticate
+        response = self.client.get('/api/v1/auth/me/', HTTP_AUTHORIZATION=f'Bearer {access}')
 
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()['csrfToken'])
+        self.assertEqual(response.json()['phone'], '+998901234567')
+
+    def test_refresh_needs_the_custom_header(self):
+        self.register()
+
+        response = self.client.post('/api/v1/auth/refresh/')
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_refresh_gives_new_access_and_rotates_the_refresh_token(self):
+        self.register()
+        old_refresh = self.client.cookies['refresh_token'].value
+
+        response = self.client.post('/api/v1/auth/refresh/', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['access'])
+        self.assertNotEqual(self.client.cookies['refresh_token'].value, old_refresh)
+        # Using the old refresh token again must fail (it was blacklisted at rotation).
+        self.client.cookies['refresh_token'] = old_refresh
+        self.assertEqual(self.client.post('/api/v1/auth/refresh/', HTTP_X_REQUESTED_WITH='XMLHttpRequest').status_code, 401)
+
+    def test_refresh_without_cookie_is_unauthorized(self):
+        response = self.client.post('/api/v1/auth/refresh/', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+
+        self.assertEqual(response.status_code, 401)
 
     def test_login_is_rate_limited(self):
         statuses = [
@@ -125,7 +168,7 @@ class EmailVerificationTests(APITestCase):
         return match.group(1), match.group(2)
 
     def test_link_in_email_verifies_the_email_and_allows_buying(self):
-        self.client.force_login(self.user)
+        self.client.force_authenticate(user=self.user)
         self.client.post('/api/v1/auth/email/verify/request/')
         uid, token = self.link_token()
 
