@@ -14,6 +14,14 @@
 - **Holat:** needs review | understood
 -->
 
+## 2026-12-22 — Cookies and CSRF between two websites
+- **Stage / faza:** Stage 5 (React account and cart), Phase 4
+- **Qaror / vaziyat:** The React site (Netlify) logs in against the Django API (another domain). Login uses the session cookie; every POST sends the CSRF token in a header. CORS allows the cookie with `credentials: 'include'`.
+- **Nega:** A browser does not send cookies to another domain unless the server allows it (CORS credentials) and the cookie is SameSite=None; Secure. Django also checks the Origin header of every POST against CSRF_TRUSTED_ORIGINS. These protect login from forged requests from other sites.
+- **Muqobil:** A token in localStorage with an Authorization header (no cookies, but the token is readable by any script on the page, so one XSS could steal it). Or the API on the same domain as the site (simplest, needs one domain).
+- **Tekshiruv savoli:** Why does the React site have to send the CSRF token in a header, and why is the cookie not enough on its own when the site is on another domain?
+- **Holat:** needs review
+
 ## 2026-12-22 — Custom user model and two admin sites
 - **Stage / faza:** Stage 2 (0.2.0), Phase 4
 - **Qaror / vaziyat:** core.User (AbstractUser) with role (customer, tenant, admin) and phone. Two admin sites: /admin/ for the mall admin, /tenant/ for tenants.

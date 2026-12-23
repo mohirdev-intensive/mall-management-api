@@ -1,15 +1,18 @@
 ## Now
-Phase 4 (Build), sprint to 27 December (decisions 2026-12-22 override). Backend for Stages 2–6 is done and tested (114 tests); frontend has catalog, shop page and map. Left: React pages for login, cart, orders and Telegram link; mobile check; Stage 7 deploy (not executed). Next: finish React auth and cart.
+Phase 4 (Build), sprint to 27 December. Done this round: UUID4 IDs, JWT for the API, order names in 4 languages (124 tests OK, React build OK). Next: Telegram bot (ARCHITECTURE section 9): Celery + Redis, polling locally, webhook on the server. Commits not made yet.
 
 ## Open
-- [ ] React pages: login, register, cart, orders, Telegram link (backend ready)
+- [ ] Browser click-through of login, register, cart, orders, account (written 2026-12-22, API flow checked with curl)
+- [ ] Telegram link button: test with the real bot token (not set yet)
 - [ ] Mobile check of the whole site on a real phone (360 px)
 - [ ] Stage 7: deploy to DigitalOcean and Netlify, then tag v1.0.0 (docs/DEPLOY.md not executed)
 - [ ] Telegram channel posting and bot-based password reset
 - [ ] Stage 2 (0.2.0): data models and Django admin (STAGES.md)
 - [ ] Map approach (OPEN_QUESTIONS #19): recommend react-zoom-pan-pinch, to decide before Stage 4
 - [ ] Stakeholder: confirm that all 4 languages are mandatory for content (#20; developer decided 2026-12-22)
-- [ ] Stakeholder: sales/promo approval (#5), online payment in MVP (#6), data collection (#7), existing systems (#8), photo/drone material (#9), floor plans (#23), real hosting and cost (#21)
+- [ ] Stakeholder: confirm in writing the answers of 2026-12-22 (#5–#9, #13, #20, #23); #24 answered: the mall does not hide promotions
+- [ ] Floor plans: check against docs/chizma_talablari.md before import; add zone_id check on upload (Stage 4)
+- [ ] 2FA (TOTP) for the mall admin panel /admin/ (#22, decided 2026-12-22): build after the design, about 1 day
 - [ ] Developer: fit Stage 5b (marketplace: cart, orders) into the 6-day plan. Bot is minimal, 2FA after 27 December. Stage 5b still needs a cut or an extended date (#12)
 
 ## Phases

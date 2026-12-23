@@ -11,6 +11,96 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — Orders and cart keep item and shop ids; names are shown in the user's chosen language
+Why: The developer decided: the order stores the id, and names appear in the language the user picked, everywhere (cart, orders, shop pages). So a name is read by id in the current language, not copied in one language at checkout. The price is still copied at checkout (a price change must not change an old order).
+Rejected: Copying the name in one language at checkout (the current code: orders show only the Uzbek Latin name, that is the gap we fix). Copying all 4 names into each order (more data, the same history problem is solved by the price copy).
+Risk accepted: If a shop or item is renamed, old orders show the new name. If an item is deleted, the order needs a fallback text (not decided yet, see OPEN #25).
+Revisit when: The stakeholder asks for an invoice (a document that must show the name as it was at purchase).
+
+## 2026-12-22 — Promotions go to the mall Telegram channel only after a mall admin approves them in the bot; the site is not affected
+Why: The developer decided (2026-12-22). The shop owner publishes; the site shows it at once (2026-12-22 rule). The bot sends the mall admins a request with Approve and Reject buttons. Approve posts it to the channel (the bot is an admin of the channel). Reject keeps it off the channel and on the site. This is the only place where the mall admin decides, and it is limited to the channel.
+Changed from the earlier entry "the mall does not interfere": the mall now approves channel posts. The site still is not approved by the mall.
+Rejected: Automatic posting without approval (the mall wants a check on the channel). Approval that also hides the promotion on the site (conflicts with the site rule).
+Revisit when: The mall wants to approve on the site too, or the channel gets many posts a day.
+
+## 2026-12-22 — Shopper contact goes through the bot to the mall admin (OPEN #27, variant A)
+Why: The developer chose A (2026-12-22). The shopper writes in the bot, the message goes to the mall admins' chat, and the admin's reply goes back to the shopper. Shoppers reach the mall without leaving Telegram. Only linked shoppers can write (the phone is verified), which limits spam and fake accounts. The shopper's Telegram ID is shown to admins only inside this chat.
+Rules: a rate limit per shopper (for example 5 messages per 10 minutes); the bot tells the shopper when the admin replies; messages are stored in the database with a timestamp (history, not deleted).
+Rejected: Only contact details (B) and a form (C), not chosen by the developer. Shoppers writing to the admin's personal account (no record, no rate limit).
+Priority: after 27 December (see the bot features entry).
+Revisit when: The mall admin cannot answer in time, or the volume of messages needs more than one admin.
+
+## 2026-12-22 — Bot features by role (developer approval)
+Why: The developer approved the proposals (2026-12-22). Shoppers browse the catalog in the bot (category and floor buttons, /search), view and edit the cart in the bot, and buy on the site. They see order status and can turn notifications on or off. Mall admins approve channel posts, post news to the channel, get a daily report and failure alerts. Tenants get a notice for each new order, can accept or cancel it from the bot (only their own shop's orders, checked on the server), and see the channel result of their promotion. The contact option for shoppers is not decided yet (OPEN #27).
+Rejected: Checkout in the bot (the site handles purchases). Search with free text only (buttons are easier on a phone).
+Priority for 27 December: must-have first (verification, order status, tenant order notice, channel approval, channel post), then shopper catalog buttons, cart view, /orders and notification switch, then contact, daily report and channel news.
+Revisit when: The stakeholder answers OPEN #27, or the 27 December scope changes.
+
+## 2026-12-22 — Bot messages go through a Celery queue with Redis; Redis is not exposed to the internet
+Why: The developer chose option C (Celery + Redis) for sending bot messages (2026-12-22). Redis listens only inside the Docker network (no published port), with a password from .env. A public Redis port is a common way for servers to be taken over (scanners find open Redis within hours), so no port is opened on the DigitalOcean server. A local Redis (Docker) is used on the developer's machine. Locally and on the server the queues are separate databases, so they do not mix.
+Rejected: Publishing the Redis port on the server (open to the internet). Django calling Telegram directly on each event (slow requests, lost messages on error). Polling the Notification table without a broker (option A) — the developer chose C.
+Revisit when: The number of messages grows beyond one worker's capacity, or Redis must be reached from outside (then use an SSH tunnel or a private network, not a public port).
+
+## 2026-12-22 — Implemented: UUID4 keys, JWT for the API, order names in 4 languages; migrations regenerated
+Why: The developer confirmed the three changes (2026-12-22). Implementation: UUIDModel base for every table and User.id; simplejwt 5.5.1 (current on PyPI, supports Django 5.2) with rotation and blacklist; the refresh cookie is path-limited to /api/v1/auth/ and needs the X-Requested-With header (blocks forged cross-site calls); OrderItem.name_uz_lat/uz_cyr/ru/en with migration 0002. The initial migrations were rewritten because the project has no deployment yet; the dev database was recreated.
+Rejected: Keeping the session login for the API (cross-site cookie plus CSRF tokens, more moving parts). Keeping integer IDs with a separate public ID (two keys for one row).
+Revisit when: Migrations must be kept for a deployed database: then new migrations only, no rewrite.
+
+## 2026-12-22 — HTTPS through Caddy; domain exists, local first, then the server
+Why: The developer chose Caddy (2026-12-22). Caddy gets and renews the TLS certificate by itself, so there is less to set up than with Nginx. No domain exists yet, so the stack runs locally with docker compose first. Moving to the DigitalOcean server happens after a domain is bought.
+Rejected: Nginx with manual certificates (more steps, more to get wrong). A raw IP address for the demo (secure cookies and the JWT refresh cookie need HTTPS).
+Revisit when: The domain is bought (then the server move is planned), or the demo must run without a domain.
+Update 2026-12-22: the developer confirmed a domain exists. Local first, then the server, as decided above.
+
+## 2026-12-22 — Product messages: 4 languages, uz-lat and ru required, uz-cyr and en optional (OPEN #26)
+Why: The developer decided (2026-12-22). The same rule as the item names (2026-12-22). If an optional language is empty, the uz-lat text is shown.
+Rejected: All 4 required (more work for the shop owner, not asked for). Only uz-lat (ignores the language rule).
+Revisit when: The stakeholder changes the required languages (OPEN #20).
+
+## 2026-12-22 — Confirmed: JWT for the API (access token in memory, refresh token in an httpOnly cookie with rotation); Django admin sites keep sessions; all model IDs are UUID4
+Why: The developer chose both (2026-12-22). JWT suits the React site on another domain (no cross-site cookie needed for the API). UUID4 IDs hide the number of users and orders from URLs and are safer across the bot and the site.
+Confirmed 2026-12-22 (developer: "JWT A, admin sessiyada qoladi, UUID4 ha"). Consequences: (1) The current session login (phone + password, CSRF header) is replaced by JWT for the API. The Django admin sites (/admin/, /tenant/) keep Django sessions, because the admin does not use JWT. So there are two login systems. (2) Every primary key and foreign key changes from integer to UUID4. The dev database is recreated (no real data exists yet).
+Rejected: Keeping integer IDs (sequential IDs reveal order counts and are guessable). Keeping sessions for the API (works, but the React site is cross-origin, which is why CORS credentials and CSRF were needed).
+Revisit when: The API needs logout from all devices, or tokens are needed outside the browser.
+
+## 2026-12-22 — Promotions are published at once by the shop owner; the mall admin does not hide them (OPEN #24)
+Why: The stakeholder (via the developer, 2026-12-22): the shop owner sets the promotion, and it appears on the site at once. The mall does not interfere. So the approval step and the mall admin's hide button are not built. The shop owner can take its own promotion down.
+Rejected: Mall admin hiding promotions (proposed earlier as a safety measure, dropped by the stakeholder's decision). Approval queue before publishing.
+Revisit when: A wrong or misleading promotion causes a complaint that the shop owner does not fix.
+
+## 2026-12-22 — Roles are User.role only (customer, tenant, admin); the "content manager" role is removed
+Why: The code uses one role field and two admin sites. A content-manager role would need Django groups and a third set of permissions, with no user asking for it. The developer confirmed the roles table (ARCHITECTURE 4) on 2026-12-22.
+Rejected: Django groups for roles (a second permission system to keep in sync). A content manager role for the mall (the mall admin does this work).
+Revisit when: The mall has staff who should edit content but not manage users.
+
+## 2026-12-22 — OrderItem copies the name in all 4 languages at checkout (supersedes the name part of the entry "Orders and cart keep item and shop ids")
+Why: The developer chose option B (2026-12-22). A deleted item (item = NULL) must still show its name in the buyer's language, and order history must not change when a name is edited later. So the order line stores name_uz_lat, name_uz_cyr, name_ru and name_en at checkout. The language is picked when the order is shown. Price and price type are copied too (as before).
+Rejected: Option A, item FK only with a "deleted item" text (loses the name in history). Keeping one copied name in uz-lat (current code, wrong for the language rule).
+Changed from the earlier entry: "a renamed item shows the new name in old orders" is no longer true. Old orders keep the names of checkout time.
+Revisit when: The stakeholder asks for a document that must show the item name from a different time, or the number of languages changes.
+
+## 2026-12-22 — Each shop in a mall settles its own sales; promotions are entered and approved by the shop owner
+Why: The stakeholder (via the developer, 2026-12-22): every shop in the mall keeps its own accounts, so the cart already makes one order per shop. Promotions are entered by the shop owner, who approves them (OPEN #5). The mall admin may hide a promotion (ASSUMPTION, OPEN #24).
+Rejected: One order for the whole cart (mixes the accounts of several shops). Mall-level approval of all promotions (adds a role and a step the stakeholder did not ask for).
+Revisit when: The stakeholder answers OPEN #24.
+Update 2026-12-22: superseded for the mall admin's role, see the entry "Promotions are published at once by the shop owner; the mall admin does not hide them".
+
+## 2026-12-22 — Demo stakeholder answers: no online payment, phone and email only, floor plans uploaded by admin
+Why: Stakeholder answers relayed by the developer on 2026-12-22 (OPEN #6, #7, #8, #9, #13, #20, #23): no online payment in the MVP; personal data limited to phone and email (verification only); no integration with existing systems; promo video is a demo substitute from a found video, uploaded in the admin; data goes live at once (admin approval code supported but not used now); demo languages all required, optional later in the code; floor plans uploaded in the admin after a check (docs/chizma_talablari.md).
+Rejected: Online payment in MVP (large legal and technical work, budget). Collecting Telegram ID as personal data (not needed for the MVP).
+Revisit when: The stakeholder confirms these in writing, or the MVP is released.
+
+## 2026-12-22 — 2FA with an authenticator app (TOTP) for the mall admin and the tenant console; not for customers
+Why: The developer decided (OPEN #22). TOTP needs no paid SMS provider and works offline. It protects the admin panel, where prices, promotions and floor maps are changed. Customers do not get 2FA, so login stays simple (phone + password, OPEN #7). Estimated work: about 1 day, with tests and a short admin guide.
+Rejected: SMS 2FA (paid provider, per-message cost, more setup). 2FA for every customer (extra friction for the buyers, not asked for).
+Update 2026-12-22 (same day): the developer extended it to the tenant console (/tenant/). So TOTP covers both admin sites: /admin/ (mall) and /tenant/ (tenants). Customers are still excluded.
+Revisit when: The stakeholder asks for 2FA for customers.
+
+## 2026-12-22 — The React site logs in with a session cookie and a CSRF header (cross-origin, credentials on)
+Why: The API and the React site are on different domains (Netlify and DigitalOcean). Login is a server session, so the browser must send the session cookie across origins: CORS_ALLOW_CREDENTIALS=True and SameSite=None (already set for production). Every changing call sends the token from /auth/csrf/ in the X-CSRFToken header. Django rotates the token at login, so the frontend fetches a new one after a 403 and tries once more.
+Rejected: Token in localStorage with Authorization header (the session and CSRF protection already exist in Django; a second token system adds risk). Same-domain hosting for the API and site (no domain bought yet, OPEN #21).
+Revisit when: The API and site share one domain (cookies can then be SameSite=Lax), or a mobile app needs a login (then tokens may be better).
+
 ## 2026-12-22 — Tenant cabinet stays on the Django admin (/tenant/); no separate React cabinet in Stage 5
 Why: The Stage 5 plan asked for a React cabinet with DRF. The 2026-12-22 decision (ARCHITECTURE 3, "only Django admin") and the developer's choice of two admin sites already give tenants a safe console with row-level limits (tested). Building a second, React cabinet in the same five days would duplicate the same permissions twice. This is a deviation from STAGES.md, recorded here.
 Rejected: A React cabinet with DRF write endpoints for items, promotions and shops (duplicate permission code, more risk before 27 December).

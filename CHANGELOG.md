@@ -18,10 +18,20 @@ Source: Ilyos, 2026-12-22 ("27 dekabrgacha reja bo'yicha hammasini tugatamiz")
 - Demo data fixture `core/fixtures/demo_catalog.json` and a demo floor map `core/fixtures/demo_floor_0.svg`.
 - Rate limits: 10 requests per minute for login, register and reset; 300 per minute for other public calls.
 - Production HTTPS settings (secure cookies, proxy header, redirect, HSTS), switched on by environment variables.
+- React pages: login, register, account (email link, Telegram link button, logout), cart (change quantity, remove, checkout), orders list.
+- "Add to cart" button on the shop page for products (buyers only; guests see a login link).
+- Login guard: account, cart and orders pages ask guests to log in.
 
 ### Changed
 - Shop owner is now a list of tenants (ManyToMany), not one owner.
 - The tenant cabinet stays on the Django admin (decision 2026-12-22); no separate React cabinet.
+- All model IDs are UUID4 (not counters). The initial migrations were regenerated: the dev database was recreated, no real data existed.
+- The API uses JWT: the access token is sent in the Authorization header and kept in browser memory; the refresh token is an httpOnly cookie that is rotated and blacklisted at logout. The CSRF endpoint is removed. The Django admin sites keep sessions.
+- Order lines keep the item name in all 4 languages; the order shows the name in the buyer's language.
+
+### Fixed
+- Cross-origin login and cart calls: the API now allows cookies from the React site (`CORS_ALLOW_CREDENTIALS`). Without it the browser dropped the session.
+- `.env.example` explains that `DJANGO_CSRF_TRUSTED_ORIGINS` is also needed for local React development (POST requests).
 
 ## 2026-12-21 — Poydevor: Django API, React frontend, PostgreSQL ulanishi (0.1.0)
 Source: Ilyos, 2026-12-21 ("Stage 1 ni boshlaymiz")
