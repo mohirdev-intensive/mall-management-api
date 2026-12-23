@@ -30,6 +30,7 @@ Source: Ilyos, 2026-12-22 ("27 dekabrgacha reja bo'yicha hammasini tugatamiz")
 - Order lines keep the item name in all 4 languages; the order shows the name in the buyer's language.
 
 ### Fixed
+- Editor swap files (which can hold a copy of `.env`) are no longer copied into the Docker image or committed.
 - Cross-origin login and cart calls: the API now allows cookies from the React site (`CORS_ALLOW_CREDENTIALS`). Without it the browser dropped the session.
 - `.env.example` explains that `DJANGO_CSRF_TRUSTED_ORIGINS` is also needed for local React development (POST requests).
 

@@ -3,6 +3,8 @@
 One line per mistake that was corrected or gotcha that was found, plus the rule
 that prevents it next time. Newest first.
 
+- 2026-12-22 — The editor swap file `..env.swp` was baked into the Docker image, because `**/.env.*` does not match that name → Rule: ignore `*.swp` and `*.swo` in .dockerignore and .gitignore, and after a build look inside the image for .env and swap files.
+- 2026-12-22 — The old Docker volume held only the default `auth_user` tables from before the custom User model → Rule: a volume created before AUTH_USER_MODEL must have its schema reset (check it is empty first).
 - 2026-12-22 — `makemigrations` waited for input after a field was renamed to a non-empty one (Django asks for a default for existing rows) and blocked the terminal → Rule: for a rename plus new fields, write the migration by hand (RenameField + AddField with a default), then check with `makemigrations --check`.
 - 2026-12-22 — simplejwt raised InvalidToken (not TokenError) for a bad refresh token, so `except TokenError` did not catch it → Rule: catch both `InvalidToken` and `TokenError` from rest_framework_simplejwt.exceptions, and test a bad token in the view.
 - 2026-12-22 — After the switch from sessions to JWT, API test helpers still used force_login → Rule: when changing the auth method, change every test helper (force_login for the API becomes force_authenticate) and run the whole suite before moving on.

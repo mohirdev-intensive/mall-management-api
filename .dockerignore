@@ -3,6 +3,9 @@
 **/.env
 **/.env.*
 !**/.env.example
+# Editor swap files can hold a full copy of .env (for example "..env.swp", which the rules above miss).
+**/*.swp
+**/*.swo
 
 .git
 **/.venv
