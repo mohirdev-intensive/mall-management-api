@@ -15,6 +15,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from config.redis_url import redis_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent  # src/backend/
 REPO_DIR = BASE_DIR.parent.parent                   # repository root (in Docker: /app)
 
@@ -230,4 +232,25 @@ SIMPLE_JWT = {
     'ALGORITHM': 'HS256',
     'SIGNING_KEY': SECRET_KEY,
 }
+
+
+# Celery + Redis: background jobs (decisions 2026-12-22). Redis is reachable only inside the
+# Docker network (no published port) and always needs the password from .env.
+CELERY_BROKER_URL = redis_url(
+    os.environ.get('REDIS_HOST', 'localhost'),
+    os.environ.get('REDIS_PORT', '6379'),
+    os.environ.get('REDIS_PASSWORD', ''),
+)
+CELERY_TASK_IGNORE_RESULT = True  # no result store: a message is sent or it fails in the worker
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_ACCEPT_CONTENT = ['json']  # never accept pickle: it can run code from the queue
+CELERY_TASK_ACKS_LATE = True  # a job is removed from the queue only after it finished
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+# A web request must not hang when Redis is down (the message stays in the database).
+CELERY_BROKER_TRANSPORT_OPTIONS = {'socket_connect_timeout': 3}
+# The sweeper: queues pending bot messages again (runs in the worker, see docker-compose.yml).
+CELERY_BEAT_SCHEDULE = {
+    'requeue-pending-notifications': {'task': 'core.tasks.requeue_pending', 'schedule': 60.0},
+}
+CELERY_TIMEZONE = TIME_ZONE
 

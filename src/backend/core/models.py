@@ -4,7 +4,7 @@ from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -394,6 +394,11 @@ class Notification(UUIDModel):
         related_name='notifications',
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    # The order this message is about (string name: Order is defined further down).
+    order = models.ForeignKey('Order', on_delete=models.SET_NULL, null=True, blank=True, related_name='notifications')
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(default=timezone.now)  # not sent before this time
+    last_error = models.CharField(max_length=300, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
     sent_at = models.DateTimeField(null=True, blank=True)
 
@@ -455,6 +460,21 @@ class Order(UUIDModel):
 
     def __str__(self):
         return self.number
+
+    def save(self, *args, **kwargs):
+        """A status change also writes the buyer's message, in the same transaction.
+
+        Note: QuerySet.update() does not call save(), so it sends no message.
+        """
+        from .notifications import notify_order_status  # here: notifications imports this module
+
+        with transaction.atomic():
+            old_status = None
+            if not self._state.adding:
+                old_status = Order.objects.filter(pk=self.pk).values_list('status', flat=True).first()
+            super().save(*args, **kwargs)
+            if old_status is not None and old_status != self.status:
+                notify_order_status(self)
 
 
 class OrderItem(UUIDModel):
