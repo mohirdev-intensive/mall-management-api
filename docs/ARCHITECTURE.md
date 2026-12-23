@@ -59,7 +59,7 @@ erDiagram
 | FloorPhoto | floor, image, order | Qavat uchun ko'p rasm |
 | ShopPhoto | shop, image, order | Do'kon uchun ko'p rasm, doimiy qo'shiladi |
 | InstagramPost | mall yoki shop (bittasi), url, kind (post/video), order, is_published | Instagram post/video havolasi, saytda ko'rsatiladi |
-| Notification | user, channel (telegram/email/web), title, body, promotion, status, sent_at | Yuborilgan xabarlar tarixi. Yuborish Stage 6 da |
+| Notification | user, channel (telegram/email/web), title, body, promotion, status, sent_at | Xabarlar navbati va tarixi. Buyurtma holati xabari qurildi |
 | User | phone (noyob), email, role (customer/tenant/admin), phone_verified, email_verified, telegram_id, telegram_linked (hisoblanadi) | Django custom User (AbstractUser). Xaridor sotib olishi uchun telefon yoki email tasdiqlangan bo'lishi kerak (decisions 2026-12-22) |
 
 ### 3.1 Marketplace (savat va buyurtma, F14)
@@ -199,7 +199,7 @@ Ijarachi (do'kon egasi):
 **Ma'lumot o'zgarishi**
 
 - `Promotion.channel_status`: `none` / `pending` / `approved` / `rejected` / `posted`. (`channel_sent_at` bor.)
-- `Notification`: `status` (pending / sent / failed), `attempts` (3 martagacha), `recipient` (telegram_id yoki email), `text`.
+- `Notification` (qurildi, 0003): `status` (pending / sent / failed), `order`, `attempts`, `next_attempt_at`, `last_error`. Qabul qiluvchi `user.telegram_id` dan olinadi. Manba baza, navbatga faqat ID; 3 marta qayta urinish (1, 5, 15 daqiqa); beat har daqiqada qolib ketganlarni qayta navbatga qo'yadi.
 - Markaz adminlari tasdiqlash uchun o'z `telegram_id` ini bog'lagan bo'lishi kerak (role `admin`).
 
 **Xavfsizlik:** webhook so'rovlari `secret_token` bilan tekshiriladi. Bot tokeni va Redis paroli faqat `.env` da. Telegram ID faqat xaridor botni o'zi bog'laganda saqlanadi (rozilik).

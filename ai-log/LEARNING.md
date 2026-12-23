@@ -14,6 +14,22 @@
 - **Holat:** needs review | understood
 -->
 
+## 2026-12-23 — Outbox: xabar avval bazaga yoziladi
+- **Stage / faza:** Phase 4, bot bosqichi
+- **Qaror / vaziyat:** Buyurtma holati o'zgarganda `Notification` qatori shu tranzaksiyada yoziladi, Redis'ga faqat ID boradi (`on_commit`). Nazoratchi vazifa qolib ketganlarni qayta yuboradi.
+- **Nega:** Redis yoki worker ishlamasa ham xabar bazada turadi. Sinovda Redis to'xtatildi: buyurtma saqlandi, xabar keyin yetkazildi (urinildi).
+- **Muqobil:** To'g'ridan-to'g'ri Redis'ga yozish (sodda, lekin xabar yo'qolishi mumkin).
+- **Tekshiruv savoli:** Nega vazifa `on_commit` dan keyin navbatga qo'yiladi?
+- **Holat:** needs review
+
+## 2026-12-23 — Navbat (queue): Celery va Redis
+- **Stage / faza:** Phase 4, bot bosqichi
+- **Qaror / vaziyat:** `docker compose` ga `redis` (navbat) va `worker` (Celery) qo'shildi.
+- **Nega:** Telegram sekin javob bersa yoki ishlamasa, xaridorning so'rovi kutib qolmasligi kerak. Django vazifani Redis'ga yozadi va darhol javob beradi; worker uni keyin bajaradi.
+- **Muqobil:** Django ichida to'g'ridan-to'g'ri yuborish (oddiy, lekin sekin va xabar yo'qolishi mumkin). Jadvalni har necha soniyada tekshirish (qo'shimcha servissiz).
+- **Tekshiruv savoli:** `web` to'xtab qolsa ham navbatdagi vazifa bajariladimi? `worker` to'xtab qolsa nima bo'ladi?
+- **Holat:** needs review
+
 ## 2026-12-22 — Cookies and CSRF between two websites
 - **Stage / faza:** Stage 5 (React account and cart), Phase 4
 - **Qaror / vaziyat:** The React site (Netlify) logs in against the Django API (another domain). Login uses the session cookie; every POST sends the CSRF token in a header. CORS allows the cookie with `credentials: 'include'`.

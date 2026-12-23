@@ -1,5 +1,5 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. Done this round: UUID4 IDs, JWT for the API, order names in 4 languages (124 tests OK, React build OK). Next: Telegram bot (ARCHITECTURE section 9): Celery + Redis, polling locally, webhook on the server. Commits not made yet.
+Phase 4 (Build), sprint to 27 December. Order status messages go through Redis + Celery with retries (136 tests OK); a real delivery to a linked Telegram account is not yet tried. Next: run the bot as a compose service, then new-order message to the tenant.
 
 ## Open
 - [ ] Browser click-through of login, register, cart, orders, account (written 2026-12-22, API flow checked with curl)

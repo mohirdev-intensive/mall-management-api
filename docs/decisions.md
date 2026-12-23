@@ -36,6 +36,16 @@ Rejected: Checkout in the bot (the site handles purchases). Search with free tex
 Priority for 27 December: must-have first (verification, order status, tenant order notice, channel approval, channel post), then shopper catalog buttons, cart view, /orders and notification switch, then contact, daily report and channel news.
 Revisit when: The stakeholder answers OPEN #27, or the 27 December scope changes.
 
+## 2026-12-23 — Bot message delivery: the Notification table is the source of truth, with retries and a sweeper
+Why: The developer approved the proposal (2026-12-23). A stopped worker only delays messages, but a message can be lost if Redis is down when it is queued, Telegram returns an error, or Redis loses data. So: containers restart automatically (restart: unless-stopped); the Notification row is written as pending in the same transaction as the event and only its ID goes to Redis; 3 retries with growing delay, then failed; a Celery beat task every 1-2 minutes queues old pending rows again (beat runs inside the single worker); the row is locked and its status checked before sending; failed rows are visible in /admin/. A rare duplicate message is accepted as better than a lost one.
+Rejected: Sending only through Redis with no database row (message lost if Redis fails). A separate beat container (not needed with one worker).
+Revisit when: More than one worker runs: beat must then move to its own service, or tasks are scheduled twice.
+
+## 2026-12-23 — Celery 5.7.0 and Redis 8.12 (alpine); the worker uses the backend image
+Why: These were the current releases on PyPI and Docker Hub on 2026-12-23. The redis client is 8.2.1 (Celery's kombu accepts below 9). The worker runs the same image as web, so the code cannot differ; it skips the entrypoint so only web runs migrations. The queue accepts JSON only (pickle can run code) and is saved to disk (appendonly), so jobs survive a restart. No result store: nothing reads job results.
+Rejected: A separate worker image (two images to keep equal). A Redis result backend (unused data). Publishing port 6379 (see the earlier Redis decision).
+Revisit when: A task needs a result in the web request, or scheduled jobs are needed (then add Celery beat).
+
 ## 2026-12-22 — Bot messages go through a Celery queue with Redis; Redis is not exposed to the internet
 Why: The developer chose option C (Celery + Redis) for sending bot messages (2026-12-22). Redis listens only inside the Docker network (no published port), with a password from .env. A public Redis port is a common way for servers to be taken over (scanners find open Redis within hours), so no port is opened on the DigitalOcean server. A local Redis (Docker) is used on the developer's machine. Locally and on the server the queues are separate databases, so they do not mix.
 Rejected: Publishing the Redis port on the server (open to the internet). Django calling Telegram directly on each event (slow requests, lost messages on error). Polling the Notification table without a broker (option A) — the developer chose C.

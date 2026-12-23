@@ -23,3 +23,5 @@ that prevents it next time. Newest first.
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
+
+- 2026-12-23 — Order status messages are written in `Order.save()`; `QuerySet.update()` skips `save()` → Rule: change an order status only through `save()`, never `update()`.

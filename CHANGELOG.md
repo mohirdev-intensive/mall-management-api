@@ -6,6 +6,8 @@ Notable changes to this project. Newest first. Format: [Keep a Changelog](https:
 Source: Ilyos, 2026-12-22 ("27 dekabrgacha reja bo'yicha hammasini tugatamiz")
 
 ### Added
+- Background job queue: Redis and a Celery worker in `docker compose` (services `redis` and `worker`). Redis has no published port and needs `REDIS_PASSWORD`. Containers restart automatically.
+- Telegram message to the buyer when their order status changes (buyers who linked Telegram; Uzbek Latin only). Failed sends are retried after 1, 5 and 15 minutes; a task every minute queues anything left behind; failed messages and their reason are visible in `/admin/`.
 - Data models: Mall, Floor (4-language description, SVG map, photos), Category, Shop (ManyToMany tenants, photos, Instagram links), Item (sellable quantity), Promotion (discount, pinned, approval status, channel date), InstagramPost, Notification.
 - Customer accounts: register and log in with phone + password, log out, profile, email verification link, password reset by verified email, Telegram account linking.
 - Phone-based login backend; verification flags on the user (phone, email, Telegram).
