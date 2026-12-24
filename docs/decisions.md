@@ -36,6 +36,11 @@ Rejected: Checkout in the bot (the site handles purchases). Search with free tex
 Priority for 27 December: must-have first (verification, order status, tenant order notice, channel approval, channel post), then shopper catalog buttons, cart view, /orders and notification switch, then contact, daily report and channel news.
 Revisit when: The stakeholder answers OPEN #27, or the 27 December scope changes.
 
+## 2026-12-24 — Confirmation codes, frontend in a separate session, full scope by 27 December
+Why: Developer's decisions. The website (React, separate session and worktree) registers the user with a password; the bot only gives the code that proves the Telegram owner is the person in the browser. Codes are asked at registration, password reset and website checkout, not on every cart edit or password login. Orders can also be placed in the bot (no code). Email verification stays. The bot will speak 4 languages. Server work (webhook, deploy) comes later; the developer wants the whole scope by 27 December. Implementation: only an HMAC of the code is stored, 5 minutes, 5 tries, 60 s between sends; codes are sent through Celery but not written to the Notification table.
+Rejected: Registration inside the bot (password would stay in the chat). A code on every cart change. Storing plain codes.
+Revisit when: Scope does not fit: the AI warned that 3 days is very tight; cut from the "later" list first.
+
 ## 2026-12-24 — OpenAPI with drf-spectacular 0.30.0; descriptions live in core/api_schema.py
 Why: The developer asked for it and for the docs to stay current. The schema comes from the code, supports Django 5.2, and tests fail on a missing description, a stale docs/openapi.yaml, or answer keys that differ from the schema. Swagger UI files come from the sidecar package, not a CDN. Docs pages are staff only when DEBUG is off. This supersedes "drf-spectacular after the sprint" in the entry below.
 Rejected: Decorators inside each view (makes the views long). Hand-written YAML (drifts).

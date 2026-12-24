@@ -162,7 +162,7 @@ Bitta bot, bitta token. Lokal: polling. Server: webhook (decisions 2026-12-22).
 
 **Oqimlar**
 
-a) **Telefon tasdiqlash:** sayt `TelegramLinkCode` yaratadi → xaridor `t.me/<bot>?start=<kod>` ni ochadi → bot kodni tekshiradi, kontakt tugmasini so'raydi → telefon hisobdagi telefon bilan solishtiriladi → `telegram_id` saqlanadi, kod `used_at` bo'ladi.
+a) **Telefon tasdiqlash:** sayt `TelegramLinkCode` yaratadi → xaridor `t.me/<bot>?start=<kod>` ni ochadi → kontakt yuboradi → telefon hisobdagi bilan solishtiriladi → bot 6 xonali kod beradi → xaridor saytga kiritadi → `telegram_id` saqlanadi. Shunday kod buyurtma berishda va parolni tiklashda ham so'raladi (`VerificationCode`: faqat hash, 5 daqiqa, 5 urinish). Botdan berilgan buyurtmada kod so'ralmaydi.
 
 b) **Buyurtma holati:** holat o'zgarganda `Notification` (pending) yoziladi → Celery xaridorga yuboradi (`telegram_id` bo'lsa). Bo'lmasa xabar email ga (keyingi bosqich).
 

@@ -14,6 +14,14 @@
 - **Holat:** needs review | understood
 -->
 
+## 2026-12-24 — Tasdiqlash kodini xavfsiz saqlash
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** 6 xonali kodning o'zi emas, hash'i saqlanadi; 5 daqiqa, 5 urinish, bir martalik.
+- **Nega:** 6 xonali kod atigi million variant. Urinish cheklanmasa, dastur hammasini sinab chiqadi. Baza o'g'irlansa, ochiq kod ko'rinib qoladi.
+- **Muqobil:** Kodni ochiq saqlash (sodda, xavfli). Uzun havola (xavfsiz, lekin qo'lda yozib bo'lmaydi).
+- **Tekshiruv savoli:** Nega noto'g'ri kod kiritilganda funksiya xato tashlamaydi, balki oddiy `None` qaytaradi?
+- **Holat:** needs review
+
 ## 2026-12-23 — Outbox: xabar avval bazaga yoziladi
 - **Stage / faza:** Phase 4, bot bosqichi
 - **Qaror / vaziyat:** Buyurtma holati o'zgarganda `Notification` qatori shu tranzaksiyada yoziladi, Redis'ga faqat ID boradi (`on_commit`). Nazoratchi vazifa qolib ketganlarni qayta yuboradi.
