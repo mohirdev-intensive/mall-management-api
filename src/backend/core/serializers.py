@@ -8,6 +8,7 @@ from .models import (
     InstagramPost,
     Item,
     Mall,
+    News,
     Promotion,
     Shop,
 )
@@ -90,6 +91,7 @@ class CategorySerializer(LanguageMixin, serializers.ModelSerializer):
 
 
 class MallSerializer(FeedbackMixin, serializers.ModelSerializer):
+    photos = serializers.SerializerMethodField()
     name = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
 
@@ -97,11 +99,14 @@ class MallSerializer(FeedbackMixin, serializers.ModelSerializer):
         model = Mall
         fields = [
             'name', 'address', 'phone', 'opens_at', 'closes_at',
-            'latitude', 'longitude', 'website', 'instagram', 'videos', 'rating',
+            'latitude', 'longitude', 'website', 'instagram', 'photos', 'videos', 'rating',
         ]
 
     def get_name(self, obj):
         return localized(obj, 'name', self.lang)
+
+    def get_photos(self, obj):
+        return [absolute_url(self.context['request'], p.image) for p in obj.photos.all()]
 
     def get_address(self, obj):
         return localized(obj, 'address', self.lang)
@@ -188,7 +193,7 @@ class PromotionSerializer(LanguageMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Promotion
-        fields = ['id', 'title', 'discount_percent', 'banner', 'starts_at', 'ends_at', 'is_pinned', 'shop']
+        fields = ['id', 'title', 'discount_percent', 'banner', 'starts_at', 'ends_at', 'shop']
 
     def get_title(self, obj):
         return localized(obj, 'title', self.lang)
@@ -238,3 +243,22 @@ class ItemDetailSerializer(FeedbackMixin, ItemSerializer):
 
     def get_shop(self, obj):
         return {'id': obj.shop_id, 'slug': obj.shop.slug, 'name': localized(obj.shop, 'name', self.lang)}
+
+
+class NewsSerializer(LanguageMixin, serializers.ModelSerializer):
+    title = serializers.SerializerMethodField()
+    text = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
+
+    class Meta:
+        model = News
+        fields = ['id', 'title', 'text', 'image', 'published_at']
+
+    def get_title(self, obj):
+        return localized(obj, 'title', self.lang)
+
+    def get_text(self, obj):
+        return localized(obj, 'text', self.lang)
+
+    def get_image(self, obj):
+        return absolute_url(self.context['request'], obj.image)

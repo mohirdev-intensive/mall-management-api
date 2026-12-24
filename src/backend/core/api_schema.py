@@ -172,11 +172,13 @@ for _serializer, _fields in {
     catalog.ShopDetailSerializer: ['description'],
     catalog.ItemSerializer: ['name'],
     catalog.PromotionSerializer: ['title'],
+    catalog.NewsSerializer: ['title', 'text'],
 }.items():
     for _field in _fields:
         extend_schema_field(str)(getattr(_serializer, f'get_{_field}'))
 for _method in (catalog.FloorPhotoSerializer.get_image, catalog.FloorSerializer.get_map_svg,
-                catalog.ShopListSerializer.get_photo, catalog.PromotionSerializer.get_banner):
+                catalog.ShopListSerializer.get_photo, catalog.PromotionSerializer.get_banner,
+                catalog.NewsSerializer.get_image):
     extend_schema_field(_URL)(_method)
 extend_schema_field(FloorRefSerializer)(catalog.ShopListSerializer.get_floor)
 extend_schema_field(NamedShopSerializer)(catalog.PromotionSerializer.get_shop)
@@ -184,6 +186,7 @@ extend_schema_field(NamedShopSerializer)(catalog.ItemDetailSerializer.get_shop)
 extend_schema_field(VideoSerializer(many=True))(catalog.FeedbackMixin.get_videos)
 extend_schema_field(RatingSerializer)(catalog.FeedbackMixin.get_rating)
 extend_schema_field({'type': 'array', 'items': {'type': 'string', 'format': 'uri'}})(catalog.ShopDetailSerializer.get_photos)
+extend_schema_field({'type': 'array', 'items': {'type': 'string', 'format': 'uri'}})(catalog.MallSerializer.get_photos)
 extend_schema_field(catalog.ItemSerializer(many=True))(catalog.ShopDetailSerializer.get_items)
 extend_schema_field(catalog.PromotionSerializer(many=True))(catalog.ShopDetailSerializer.get_promotions)
 
@@ -238,8 +241,8 @@ doc(catalog_views.ShopListView, 'get', 'Katalog', 'Do‘konlar va qidiruv', 'Sah
     ])
 doc(catalog_views.ShopDetailView, 'get', 'Katalog', 'Do‘kon sahifasi', 'Mahsulotlar, aksiyalar va postlar bilan.',
     catalog.ShopDetailSerializer, errors=[404], parameters=[LANG])
-doc(catalog_views.PromotionListView, 'get', 'Katalog', 'Aksiyalar', 'Faqat hozir amal qilayotganlari.',
-    catalog.PromotionSerializer, parameters=[LANG, query('pinned', 'Bosh sahifadagilar', OpenApiTypes.BOOL)])
+doc(catalog_views.PromotionListView, 'get', 'Katalog', 'Aksiyalar', 'Faqat hozir amal qilayotganlari, yangisi birinchi.',
+    catalog.PromotionSerializer, parameters=[LANG])
 doc(catalog_views.InstagramPostListView, 'get', 'Katalog', 'Instagram postlari', 'Markazning o‘z postlari.',
     catalog.InstagramPostSerializer(many=True))
 
@@ -328,3 +331,6 @@ extend_schema_view(delete=extend_schema(
     request=None, responses={204: OpenApiResponse(description='O‘chirildi'), **{
         code: OpenApiResponse(OpenApiTypes.OBJECT, description=ERRORS[code]) for code in (401, 403, 404, 429)}},
 ))(comment_views.CommentaryDetailView)
+
+doc(catalog_views.NewsListView, 'get', 'Katalog', 'Savdo markazi yangiliklari', 'Yangisi birinchi, sahifada 20 tadan.',
+    catalog.NewsSerializer, errors=[404], parameters=[LANG])

@@ -91,20 +91,12 @@ class TenantScopeTests(TestCase):
         shop_choices = [str(s) for s in response.context['adminform'].form.fields['shop'].queryset]
         self.assertEqual(shop_choices, ['Alpha shop'])
 
-    def test_admin_role_sees_all_shops_on_tenant_site(self):
-        self.client.force_login(self.admin)
-
-        response = self.client.get('/tenant/core/shop/')
-
-        self.assertContains(response, 'Alpha shop')
-        self.assertContains(response, 'Beta shop')
-
     def test_tenant_shop_form_hides_mall_controlled_fields(self):
-        # Tenants may edit contacts and texts, not floor, category, status or other tenants.
+        # Tenants may edit contacts and texts, not floor, category or other tenants.
         self.client.force_login(self.tenant_a)
 
         response = self.client.get(f'/tenant/core/shop/{self.shop_a.pk}/change/')
 
-        for field in ('floor', 'category', 'status', 'is_active', 'tenants'):
+        for field in ('floor', 'category', 'is_active', 'tenants'):
             self.assertNotIn(f'name="{field}"', response.content.decode())
         self.assertIn('name="phone"', response.content.decode())

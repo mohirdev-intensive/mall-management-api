@@ -1,4 +1,4 @@
-"""Messages the mall admins get on a schedule: the daily report and failed-message alerts."""
+"""Scheduled messages: each tenant's daily report, and the failed-message count for mall admins."""
 
 from datetime import datetime, time, timedelta
 
@@ -8,17 +8,16 @@ from django.utils import timezone
 
 from .bot_lang import language_for
 from .bot_texts import t
-from .models import Notification, Order
+from .models import Notification, Order, User
 from .notifications import mall_admins, queue
 from .serializers import localized
 
-ERRORS_SHOWN = 3
 
-
-def report_text(day, lang):
-    """Orders created on that day (Tashkent time). Cancelled orders are counted but not summed."""
+def report_text(day, lang, shops):
+    """Orders of these shops created on that day (Tashkent time). Cancelled ones are counted, not summed."""
     start = timezone.make_aware(datetime.combine(day, time.min))
-    orders = Order.objects.filter(created_at__gte=start, created_at__lt=start + timedelta(days=1))
+    orders = Order.objects.filter(
+        shop__in=shops, created_at__gte=start, created_at__lt=start + timedelta(days=1))
     good = orders.exclude(status=Order.Status.CANCELLED)
 
     def money(value):
@@ -40,33 +39,34 @@ def report_title(day, lang):
 
 
 def send_daily_report(day=None):
-    """Yesterday's report to every linked mall admin, once per admin and day."""
+    """Yesterday's report to every linked tenant about their own shops, once per tenant and day."""
     day = day or timezone.localdate() - timedelta(days=1)
-    for admin in mall_admins():
-        lang = language_for(admin.telegram_id)
+    tenants = User.objects.filter(role=User.Role.TENANT, is_active=True, telegram_id__isnull=False)
+    for tenant in tenants:
+        shops = list(tenant.shops.all())
+        if not shops:
+            continue
+        lang = language_for(tenant.telegram_id)
         title = report_title(day, lang)
-        if not Notification.objects.filter(user=admin, title=title).exists():
-            queue(title, report_text(day, lang), user=admin)
+        if not Notification.objects.filter(user=tenant, title=title).exists():
+            queue(title, report_text(day, lang, shops), user=tenant)
 
 
 @transaction.atomic
 def alert_failed():
-    """Tell the admins about failed messages not reported yet. Returns how many were reported."""
+    """Tell the admins how many new messages failed. No titles or texts: they are about shops' orders."""
     admins = list(mall_admins())
     if not admins:
         return 0  # keep them for when an admin links Telegram
     failed = list(
         Notification.objects.select_for_update(skip_locked=True)
         .filter(status=Notification.Status.FAILED, alerted_at__isnull=True)
-        .order_by('-created_at')
     )
     if not failed:
         return 0
     now = timezone.now()
     for admin in admins:
         lang = language_for(admin.telegram_id)
-        lines = [f'• {row.title}: {row.last_error}' for row in failed[:ERRORS_SHOWN]]
-        lines.append(t('failed_where', lang))
-        queue(t('failed_title', lang, count=len(failed)), '\n'.join(lines), user=admin, alerted_at=now)
+        queue(t('failed_title', lang, count=len(failed)), t('failed_where', lang), user=admin, alerted_at=now)
     Notification.objects.filter(pk__in=[row.pk for row in failed]).update(alerted_at=now)
     return len(failed)

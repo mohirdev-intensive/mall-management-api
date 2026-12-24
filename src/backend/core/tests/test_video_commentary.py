@@ -145,7 +145,9 @@ class CommentaryTests(TestCase):
 class AdminUploadTests(TestCase):
     def setUp(self):
         self.shop = make_shop(1)
-        self.client.force_login(User.objects.create(username='boss', role=User.Role.ADMIN))
+        tenant = User.objects.create(username='t', role=User.Role.TENANT)
+        self.shop.tenants.add(tenant)
+        self.client.force_login(tenant)
 
     def form_data(self, url):
         """The values of the change page as a browser would send them back."""
@@ -161,8 +163,8 @@ class AdminUploadTests(TestCase):
                     data[form.add_prefix(name)] = value
         return data
 
-    def test_mall_admin_uploads_a_video_for_a_shop(self):
-        url = reverse('mall_admin:core_shop_change', args=[self.shop.pk])
+    def test_tenant_uploads_a_video_for_a_shop(self):
+        url = reverse('tenant_admin:core_shop_change', args=[self.shop.pk])
         data = self.form_data(url)
         data['videos-TOTAL_FORMS'] = 1
         data.update({'videos-0-file': SimpleUploadedFile('tour.mp4', MP4), 'videos-0-order': 0,

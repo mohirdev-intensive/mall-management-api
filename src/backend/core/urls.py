@@ -15,6 +15,7 @@ urlpatterns = [
     path('items/<uuid:pk>/', comment_views.ItemDetailView.as_view(), name='item-detail'),
     path('items/<uuid:pk>/comments/', comment_views.ItemCommentaryView.as_view(), name='item-comments'),
     path('comments/<uuid:pk>/', comment_views.CommentaryDetailView.as_view(), name='comment-detail'),
+    path('news/', catalog_views.NewsListView.as_view(), name='news'),
     path('promotions/', catalog_views.PromotionListView.as_view(), name='promotions'),
     path('instagram/', catalog_views.InstagramPostListView.as_view(), name='instagram'),
     path('auth/register/', auth_views.RegisterView.as_view(), name='auth-register'),

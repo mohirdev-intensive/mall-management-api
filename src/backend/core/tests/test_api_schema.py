@@ -12,7 +12,7 @@ from drf_spectacular.generators import SchemaGenerator
 from rest_framework.test import APIClient
 
 from core import codes
-from core.models import Item, User
+from core.models import Item, News, User
 from core.tests.test_catalog import make_category, make_floor, make_mall, make_shop
 
 SCHEMA_FILE = Path(settings.BASE_DIR).parent.parent / 'docs' / 'openapi.yaml'
@@ -28,7 +28,7 @@ class SchemaCompletenessTests(TestCase):
         schema = build_schema()
 
         self.assertFalse(GENERATOR_STATS, 'drf-spectacular reported warnings; see the output above')
-        self.assertEqual(sum(len(operations) for operations in schema['paths'].values()), 39)  # endpoints
+        self.assertEqual(sum(len(operations) for operations in schema['paths'].values()), 40)  # endpoints
         for path, operations in schema['paths'].items():
             for method, operation in operations.items():
                 for key in ('summary', 'description', 'tags'):
@@ -95,6 +95,8 @@ class SchemaMatchesAnswersTests(TestCase):
         self.check('get', '/health/', '/health/', 200)
         self.check('get', '/mall/', '/mall/', 200)
         self.check('get', '/categories/', '/categories/', 200)
+        News.objects.create(mall=self.shop.floor.mall, title_uz_lat='A', title_ru='A', text_uz_lat='A', text_ru='A')
+        self.check('get', '/news/', '/news/', 200)
         self.check('get', '/floors/', '/floors/', 200)
         self.check('get', '/shops/', '/shops/', 200)
         self.check('get', f'/shops/{self.shop.slug}/', '/shops/{slug}/', 200)

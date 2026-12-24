@@ -19,37 +19,38 @@ class ReportTests(StaffTestCase):
         old = self.order('A3', 500)
         Order.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=3))
 
-        text = bot_staff.today_report(ADMIN, 'en').text
+        text = bot_staff.today_report(TENANT, 'en').text
 
         self.assertIn('Orders: 1', text)
         self.assertIn('Cancelled: 1', text)
         self.assertIn('Total: 1 000 UZS', text)
         self.assertIn('Shop1 en: 1', text)
-        self.assertIn('Not found', bot_staff.today_report(TENANT, 'en').text)
+        self.assertIn('Not found', bot_staff.today_report(ADMIN, 'en').text)
 
-    def test_scheduled_report_goes_to_each_admin_once(self):
+    def test_scheduled_report_goes_to_each_tenant_once_and_not_to_the_admin(self):
         reports.send_daily_report()
         reports.send_daily_report()
-        self.assertEqual([row.user for row in Notification.objects.all()], [self.admin])
+        self.assertEqual([row.user for row in Notification.objects.all()], [self.tenant])
 
 
 class FailedAlertTests(StaffTestCase):
-    def fail(self, **extra):
+    def failed_row(self, **extra):
         return Notification.objects.create(
             user=self.buyer, channel='telegram', title='Order M1', status='failed', last_error='blocked', **extra)
 
     def test_each_failure_is_reported_once_and_a_failed_alert_is_not_reported(self):
-        self.fail()
+        self.failed_row()
         self.assertEqual(reports.alert_failed(), 1)
         alert = Notification.objects.get(user=self.admin)
-        self.assertIn('blocked', alert.body)
+        self.assertNotIn('M1', alert.title + alert.body)  # nothing about shops' orders
+        self.assertNotIn('blocked', alert.body)
         Notification.objects.filter(pk=alert.pk).update(status='failed')
         self.assertEqual(reports.alert_failed(), 0)
 
     def test_without_an_admin_nothing_is_lost(self):
         self.admin.telegram_id = None
         self.admin.save()
-        row = self.fail()
+        row = self.failed_row()
         self.assertEqual(reports.alert_failed(), 0)
         row.refresh_from_db()
         self.assertIsNone(row.alerted_at)

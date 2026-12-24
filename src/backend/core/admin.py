@@ -13,6 +13,8 @@ from .models import (
     InstagramPost,
     Item,
     Mall,
+    MallPhoto,
+    News,
     Notification,
     Order,
     OrderItem,
@@ -50,10 +52,7 @@ class TenantAdminSite(AdminSite):
 
     def has_permission(self, request):
         user = request.user
-        return user.is_authenticated and user.is_active and user.role in (
-            User.Role.TENANT,
-            User.Role.ADMIN,
-        )
+        return user.is_authenticated and user.is_active and user.role == User.Role.TENANT
 
 
 mall_admin_site = MallAdminSite(name='mall_admin')
@@ -66,29 +65,30 @@ LANGUAGE_SEARCH = ['name_uz_lat', 'name_uz_cyr', 'name_ru', 'name_en']
 
 
 class TenantScopeMixin:
-    """For tenants: only rows that belong to their own shops are shown and allowed.
+    """Only rows that belong to their own shops are shown and allowed.
 
     shop_path is the lookup from this model to Shop ("shop" for Item, Promotion...).
-    Admins (role admin) see everything.
     """
 
     shop_path = 'shop'
 
     def get_queryset(self, request):
-        qs = super().get_queryset(request)
-        if request.user.role == User.Role.TENANT:
-            qs = qs.filter(**{f'{self.shop_path}__tenants': request.user}).distinct()
-        return qs
+        return super().get_queryset(request).filter(**{f'{self.shop_path}__tenants': request.user}).distinct()
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
-        if db_field.name == 'shop' and request.user.role == User.Role.TENANT:
+        if db_field.name == 'shop':
             kwargs['queryset'] = Shop.objects.filter(tenants=request.user)
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def formfield_for_manytomany(self, db_field, request, **kwargs):
-        if db_field.name == 'items' and request.user.role == User.Role.TENANT:
+        if db_field.name == 'items':
             kwargs['queryset'] = Item.objects.filter(shop__tenants=request.user).distinct()
         return super().formfield_for_manytomany(db_field, request, **kwargs)
+
+
+class MallPhotoInline(admin.TabularInline):
+    model = MallPhoto
+    extra = 1
 
 
 class FloorPhotoInline(admin.TabularInline):
@@ -119,9 +119,16 @@ class VideoInline(admin.StackedInline):
 
 @admin.register(User, site=mall_admin_site)
 class UserAdmin(BaseUserAdmin):
+    """A mall admin opens and blocks tenant accounts (and edits their own). Customers, other
+    admins, roles and permissions are for the superuser only."""
+
     fieldsets = BaseUserAdmin.fieldsets + (
-        # telegram_id: for tenants and admins, send /id to the bot and put the number here.
+        # telegram_id: send /id to the bot and put the number here.
         ('Mall', {'fields': ('role', 'phone', 'telegram_id')}),
+    )
+    mall_fieldsets = (
+        (None, {'fields': ('username', 'password')}),
+        ('Contact', {'fields': ('first_name', 'last_name', 'email', 'phone', 'telegram_id', 'is_active')}),
     )
     # is_staff is calculated from role in User.save(), so it is shown but not edited.
     readonly_fields = ('is_staff',)
@@ -129,12 +136,35 @@ class UserAdmin(BaseUserAdmin):
     list_filter = ('role', 'is_active')
     search_fields = ('username', 'phone', 'email')
 
+    def get_fieldsets(self, request, obj=None):
+        if obj is not None and not request.user.is_superuser:
+            return self.mall_fieldsets
+        return super().get_fieldsets(request, obj)
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        if request.user.is_superuser:
+            return qs
+        return qs.filter(Q(role=User.Role.TENANT) | Q(pk=request.user.pk))
+
+    def save_model(self, request, obj, form, change):
+        if not change and not request.user.is_superuser:
+            obj.role = User.Role.TENANT  # the only kind of account a mall admin creates
+        super().save_model(request, obj, form, change)
+
 
 @admin.register(Mall, site=mall_admin_site)
 class MallAdmin(admin.ModelAdmin):
     list_display = ('name_uz_lat', 'phone', 'opens_at', 'closes_at')
     search_fields = LANGUAGE_SEARCH
-    inlines = [VideoInline]
+    inlines = [MallPhotoInline, VideoInline]
+
+
+@admin.register(News, site=mall_admin_site)
+class NewsAdmin(admin.ModelAdmin):
+    list_display = ('title_uz_lat', 'published_at', 'is_published')
+    list_filter = ('is_published',)
+    search_fields = ['title_uz_lat', 'title_ru', 'text_uz_lat', 'text_ru']
 
 
 @admin.register(Floor, site=mall_admin_site)
@@ -159,6 +189,33 @@ class ShopAdmin(admin.ModelAdmin):
     search_fields = LANGUAGE_SEARCH + ['phone', 'telegram']
     filter_horizontal = ('tenants',)
     inlines = [ShopPhotoInline, InstagramPostInline, VideoInline]
+    # What the mall decides: which shop, where, which category, who rents it, and whether the rent goes on.
+    MALL_FIELDS = ('name_uz_lat', 'name_uz_cyr', 'name_ru', 'name_en', 'floor', 'zone_id', 'category',
+                   'tenants', 'is_active')
+
+    def get_fields(self, request, obj=None):
+        return super().get_fields(request, obj) if request.user.is_superuser else self.MALL_FIELDS
+
+    def get_inlines(self, request, obj):
+        return self.inlines if request.user.is_superuser else []
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj is not None and not request.user.is_superuser:
+            return ('name_uz_lat', 'name_uz_cyr', 'name_ru', 'name_en')  # the tenant's from now on
+        return ()
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        form = super().get_form(request, obj, change=change, **kwargs)
+        if obj is not None or request.user.is_superuser:
+            return form
+
+        class NewDraftShopForm(form):
+            # A draft before validation: the tenant writes the texts and publishes it.
+            def __init__(self, *args, **options):
+                super().__init__(*args, **options)
+                self.instance.status = Shop.Status.DRAFT
+
+        return NewDraftShopForm
 
 
 @admin.register(Item, site=mall_admin_site)
@@ -192,8 +249,8 @@ class PromotionAdminForm(forms.ModelForm):
 @admin.register(Promotion, site=mall_admin_site)
 class PromotionAdmin(admin.ModelAdmin):
     form = PromotionAdminForm
-    list_display = ('title_uz_lat', 'shop', 'status', 'starts_at', 'ends_at', 'is_pinned', 'channel_sent_at')
-    list_filter = ('status', 'is_pinned', 'shop')
+    list_display = ('title_uz_lat', 'shop', 'status', 'starts_at', 'ends_at', 'channel_sent_at')
+    list_filter = ('status', 'shop')
     search_fields = ['title_uz_lat', 'title_ru', 'title_uz_cyr', 'title_en']
     filter_horizontal = ('items',)
     readonly_fields = ('channel_status', 'channel_sent_at')  # changed only by the bot approval
@@ -203,6 +260,13 @@ class PromotionAdmin(admin.ModelAdmin):
 class InstagramPostAdmin(admin.ModelAdmin):
     list_display = ('url', 'kind', 'mall', 'shop', 'is_published')
     list_filter = ('kind', 'is_published')
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs if request.user.is_superuser else qs.filter(mall__isnull=False)
+
+    def get_exclude(self, request, obj=None):
+        return None if request.user.is_superuser else ('shop',)
 
 
 @admin.register(Notification, site=mall_admin_site)
@@ -235,7 +299,8 @@ class CommentaryAdminBase(admin.ModelAdmin):
     list_display = ('__str__', 'shop', 'item', 'rating', 'is_hidden', 'created_at')
     list_filter = ('is_hidden', 'rating')
     search_fields = ['text', 'reply']
-    fields = ('author_name', 'mall', 'shop', 'item', 'text', 'rating', 'reply', 'replied_at', 'is_hidden', 'created_at')
+    fields = ('author_name', 'mall', 'shop', 'item', 'text', 'rating', 'reply', 'replied_at', 'complaint',
+              'is_hidden', 'created_at')
 
     @admin.display(description='Author')
     def author_name(self, obj):
@@ -250,8 +315,15 @@ class CommentaryAdminBase(admin.ModelAdmin):
 
 @admin.register(Commentary, site=mall_admin_site)
 class CommentaryAdmin(CommentaryAdminBase):
-    # A mall admin hides (and shows) a commentary and may answer it.
-    readonly_fields = ('author_name', 'mall', 'shop', 'item', 'text', 'rating', 'replied_at', 'created_at')
+    """A mall admin sees what was said about the mall. The superuser sees all, with the complaints."""
+
+    readonly_fields = ('author_name', 'mall', 'shop', 'item', 'text', 'rating', 'replied_at', 'complaint', 'created_at')
+    list_display = ('__str__', 'shop', 'item', 'rating', 'complaint', 'is_hidden', 'created_at')
+    list_filter = ('is_hidden', 'rating', ('complaint', admin.EmptyFieldListFilter))
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs if request.user.is_superuser else qs.filter(mall__isnull=False)
 
 
 # ---------- Tenant console (/tenant/): only their own shops ----------
@@ -266,20 +338,17 @@ class ShopTenantAdmin(TenantScopeMixin, admin.ModelAdmin):
     shop_path = None  # the shop is the row itself
     list_display = ('name_uz_lat', 'floor', 'category', 'status')
     search_fields = LANGUAGE_SEARCH
-    readonly_fields = ('slug', 'floor', 'zone_id', 'category', 'status', 'is_active', 'tenants', 'created_at')
+    readonly_fields = ('slug', 'floor', 'zone_id', 'category', 'is_active', 'tenants', 'created_at')
     inlines = [ShopPhotoInline, InstagramPostInline, VideoInline]
 
     def get_queryset(self, request):
-        qs = admin.ModelAdmin.get_queryset(self, request)
-        if request.user.role == User.Role.TENANT:
-            qs = qs.filter(tenants=request.user).distinct()
-        return qs
+        return admin.ModelAdmin.get_queryset(self, request).filter(tenants=request.user).distinct()
 
     def has_add_permission(self, request):
-        return request.user.role == User.Role.ADMIN
+        return False  # the mall opens shops
 
     def has_delete_permission(self, request, obj=None):
-        return request.user.role == User.Role.ADMIN
+        return False
 
 
 @admin.register(Item, site=tenant_admin_site)
@@ -345,7 +414,5 @@ class CommentaryTenantAdmin(CommentaryAdminBase):
     readonly_fields = ('author_name', 'mall', 'shop', 'item', 'text', 'rating', 'replied_at', 'is_hidden', 'created_at')
 
     def get_queryset(self, request):
-        qs = super().get_queryset(request)
-        if request.user.role == User.Role.TENANT:
-            qs = qs.filter(Q(shop__tenants=request.user) | Q(item__shop__tenants=request.user)).distinct()
-        return qs
+        own = Q(shop__tenants=request.user) | Q(item__shop__tenants=request.user)
+        return super().get_queryset(request).filter(own).distinct()

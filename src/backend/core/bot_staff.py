@@ -1,4 +1,5 @@
-"""Bot actions of mall admins (channel approval, answers) and the shopper's message to them.
+"""Bot actions of tenants (their orders, their promotions, their report) and of mall admins (news,
+answers), and the shopper's message to the mall.
 
 Every function finds the person by the Telegram id of the sender and checks the role again:
 a button or a reply text proves nothing by itself.
@@ -15,7 +16,7 @@ from .bot_lang import language_for
 from .bot_screen import Button, Screen
 from .bot_shopping import buyer_for
 from .bot_texts import t
-from .models import Mall, Notification, Order, Promotion, SupportMessage, User
+from .models import Mall, Notification, Order, Promotion, Shop, SupportMessage, User
 from .notifications import (
     approval_buttons,
     mall_admins,
@@ -24,7 +25,6 @@ from .notifications import (
     promotion_fingerprint,
     promotion_text,
     queue,
-    tell_tenants,
 )
 from .reports import report_text, report_title
 
@@ -38,12 +38,19 @@ def admin_for(telegram_id):
     return mall_admins().filter(telegram_id=telegram_id).first()
 
 
+def shops_of(telegram_id):
+    """The shops this person runs as a tenant."""
+    return Shop.objects.filter(
+        tenants__telegram_id=telegram_id, tenants__role=User.Role.TENANT, tenants__is_active=True)
+
+
 def pending_promotions(telegram_id, lang):
-    """One screen per waiting promotion (also covers admins who linked after the request was sent)."""
-    if admin_for(telegram_id) is None:
+    """One screen per waiting promotion of the tenant's shops (also for tenants who linked later)."""
+    if not shops_of(telegram_id).exists():
         return [Screen(t('not_found', lang))]
     waiting = Promotion.objects.filter(
         channel_status=Promotion.ChannelStatus.PENDING, status=Promotion.Status.PUBLISHED, ends_at__gt=timezone.now(),
+        shop__in=shops_of(telegram_id),
     ).select_related('shop').order_by('created_at')[:PENDING_SHOWN]
     screens = [
         Screen(f"{t('approval_request', lang)}\n{promotion_text(p, lang)}",
@@ -54,12 +61,14 @@ def pending_promotions(telegram_id, lang):
 
 
 def decide(telegram_id, promotion_id, fingerprint, approve, lang):
-    """(screen, notice). screen None = leave the message and only show the notice."""
-    if admin_for(telegram_id) is None:
-        return None, t('not_found', lang)
+    """A tenant sends their promotion to the channel, or not.
+
+    (screen, notice). screen None = leave the message and only show the notice.
+    """
     with transaction.atomic():
         promotion = (
-            Promotion.objects.select_for_update(of=('self',)).select_related('shop').filter(pk=promotion_id).first()
+            Promotion.objects.select_for_update(of=('self',)).select_related('shop')
+            .filter(pk=promotion_id, shop__in=shops_of(telegram_id)).first()
         )
         if promotion is None:
             return None, t('not_found', lang)
@@ -78,8 +87,6 @@ def decide(telegram_id, promotion_id, fingerprint, approve, lang):
             # The channel is public, so the post carries the two required languages.
             body = f"{promotion_text(promotion, 'uz-lat')}\n\n{promotion_text(promotion, 'ru')}"
             queue('📢', body, chat_id=settings.TELEGRAM_CHANNEL_ID, promotion=promotion)
-        else:
-            tell_tenants(promotion, 'promo_rejected')
     text = f"{promotion_text(promotion, lang)}\n\n{t('approved' if approve else 'rejected', lang)}"
     return Screen(text), None
 
@@ -132,10 +139,12 @@ def set_order_status(telegram_id, order_id, new_status, lang):
 
 
 def today_report(telegram_id, lang):
-    if admin_for(telegram_id) is None:
+    """Today's orders of the tenant's own shops."""
+    shops = list(shops_of(telegram_id))
+    if not shops:
         return Screen(t('not_found', lang))
     day = timezone.localdate()
-    return Screen(f'{report_title(day, lang)}\n{report_text(day, lang)}')
+    return Screen(f'{report_title(day, lang)}\n{report_text(day, lang, shops)}')
 
 
 def news_preview(telegram_id, text, lang):

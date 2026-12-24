@@ -65,14 +65,16 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
     def has_perm(self, perm, obj=None):
-        # The admin role may do everything on the admin sites.
-        if self.is_active and self.role == self.Role.ADMIN:
-            return True
-        # A tenant gets only the model permissions listed here. Row-level limits
-        # (only their own shops) are applied in the tenant admin's get_queryset().
-        if self.is_active and self.role == self.Role.TENANT:
-            return perm in TENANT_PERMISSIONS
+        # Each role gets only the model permissions listed for it. A superuser (the technical
+        # account) may do everything. Row-level limits are applied in the admin classes.
+        if self.is_active and self.role in ROLE_PERMISSIONS and not self.is_superuser:
+            return perm in ROLE_PERMISSIONS[self.role]
         return super().has_perm(perm, obj)
+
+    def has_module_perms(self, app_label):
+        if self.is_active and self.role in ROLE_PERMISSIONS and app_label == 'core':
+            return True
+        return super().has_module_perms(app_label)
 
 
 TENANT_PERMISSIONS = {
@@ -83,8 +85,28 @@ TENANT_PERMISSIONS = {
     'core.view_instagrampost', 'core.add_instagrampost', 'core.change_instagrampost', 'core.delete_instagrampost',
     'core.view_order', 'core.change_order',
     'core.view_video', 'core.add_video', 'core.change_video', 'core.delete_video',
-    'core.view_commentary', 'core.change_commentary',  # read and reply; no hiding, no deleting
+    'core.view_commentary', 'core.change_commentary',  # read, reply, complain; no hiding, no deleting
 }
+
+
+def _permissions(model, actions):
+    return {f'core.{action}_{model}' for action in actions}
+
+
+_ALL = ('view', 'add', 'change', 'delete')
+
+# The mall admin works for the mall only (decisions 2026-12-25). Nothing about items, promotions
+# or orders. "shop" is limited to opening a shop and renting it out; "user" to tenant accounts.
+MALL_ADMIN_PERMISSIONS = set().union(
+    *(_permissions(model, _ALL) for model in (
+        'mall', 'mallphoto', 'news', 'floor', 'floorphoto', 'category', 'video', 'instagrampost')),
+    _permissions('shop', ('view', 'add', 'change')),
+    _permissions('user', ('view', 'add', 'change')),
+    _permissions('commentary', ('view', 'change')),
+    _permissions('supportmessage', ('view',)),
+)
+
+ROLE_PERMISSIONS = {User.Role.ADMIN: MALL_ADMIN_PERMISSIONS, User.Role.TENANT: TENANT_PERMISSIONS}
 
 
 class Mall(UUIDModel):
@@ -188,10 +210,10 @@ class Shop(UUIDModel):
     name_uz_cyr = models.CharField(max_length=200)
     name_ru = models.CharField(max_length=200)
     name_en = models.CharField(max_length=200)
-    description_uz_lat = models.TextField()
-    description_uz_cyr = models.TextField()
-    description_ru = models.TextField()
-    description_en = models.TextField()
+    description_uz_lat = models.TextField(blank=True)
+    description_uz_cyr = models.TextField(blank=True)
+    description_ru = models.TextField(blank=True)
+    description_en = models.TextField(blank=True)
     slug = models.SlugField(unique=True, blank=True, help_text='Filled from the English name if empty.')
     floor = models.ForeignKey(Floor, on_delete=models.PROTECT, related_name='shops')
     # The id of the shop's element in the floor SVG, so the map can highlight it.
@@ -217,6 +239,11 @@ class Shop(UUIDModel):
 
     class Meta:
         ordering = ['name_uz_lat']
+
+    def clean(self):
+        texts = (self.description_uz_lat, self.description_uz_cyr, self.description_ru, self.description_en)
+        if self.status == self.Status.PUBLISHED and not all(texts):
+            raise ValidationError('Fill the description in all 4 languages before publishing the shop.')
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -305,9 +332,9 @@ class Promotion(UUIDModel):
         """The Telegram channel only: the website shows a published promotion at once."""
 
         NONE = 'none', 'Not asked'
-        PENDING = 'pending', 'Waiting for a mall admin'
-        APPROVED = 'approved', 'Approved, being posted'
-        REJECTED = 'rejected', 'Rejected'
+        PENDING = 'pending', 'Waiting for the tenant'
+        APPROVED = 'approved', 'Being posted'
+        REJECTED = 'rejected', 'Not posted'
         POSTED = 'posted', 'Posted'
 
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='promotions')
@@ -324,7 +351,6 @@ class Promotion(UUIDModel):
     banner = models.ImageField(upload_to='promotions/banners/', blank=True)
     starts_at = models.DateTimeField()
     ends_at = models.DateTimeField()
-    is_pinned = models.BooleanField(default=False, help_text='Show on the home page first.')
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PUBLISHED)
     channel_status = models.CharField(max_length=10, choices=ChannelStatus.choices, default=ChannelStatus.NONE)
     # When the promotion was posted to the Telegram channel (empty = not posted yet).
@@ -341,7 +367,7 @@ class Promotion(UUIDModel):
             raise ValidationError({'ends_at': 'The end time must be after the start time.'})
 
     def save(self, *args, **kwargs):
-        """Publishing a promotion (new, or from draft) asks the mall admins about the channel.
+        """Publishing a promotion (new, or from draft) asks the shop's tenants about the channel.
 
         QuerySet.update() and fixtures do not call save(), so they ask nothing.
         """
@@ -665,7 +691,9 @@ class Commentary(UUIDModel):
         null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)])
     reply = models.TextField(max_length=1000, blank=True)  # the shop's answer
     replied_at = models.DateTimeField(null=True, blank=True)
-    is_hidden = models.BooleanField(default=False)  # hidden by a mall admin; the row is kept
+    is_hidden = models.BooleanField(default=False)  # the row is kept
+    # A tenant's complaint about this commentary. Only a superuser decides what happens.
+    complaint = models.CharField(max_length=300, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -695,3 +723,42 @@ class Commentary(UUIDModel):
 
     def __str__(self):
         return self.text[:50]
+
+
+class MallPhoto(UUIDModel):
+    """Photos of the mall itself."""
+
+    mall = models.ForeignKey(Mall, on_delete=models.CASCADE, related_name='photos')
+    image = models.ImageField(upload_to='mall/photos/')
+    order = models.PositiveSmallIntegerField(default=0)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'uploaded_at']
+
+    def __str__(self):
+        return f'Photo of {self.mall}'
+
+
+class News(UUIDModel):
+    """The mall's own news, shown on the website."""
+
+    mall = models.ForeignKey(Mall, on_delete=models.CASCADE, related_name='news')
+    title_uz_lat = models.CharField(max_length=200)
+    title_uz_cyr = models.CharField(max_length=200, blank=True)
+    title_ru = models.CharField(max_length=200)
+    title_en = models.CharField(max_length=200, blank=True)
+    text_uz_lat = models.TextField()
+    text_uz_cyr = models.TextField(blank=True)
+    text_ru = models.TextField()
+    text_en = models.TextField(blank=True)
+    image = models.ImageField(upload_to='mall/news/', blank=True)
+    is_published = models.BooleanField(default=True)
+    published_at = models.DateTimeField(default=timezone.now, help_text='Shown from this time.')
+
+    class Meta:
+        ordering = ['-published_at']
+        verbose_name_plural = 'news'
+
+    def __str__(self):
+        return self.title_uz_lat

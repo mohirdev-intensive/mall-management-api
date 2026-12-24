@@ -114,9 +114,9 @@ def approval_buttons(promotion, lang):
 
 
 def request_channel_approval(promotion):
-    for admin in mall_admins():
-        lang = language_for(admin.telegram_id)
-        queue(t('approval_request', lang), promotion_text(promotion, lang), user=admin,
+    for tenant in shop_tenants(promotion.shop):
+        lang = language_for(tenant.telegram_id)
+        queue(t('approval_request', lang), promotion_text(promotion, lang), user=tenant,
               promotion=promotion, buttons=approval_buttons(promotion, lang))
 
 

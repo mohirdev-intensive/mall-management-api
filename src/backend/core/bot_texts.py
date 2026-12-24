@@ -205,7 +205,6 @@ TEXTS = {
     'no_channel': ('Kanal sozlanmagan (TELEGRAM_CHANNEL_ID).', 'Канал созланмаган (TELEGRAM_CHANNEL_ID).', 'Канал не настроен (TELEGRAM_CHANNEL_ID).', 'The channel is not set up (TELEGRAM_CHANNEL_ID).'),
     'no_pending': ('Tasdiq kutayotgan aksiya yo‘q.', 'Тасдиқ кутаётган акция йўқ.', 'Нет акций, ожидающих одобрения.', 'No promotions are waiting.'),
     'promo_posted': ('📢 Aksiyangiz kanalga chiqdi.', '📢 Акциянгиз каналга чиқди.', '📢 Ваша акция опубликована в канале.', '📢 Your promotion is posted in the channel.'),
-    'promo_rejected': ('Aksiyangiz kanalga chiqarilmadi. Saytda ko‘rinadi.', 'Акциянгиз каналга чиқарилмади. Сайтда кўринади.', 'Ваша акция не опубликована в канале. На сайте она видна.', 'Your promotion was not posted to the channel. It is on the website.'),
     'menu_contact': ('✉️ Admin bilan aloqa', '✉️ Админ билан алоқа', '✉️ Связь с админом', '✉️ Contact the admin'),
     'contact_prompt': ('Xabaringizni yozing. U savdo markazi adminiga yetkaziladi.', 'Хабарингизни ёзинг. У савдо маркази админига етказилади.', 'Напишите сообщение. Оно будет передано администратору центра.', 'Write your message. It will go to the mall admin.'),
     'contact_sent': ('Xabaringiz adminga yuborildi.', 'Хабарингиз админга юборилди.', 'Сообщение отправлено администратору.', 'Your message was sent to the admin.'),
@@ -230,7 +229,7 @@ TEXTS = {
     'report_orders': ('Buyurtmalar', 'Буюртмалар', 'Заказы', 'Orders'),
     'report_cancelled': ('Bekor qilingan', 'Бекор қилинган', 'Отменено', 'Cancelled'),
     'failed_title': ('⚠️ Yuborilmagan xabarlar: {count}', '⚠️ Юборилмаган хабарлар: {count}', '⚠️ Неотправленные сообщения: {count}', '⚠️ Messages not delivered: {count}'),
-    'failed_where': ('To‘liq ro‘yxat: /admin/ → Notifications → Failed', 'Тўлиқ рўйхат: /admin/ → Notifications → Failed', 'Полный список: /admin/ → Notifications → Failed', 'Full list: /admin/ → Notifications → Failed'),
+    'failed_where': ('Sababini texnik administrator ko‘radi.', 'Сабабини техник администратор кўради.', 'Причину смотрит технический администратор.', 'The technical administrator checks the reason.'),
     'your_id': ('Telegram ID: {id}', 'Telegram ID: {id}', 'Telegram ID: {id}', 'Telegram ID: {id}'),
 }
 

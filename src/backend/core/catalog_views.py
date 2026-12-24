@@ -1,16 +1,18 @@
 from django.db.models import Q
+from django.utils import timezone
 from rest_framework import generics, filters
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Category, Floor, InstagramPost, Mall, Promotion, Shop
+from .models import Category, Floor, InstagramPost, Mall, News, Promotion, Shop
 from .serializers import (
     LANGUAGE_SUFFIX,
     CategorySerializer,
     FloorSerializer,
     InstagramPostSerializer,
     MallSerializer,
+    NewsSerializer,
     PromotionSerializer,
     ShopDetailSerializer,
     ShopListSerializer,
@@ -114,14 +116,12 @@ class ShopDetailView(generics.RetrieveAPIView):
 
 
 class PromotionListView(generics.ListAPIView):
-    """GET /api/v1/promotions/ — running promotions only. ?pinned=true for the home page."""
+    """GET /api/v1/promotions/ — running promotions only, newest first."""
 
     serializer_class = PromotionSerializer
 
     def get_queryset(self):
         qs = Promotion.objects.active().select_related('shop').filter(shop__is_active=True)
-        if self.request.query_params.get('pinned') == 'true':
-            qs = qs.filter(is_pinned=True)
         return qs
 
 
@@ -133,3 +133,12 @@ class InstagramPostListView(generics.ListAPIView):
 
     def get_queryset(self):
         return InstagramPost.objects.filter(mall__isnull=False, is_published=True)
+
+
+class NewsListView(generics.ListAPIView):
+    """GET /api/v1/news/ — the mall's news, newest first."""
+
+    serializer_class = NewsSerializer
+
+    def get_queryset(self):
+        return News.objects.filter(is_published=True, published_at__lte=timezone.now()).order_by('-published_at', 'pk')
