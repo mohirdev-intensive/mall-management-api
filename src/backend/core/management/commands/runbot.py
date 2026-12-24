@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import os
 
 from django.core.management.base import BaseCommand, CommandError
@@ -13,4 +14,5 @@ class Command(BaseCommand):
         token = os.environ.get('TELEGRAM_BOT_TOKEN', '')
         if not token:
             raise CommandError('TELEGRAM_BOT_TOKEN is not set. Put it in src/backend/.env (never commit it).')
+        logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s: %(message)s')
         asyncio.run(run_bot(token))

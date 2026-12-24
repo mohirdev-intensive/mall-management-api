@@ -192,7 +192,8 @@ CSRF_COOKIE_SAMESITE = 'None' if not DEBUG else 'Lax'
 EMAIL_BACKEND = os.environ.get('DJANGO_EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'no-reply@localhost')
 # Telegram bot. The token itself is secret (TELEGRAM_BOT_TOKEN in .env, never in code).
-TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '')
+# Used in https://t.me/<name> links, so a leading @ is removed.
+TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '').lstrip('@')
 # Where the React site lives, for links in emails.
 FRONTEND_URL = os.environ.get('DJANGO_FRONTEND_URL', 'http://localhost:5173')
 

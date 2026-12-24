@@ -3,7 +3,8 @@
 #   2. docker compose up --build
 #   3. API health: http://localhost:8000/api/v1/health/   Admin: http://localhost:8000/admin/
 #
-# Services: db (PostgreSQL), redis (job queue), web (API + admin), worker (Celery background jobs).
+# Services: db (PostgreSQL), redis (job queue), web (API + admin), worker (Celery background jobs),
+# bot (Telegram, polling).
 # Production: the backend runs in Docker on DigitalOcean (see docs/DEPLOY.md, Stage 1.0.0).
 name: mall
 
@@ -80,6 +81,24 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  bot:
+    # Telegram bot, long polling (local). Only ONE process may poll a bot token at a time.
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: src/backend/Dockerfile
+    env_file: src/backend/.env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    entrypoint: ["python", "manage.py", "runbot"]
+    command: []
+    depends_on:
+      db:
+        condition: service_healthy
+      web:
+        condition: service_started
 
 volumes:
   pgdata:
