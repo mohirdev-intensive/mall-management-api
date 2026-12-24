@@ -112,7 +112,7 @@ Qoidalar:
 1. `/start` → til tanlash (uz-lat, uz-cyr, ru, en).
 2. Telefonni tasdiqlash: kontakt tugmasi orqali. Parol saytda o'rnatiladi, botda yozilmaydi.
 3. Shaxsiy xabarlar: buyurtma holati, do'kon aloqasi, botni boshlagan xaridor uchun akciya.
-4. Katalog, xarita va xarid saytda. Yangiliklar Telegram kanali orqali (hammaga ochiq).
+4. Katalog, savat va xarid saytda ham, botda ham; xarita faqat saytda. Yangiliklar Telegram kanali orqali (hammaga ochiq).
 Telegram'siz xaridor email orqali tasdiqlanadi.
 
 **e) Akciya chiqishi** (OPEN #24, 2026-12-22)
@@ -174,7 +174,7 @@ d) **Yangilik:** markaz kanalidagi postlar (qo'lda yoki akciya orqali) hammaga o
 
 Xaridor:
 - Katalog ko'rish botda: kategoriya tanlash va qavat tanlash, keyin do'kon nomlari tugma ko'rinishida chiqadi. `/search <nom>` ham bor.
-- Savatni botda ko'rish va tahrirlash (miqdor). Xarid (checkout) faqat saytda.
+- Savatni botda ko'rish va tahrirlash (miqdor). Botdan buyurtma berish kodsiz, tasdiqlash tugmasi bilan (2026-12-24).
 - Buyurtma holatini ko'rish (`/orders`).
 - Xabar olishni yoqish yoki o'chirish (xaridor nazorati).
 - Aloqa: xabar bot orqali mall adminiga yetadi, admin javobi xaridorga qaytadi (OPEN #27, A variant). Faqat bog'langan xaridor yozadi, spam cheklovi bor.
@@ -190,6 +190,10 @@ Ijarachi (do'kon egasi):
 - Buyurtmani botdan qabul qilish yoki bekor qilish (tugmalar). Faqat o'z do'koni buyurtmasi, ruxsat tekshiriladi.
 - Akciya kanalga chiqdimi yoki rad etildimi, xabar.
 - Kunlik sotuv raqamlari (analitika keyin, OPEN #16 bilan birga).
+
+**Holat (0.7.0):** tayyor: 4 til, telefon tasdiqlash, katalog, `/search`, savat, buyurtma berish, buyurtmalar ro'yxati, holat xabari. Hali yo'q: ijarachiga yangi buyurtma xabari, akciyani kanalga tasdiqlash, xabarlarni o'chirish, aloqa, webhook.
+
+Kod: `bot.py` (handlerlar), `bot_catalog.py` va `bot_shopping.py` (ekranlar, Telegramsiz testlanadi), `bot_texts.py` (4 tildagi matnlar).
 
 **Ustuvorlik (27-dekabr uchun):**
 - **Majburiy:** telefon tasdiqlash, buyurtma holati xabari, ijarachiga yangi buyurtma xabari, akciya tasdiqlash tugmalari, kanal posti.

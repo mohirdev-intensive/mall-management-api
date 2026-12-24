@@ -110,3 +110,11 @@
 - **Muqobil:** Alohida tarjima jadvali (`django-parler` kabi). Ko'p tilga kengaytirish oson, lekin model va admin murakkablashadi. Keyingi versiya uchun saqlab qo'yildi.
 - **Tekshiruv savoli:** Nega ustunlar nomida til kodi aniq bo'lishi kerak (`uz_lat` va `uz_cyr`)? Tarjima jadvali qachon foydali bo'ladi?
 - **Holat:** needs review
+
+## 2026-12-25 — Callback data is user input
+- **Stage / faza:** Stage 6 (bot), Phase 4
+- **Qaror / vaziyat:** Botdagi tugma faqat qisqa matn yuboradi (`add:<id>`, 64 baytgacha). Har bir savat va buyurtma amali shu tugmani bosgan odamning Telegram ID si bo'yicha tekshiriladi.
+- **Nega:** Tugma matnini soxtalashtirish yoki eski xabardagi tugmani bosish mumkin. ID ni bilish ruxsat degani emas.
+- **Muqobil:** Tugma matniga foydalanuvchi ID sini yozish (soxtalashtiriladi, noto'g'ri).
+- **Tekshiruv savoli:** Nega buyurtmani ochishda `pk` bilan birga `user=user` filtri ham kerak?
+- **Holat:** needs review

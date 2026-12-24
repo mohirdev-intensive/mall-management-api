@@ -1,7 +1,11 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. Confirmation codes are done (151 tests, 58/58 live cases); frontend brief written for a separate session. Next: bot in 4 languages with menu, catalog, cart and orders.
+Phase 4 (Build), sprint to 27 December. Bot 0.7.0: 4 languages, catalog, cart and orders (172 tests). Next: try it in Telegram, then tenant new-order notice and promotion approval, or deploy.
 
 ## Open
+- [ ] Try the new bot in Telegram: all 4 languages, catalog, cart, order
+- [ ] Bot: notice to the tenant about a new order (marked required in ARCHITECTURE section 9)
+- [ ] Bot: mall admin approves a promotion for the channel, then it is posted (required in section 9)
+- [ ] Independent review of the bot and code endpoints (/code-review) before deploy
 - [ ] Browser click-through of login, register, cart, orders, account (written 2026-12-22, API flow checked with curl)
 - [ ] Telegram link button: test with the real bot token (not set yet)
 - [ ] Mobile check of the whole site on a real phone (360 px)
@@ -21,6 +25,7 @@ Phase 4 (Build), sprint to 27 December. Confirmation codes are done (151 tests, 
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Bot: 4 languages, menu, catalog, cart, checkout, orders (0.7.0)
 - [x] Fork the template (0.0.0)
 - [x] 1. Brainstorm: docs/brainstorm/01, OPEN_QUESTIONS #1–#22, PRD v0.1 (branch phase/1-brainstorm)
 - [x] 2. Research: docs/RESEARCH.md with sources, stack decided Django + aiogram (branch phase/2-research)

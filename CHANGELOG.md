@@ -2,6 +2,21 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-25 — Telegram bot: 4 languages, catalog, cart and orders (0.7.0)
+Source: Ilyos, 2026-12-25 (finish the bot work in the agreed order)
+
+### Added
+- The bot speaks Uzbek Latin, Uzbek Cyrillic, Russian and English. The choice is saved per Telegram user (migration 0005).
+- Menu buttons: catalog, search, cart, orders, language. `/search <name>` and plain text search shops by shop or item name.
+- Catalog in the bot: by category or floor, shop card, items with prices.
+- Cart in the bot: add, change quantity, remove. Checkout with a confirmation button, without a code. A cart changed after the confirmation screen is not ordered.
+- Order list and order details in the bot.
+- "Open on the website" buttons, shown only when `DJANGO_FRONTEND_URL` is a public https address.
+
+### Changed
+- Confirmation codes sent by Telegram and order status messages use the buyer's bot language.
+- The bot answers in private chats only and drops more than 20 messages per 10 seconds from one person.
+
 ## 2026-12-22 — Katalog, akkauntlar, savat, bot: Stage 2–6 backend (0.6.0)
 Source: Ilyos, 2026-12-22 ("27 dekabrgacha reja bo'yicha hammasini tugatamiz")
 

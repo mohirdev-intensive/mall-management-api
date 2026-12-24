@@ -20,7 +20,7 @@ Savdo markazida yuzlab do'kon bor, lekin xaridor kerakli do'konni topish uchun q
 - **Do'konni topish:** nom, kategoriya (kiyim, poyabzal, kosmetika...) yoki qavat bo'yicha qidiruv. O'zbek (lotin va kirill), rus va ingliz tillarida.
 - **Qavat xaritasi:** do'konni tanlasangiz, u qaysi qavatda ekanini xaritada ko'rasiz (telefonda ham).
 - **Ijarachi kabineti:** ijarachi o'z mahsulot, xizmat va akciyasini kiritadi.
-- **Telegram bot:** qidiruv, akciyalar va aloqa telefonda.
+- **Telegram bot:** 4 tilda katalog, qidiruv, savat, buyurtma va buyurtma holati haqida xabar (tayyor). Akciyalar va aloqa keyin.
 
 Analitika va to'lov keyingi bosqichda.
 
@@ -40,7 +40,7 @@ Hozir: rejalashtirish. Hujjatlar:
 
 ## Stack
 
-Backend: Python 3.12, Django 5.2 LTS, Django REST Framework, PostgreSQL 18, Docker (gunicorn). Frontend: React, TypeScript, Vite. Telegram bot: aiogram (keyingi bosqich). Qarorlar: `docs/decisions.md` (2026-12-20 va 2026-12-21).
+Backend: Python 3.12, Django 5.2 LTS, Django REST Framework, PostgreSQL 18, Docker (gunicorn). Frontend: React, TypeScript, Vite. Telegram bot: aiogram. Qarorlar: `docs/decisions.md` (2026-12-20 va 2026-12-21).
 
 Joylashuv: backend `src/backend/`, frontend `src/frontend/`. Joylashtirish: frontend Netlify da, backend DigitalOcean serverida Docker bilan (`docs/ARCHITECTURE.md` 7-bo'lim).
 

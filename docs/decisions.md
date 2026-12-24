@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-25 — Bot screens are plain data built by sync functions; handlers only send them
+Why: Screens can be tested with the database and no Telegram (18 new bot tests). Each cart and order function takes the Telegram id of the person pressing, so a forged button cannot reach another account. The confirmation button carries a hash of the cart, so a changed price or quantity is shown again before ordering.
+Rejected: Logic inside aiogram handlers (hard to test). Keeping the cart in bot memory (the database cart is shared with the website). The rate limit is in memory because there is one polling process.
+Revisit when: The bot moves to webhook with more than one process (the rate limit then needs Redis).
+
 ## 2026-12-22 — Orders and cart keep item and shop ids; names are shown in the user's chosen language
 Why: The developer decided: the order stores the id, and names appear in the language the user picked, everywhere (cart, orders, shop pages). So a name is read by id in the current language, not copied in one language at checkout. The price is still copied at checkout (a price change must not change an old order).
 Rejected: Copying the name in one language at checkout (the current code: orders show only the Uzbek Latin name, that is the gap we fix). Copying all 4 names into each order (more data, the same history problem is solved by the price copy).
