@@ -1,20 +1,37 @@
 """The Telegram bot (aiogram). Run with: python manage.py runbot
 
-It only links accounts and answers simple questions. Catalog and checkout stay on the website.
+Handlers only: screens are built in bot_catalog.py, account rules live in telegram.py.
+The bot answers in private chats only, so nobody's data appears in a group.
 The bot token comes from the environment (TELEGRAM_BOT_TOKEN) and is never written in code.
 """
 
-from aiogram import Bot, Dispatcher, F, Router
-from aiogram.filters import CommandStart
-from aiogram.types import KeyboardButton, Message, ReplyKeyboardMarkup
+import time
+from collections import defaultdict, deque
+from uuid import UUID
+
+from aiogram import BaseMiddleware, Bot, Dispatcher, F, Router
+from aiogram.exceptions import TelegramBadRequest
+from aiogram.filters import Command, CommandStart
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    Message,
+    ReplyKeyboardMarkup,
+)
 from asgiref.sync import sync_to_async
 from django.db import close_old_connections
 
-from .bot_lang import language_for
-from .bot_texts import t
+from . import bot_catalog as catalog
+from .bot_lang import language_for, set_language
+from .bot_screen import Screen
+from .bot_texts import LANGUAGE_NAMES, LANGUAGES, TEXTS, t
 from .telegram import confirm_contact, receive_start_code
 
-router = Router()
+MENU_KEYS = ('menu_catalog', 'menu_search', 'menu_language')
+# The text of a menu button in any language -> the menu key. The keyboard may be older than the language choice.
+MENU_LABELS = {label: key for key in MENU_KEYS for label in TEXTS[key]}
 
 
 def db_call(func):
@@ -33,12 +50,87 @@ def db_call(func):
 
     return sync_to_async(run)
 
-@router.message(CommandStart(deep_link=True))
+
+class Throttle(BaseMiddleware):
+    """At most LIMIT updates per SECONDS from one person (in memory: one bot process)."""
+
+    LIMIT, SECONDS = 20, 10
+
+    def __init__(self):
+        self.seen = defaultdict(deque)
+
+    def allows(self, user_id, now=None):
+        now = time.monotonic() if now is None else now
+        times = self.seen[user_id]
+        while times and times[0] <= now - self.SECONDS:
+            times.popleft()
+        if len(times) >= self.LIMIT:
+            return False
+        times.append(now)
+        return True
+
+    async def __call__(self, handler, event, data):
+        if self.allows(event.from_user.id):
+            return await handler(event, data)
+        if isinstance(event, CallbackQuery):
+            lang = await db_call(language_for)(event.from_user.id, event.from_user.language_code)
+            await event.answer(t('too_fast', lang))
+        return None  # extra messages are dropped silently
+
+
+async def lang_of(event):
+    return await db_call(language_for)(event.from_user.id, event.from_user.language_code)
+
+
+def menu_keyboard(lang):
+    label = {key: KeyboardButton(text=t(key, lang)) for key in MENU_KEYS}
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [label['menu_catalog'], label['menu_search']],
+            [label['menu_language']],
+        ],
+        resize_keyboard=True,
+    )
+
+
+def inline(screen):
+    if not screen.rows:
+        return None
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text=b.label, url=b.url) if b.url
+            else InlineKeyboardButton(text=b.label, callback_data=b.data)
+            for b in row
+        ]
+        for row in screen.rows
+    ])
+
+
+async def send(message, screen):
+    await message.answer(screen.text, reply_markup=inline(screen))
+
+
+async def show(callback, screen, notice=None):
+    """Replace the message under the pressed button with the next screen."""
+    await callback.answer(notice)
+    try:
+        await callback.message.edit_text(screen.text, reply_markup=inline(screen))
+    except TelegramBadRequest as error:
+        if 'message is not modified' not in str(error):  # the same button pressed twice
+            raise
+
+
+def language_screen(lang):
+    from .bot_screen import Button
+
+    return Screen(t('choose_language', lang), [[Button(LANGUAGE_NAMES[code], f'lang:{code}')] for code in LANGUAGES])
+
+
 async def start_with_code(message: Message, command) -> None:
-    lang = await db_call(language_for)(message.from_user.id, message.from_user.language_code)
+    lang = await lang_of(message)
     ok = await db_call(receive_start_code)(command.args, message.from_user.id)
     if not ok:
-        await message.answer(t('code_bad', lang))
+        await message.answer(t('code_bad', lang), reply_markup=menu_keyboard(lang))
         return
     keyboard = ReplyKeyboardMarkup(
         keyboard=[[KeyboardButton(text=t('send_phone', lang), request_contact=True)]],
@@ -48,22 +140,111 @@ async def start_with_code(message: Message, command) -> None:
     await message.answer(t('code_ok', lang), reply_markup=keyboard)
 
 
-@router.message(CommandStart())
 async def start_plain(message: Message) -> None:
-    lang = await db_call(language_for)(message.from_user.id, message.from_user.language_code)
-    await message.answer(t('no_code', lang))
+    lang = await lang_of(message)
+    await message.answer(f"{t('welcome', lang)}\n\n{t('no_code', lang)}", reply_markup=menu_keyboard(lang))
+    await send(message, language_screen(lang))
 
 
-@router.message(F.contact)
 async def got_contact(message: Message) -> None:
     contact = message.contact
     _, key, code = await db_call(confirm_contact)(message.from_user.id, contact.user_id, contact.phone_number)
-    lang = await db_call(language_for)(message.from_user.id, message.from_user.language_code)
-    await message.answer(t(key, lang, code=code))
+    lang = await lang_of(message)
+    await message.answer(t(key, lang, code=code), reply_markup=menu_keyboard(lang))
+
+
+async def choose_language(message: Message) -> None:
+    await send(message, language_screen(await lang_of(message)))
+
+
+async def search_command(message: Message, command) -> None:
+    lang = await lang_of(message)
+    await send(message, await db_call(catalog.search)(lang, command.args or ''))
+
+
+async def menu(message: Message) -> None:
+    lang = await lang_of(message)
+    key = MENU_LABELS[message.text]
+    if key == 'menu_catalog':
+        screen = await db_call(catalog.categories)(lang)
+    elif key == 'menu_search':
+        screen = Screen(t('search_prompt', lang))
+    else:
+        screen = language_screen(lang)
+    await send(message, screen)
+
+
+async def free_text(message: Message) -> None:
+    """Any other text is a search."""
+    lang = await lang_of(message)
+    await send(message, await db_call(catalog.search)(lang, message.text))
+
+
+async def language_chosen(callback: CallbackQuery) -> None:
+    code = callback.data.partition(':')[2]
+    if not await db_call(set_language)(callback.from_user.id, code):
+        await callback.answer()
+        return
+    await callback.answer()
+    # A new message, because only a new message can replace the menu keyboard.
+    await callback.message.answer(t('language_saved', code), reply_markup=menu_keyboard(code))
+
+
+# callback data is '<name>' or '<name>:<id>' or '<name>:<id>:<page>'
+CATALOG_SCREENS = {
+    'cats': lambda lang, args: catalog.categories(lang, int(args[0])),
+    'floors': lambda lang, args: catalog.floors(lang),
+    'cat': lambda lang, args: catalog.category_shops(lang, UUID(args[0]), int(args[1])),
+    'flr': lambda lang, args: catalog.floor_shops(lang, UUID(args[0]), int(args[1])),
+    'shop': lambda lang, args: catalog.shop_card(lang, UUID(args[0])),
+    'items': lambda lang, args: catalog.shop_items(lang, UUID(args[0]), int(args[1])),
+    'item': lambda lang, args: catalog.item_card(lang, UUID(args[0])),
+}
+
+
+def build_screen(data, lang):
+    """The screen for a button press, or None for data we do not know (old or forged buttons)."""
+    name, *args = data.split(':')
+    builder = CATALOG_SCREENS.get(name)
+    if builder is None:
+        return None
+    try:
+        return builder(lang, args)
+    except (ValueError, IndexError):
+        return None
+
+
+async def pressed(callback: CallbackQuery) -> None:
+    lang = await lang_of(callback)
+    screen = await db_call(build_screen)(callback.data, lang)
+    if screen is None:
+        await callback.answer(t('not_found', lang))
+        return
+    await show(callback, screen)
+
+
+def build_router():
+    router = Router()
+    router.message.filter(F.chat.type == 'private')
+    router.callback_query.filter(F.message.chat.type == 'private')
+    throttle = Throttle()
+    router.message.middleware(throttle)
+    router.callback_query.middleware(throttle)
+
+    router.message.register(start_with_code, CommandStart(deep_link=True))
+    router.message.register(start_plain, CommandStart())
+    router.message.register(got_contact, F.contact)
+    router.message.register(choose_language, Command('language'))
+    router.message.register(search_command, Command('search'))
+    router.message.register(menu, F.text.in_(MENU_LABELS))
+    router.message.register(free_text, F.text, ~F.text.startswith('/'))
+    router.callback_query.register(language_chosen, F.data.startswith('lang:'))
+    router.callback_query.register(pressed, F.data)
+    return router
 
 
 async def run_bot(token: str) -> None:
     bot = Bot(token=token)
     dispatcher = Dispatcher()
-    dispatcher.include_router(router)
+    dispatcher.include_router(build_router())
     await dispatcher.start_polling(bot)
