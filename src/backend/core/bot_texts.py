@@ -220,6 +220,17 @@ TEXTS = {
     'order_moved': ('Buyurtma holati allaqachon o‘zgargan.', 'Буюртма ҳолати аллақачон ўзгарган.', 'Статус заказа уже изменён.', 'The order status has already changed.'),
     'updates_on': ('🔔 Buyurtma xabarlari: yoqilgan', '🔔 Буюртма хабарлари: ёқилган', '🔔 Уведомления о заказах: включены', '🔔 Order messages: on'),
     'updates_off': ('🔕 Buyurtma xabarlari: o‘chirilgan', '🔕 Буюртма хабарлари: ўчирилган', '🔕 Уведомления о заказах: выключены', '🔕 Order messages: off'),
+    'news_usage': ('Yozing: /news yangilik matni', 'Ёзинг: /news янгилик матни', 'Напишите: /news текст новости', 'Type: /news the text of the news'),
+    'news_too_long': ('Matn {count} belgidan uzun.', 'Матн {count} белгидан узун.', 'Текст длиннее {count} символов.', 'The text is longer than {count} characters.'),
+    'news_send': ('📢 Kanalga chiqarish', '📢 Каналга чиқариш', '📢 Опубликовать', '📢 Post to channel'),
+    'news_drop': ('Bekor qilish', 'Бекор қилиш', 'Отмена', 'Cancel'),
+    'news_sent': ('✅ Kanalga yuborildi.', '✅ Каналга юборилди.', '✅ Отправлено в канал.', '✅ Sent to the channel.'),
+    'news_dropped': ('Yangilik bekor qilindi.', 'Янгилик бекор қилинди.', 'Новость отменена.', 'The news was dropped.'),
+    'report_title': ('📊 Hisobot: {date}', '📊 Ҳисобот: {date}', '📊 Отчёт: {date}', '📊 Report: {date}'),
+    'report_orders': ('Buyurtmalar', 'Буюртмалар', 'Заказы', 'Orders'),
+    'report_cancelled': ('Bekor qilingan', 'Бекор қилинган', 'Отменено', 'Cancelled'),
+    'failed_title': ('⚠️ Yuborilmagan xabarlar: {count}', '⚠️ Юборилмаган хабарлар: {count}', '⚠️ Неотправленные сообщения: {count}', '⚠️ Messages not delivered: {count}'),
+    'failed_where': ('To‘liq ro‘yxat: /admin/ → Notifications → Failed', 'Тўлиқ рўйхат: /admin/ → Notifications → Failed', 'Полный список: /admin/ → Notifications → Failed', 'Full list: /admin/ → Notifications → Failed'),
     'your_id': ('Telegram ID: {id}', 'Telegram ID: {id}', 'Telegram ID: {id}', 'Telegram ID: {id}'),
 }
 

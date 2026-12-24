@@ -439,6 +439,9 @@ class Notification(UUIDModel):
     chat_id = models.CharField(max_length=64, blank=True, default='')
     # Inline buttons under the message: rows of {"text": ..., "callback_data": ...}.
     buttons = models.JSONField(blank=True, default=list)
+    # A failed message: when the mall admins were told. Alerts carry it from the start, so
+    # a failed alert never raises another alert.
+    alerted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ['-created_at']

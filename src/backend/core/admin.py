@@ -198,7 +198,7 @@ class NotificationAdmin(admin.ModelAdmin):
     list_display = ('title', 'channel', 'status', 'attempts', 'last_error', 'user', 'created_at', 'sent_at')
     list_filter = ('status', 'channel')
     search_fields = ['title']
-    readonly_fields = ('order', 'attempts', 'last_error', 'created_at', 'sent_at', 'chat_id', 'buttons')
+    readonly_fields = ('order', 'attempts', 'last_error', 'created_at', 'sent_at', 'chat_id', 'buttons', 'alerted_at')
 
 
 @admin.register(SupportMessage, site=mall_admin_site)

@@ -15,7 +15,7 @@ from .bot_lang import language_for
 from .bot_screen import Button, Screen
 from .bot_shopping import buyer_for
 from .bot_texts import t
-from .models import Mall, Order, Promotion, SupportMessage, User
+from .models import Mall, Notification, Order, Promotion, SupportMessage, User
 from .notifications import (
     approval_buttons,
     mall_admins,
@@ -26,10 +26,12 @@ from .notifications import (
     queue,
     tell_tenants,
 )
+from .reports import report_text, report_title
 
 CONTACT_LIMIT, CONTACT_WINDOW = 5, timedelta(minutes=10)
 MAX_MESSAGE = 1000
 PENDING_SHOWN = 10
+MAX_NEWS = 3000
 
 
 def admin_for(telegram_id):
@@ -127,6 +129,38 @@ def set_order_status(telegram_id, order_id, new_status, lang):
         order.status = new_status
         order.save(update_fields=['status'])
     return order_screen(order, lang), None
+
+
+def today_report(telegram_id, lang):
+    if admin_for(telegram_id) is None:
+        return Screen(t('not_found', lang))
+    day = timezone.localdate()
+    return Screen(f'{report_title(day, lang)}\n{report_text(day, lang)}')
+
+
+def news_preview(telegram_id, text, lang):
+    """The preview is exactly what will be posted; the button posts the text of this message."""
+    if admin_for(telegram_id) is None:
+        return Screen(t('not_found', lang))
+    text = (text or '').strip()
+    if not text:
+        return Screen(t('news_usage', lang))
+    if len(text) > MAX_NEWS:
+        return Screen(t('news_too_long', lang, count=MAX_NEWS))
+    return Screen(text, [[Button(t('news_send', lang), 'ny'), Button(t('news_drop', lang), 'nn')]])
+
+
+def publish_news(telegram_id, text, lang):
+    """(screen, notice)."""
+    if admin_for(telegram_id) is None or not text:
+        return None, t('not_found', lang)
+    if not settings.TELEGRAM_CHANNEL_ID:
+        return None, t('no_channel', lang)
+    recent = timezone.now() - CONTACT_WINDOW
+    if Notification.objects.filter(chat_id=settings.TELEGRAM_CHANNEL_ID, body=text, created_at__gt=recent).exists():
+        return Screen(f"{text}\n\n{t('news_sent', lang)}"), None  # the button was pressed twice
+    queue('📢', text, chat_id=settings.TELEGRAM_CHANNEL_ID)
+    return Screen(f"{text}\n\n{t('news_sent', lang)}"), None
 
 
 def message_to_admins(telegram_id, text, lang):

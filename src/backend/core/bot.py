@@ -225,6 +225,30 @@ async def promotions_waiting(message: Message) -> None:
         await send(message, screen)
 
 
+async def news(message: Message, command) -> None:
+    lang = await lang_of(message)
+    await send(message, await db_call(staff.news_preview)(message.from_user.id, command.args, lang))
+
+
+async def report(message: Message) -> None:
+    lang = await lang_of(message)
+    await send(message, await db_call(staff.today_report)(message.from_user.id, lang))
+
+
+async def news_button(callback: CallbackQuery) -> None:
+    lang = await lang_of(callback)
+    if callback.data == 'nn':
+        await show(callback, Screen(t('news_dropped', lang)))
+        return
+    # The posted text is the text of the preview message itself (without a time limit on old messages).
+    text = getattr(callback.message, 'text', None)
+    screen, notice = await db_call(staff.publish_news)(callback.from_user.id, text, lang)
+    if screen is None:
+        await callback.answer(notice, show_alert=True)
+        return
+    await show(callback, screen, notice)
+
+
 async def free_text(message: Message) -> None:
     """Any other text is a search."""
     lang = await lang_of(message)
@@ -321,10 +345,13 @@ def build_router():
     router.message.register(search_command, Command('search'))
     router.message.register(my_id, Command('id'))
     router.message.register(promotions_waiting, Command('promos'))
+    router.message.register(news, Command('news'))
+    router.message.register(report, Command('report'))
     router.message.register(menu, F.text.in_(MENU_LABELS))
     router.message.register(replied, F.text, ~F.text.startswith('/'), reply_to_bot)
     router.message.register(free_text, F.text, ~F.text.startswith('/'))
     router.callback_query.register(language_chosen, F.data.startswith('lang:'))
+    router.callback_query.register(news_button, F.data.in_({'ny', 'nn'}))
     router.callback_query.register(pressed, F.data)
     return router
 
