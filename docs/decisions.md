@@ -11,6 +11,12 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-25 — The mall admin works for the mall only; shops are run by their tenants. Supersedes the channel approval by an admin (2026-12-22) and admin moderation of shop commentaries (2026-12-25)
+Why: The developer decided it and accepted the plan. Each role now has an explicit permission list (before, admin meant everything). The admin only opens a shop, places it, assigns the tenant and ends the rent. Tenants send their own promotions to the channel and get their own daily report. A tenant cannot hide a commentary, only reply and complain; the superuser hides. Pinning is removed: the home page is the mall's, promotions show newest first. Failure alerts to admins carry only a count.
+Rejected: Letting tenants hide commentaries (negative ones would vanish). Removing admin pages from the site (the superuser still needs them).
+Revisit when: The mall wants to moderate shop content, or a second technical person needs superuser access.
+Known limits: The admin creates tenant accounts, so they could reset a tenant's password or set its Telegram id. A tenant who deletes an item also deletes its commentaries.
+
 ## 2026-12-25 — Videos and commentaries are two tables with three nullable foreign keys; one commentary model with an optional rating
 Why: The developer accepted the proposals on 2026-12-25. One field cannot hold several videos. A check constraint makes exactly one of mall, shop or item set, so the database stays correct without generic relations. Stars for shops and items need a finished order, to limit fake ratings. Changing the text removes the shop's reply, because it answered other words. A hidden commentary cannot be edited or deleted by its author, so hiding cannot be undone by reposting a rating.
 Rejected: Separate Review and Commentary models (double API and moderation). GenericForeignKey (no database checks). Complaint button and bot notice for new commentaries (left for later).

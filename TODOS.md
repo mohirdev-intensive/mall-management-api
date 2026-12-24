@@ -1,7 +1,8 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. 0.10.0: videos, product endpoint and commentaries (206 tests). Next: try uploads and the bot, then deploy.
+Phase 4 (Build), sprint to 27 December. 0.11.0: mall admin and tenant duties separated (213 tests). Next: try both roles by hand, then deploy.
 
 ## Open
+- [ ] Make a non-superuser mall admin and a tenant, try /admin/, /tenant/ and the bot with each
 - [ ] Upload a real photo and video in /admin/ and check them on the API
 - [ ] Commentary: complaint button and bot notice to the tenant (later)
 - [ ] Instagram post cover and title (docs/BACKEND_BRIEF.md, not built)
@@ -30,6 +31,7 @@ Phase 4 (Build), sprint to 27 December. 0.10.0: videos, product endpoint and com
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Mall admin and tenant duties separated; mall photos and news (0.11.0)
 - [x] Media volume, videos, product endpoint, commentaries (0.10.0)
 - [x] Bot: order accept/cancel, mute, news, daily report, failure alerts (0.9.0)
 - [x] Bot: tenant order notice, channel approval, contact, webhook mode (0.8.0)

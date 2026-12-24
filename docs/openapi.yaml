@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Savdo markazi API
-  version: 0.10.0
+  version: 0.11.0
   description: |-
     Savdo markazi portali: katalog, hisob, savat va buyurtma. Narxlar butun so‘mda.
 
@@ -1451,6 +1451,48 @@ paths:
                 type: object
                 additionalProperties: {}
           description: So‘rovlar juda ko‘p
+  /api/v1/news/:
+    get:
+      operationId: news_list
+      description: Yangisi birinchi, sahifada 20 tadan.
+      summary: Savdo markazi yangiliklari
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - Katalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNewsList'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
   /api/v1/orders/:
     get:
       operationId: orders_list
@@ -1554,7 +1596,7 @@ paths:
   /api/v1/promotions/:
     get:
       operationId: promotions_list
-      description: Faqat hozir amal qilayotganlari.
+      description: Faqat hozir amal qilayotganlari, yangisi birinchi.
       summary: Aksiyalar
       parameters:
       - in: query
@@ -1574,11 +1616,6 @@ paths:
         description: A page number within the paginated result set.
         schema:
           type: integer
-      - in: query
-        name: pinned
-        schema:
-          type: boolean
-        description: Bosh sahifadagilar
       tags:
       - Katalog
       security:
@@ -2314,6 +2351,12 @@ components:
             maxLength: 200
           - type: string
             maxLength: 0
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          readOnly: true
         videos:
           type: array
           items:
@@ -2326,6 +2369,7 @@ components:
       required:
       - address
       - name
+      - photos
       - rating
       - videos
     NamedShop:
@@ -2343,6 +2387,34 @@ components:
       - id
       - name
       - slug
+    News:
+      type: object
+      description: Adds a `lang` value to the serializer context (from ?lang=...).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          description: Shown from this time.
+      required:
+      - id
+      - image
+      - text
+      - title
     Order:
       type: object
       properties:
@@ -2426,6 +2498,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Commentary'
+    PaginatedNewsList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/News'
     PaginatedPromotionList:
       type: object
       required:
@@ -2567,9 +2662,6 @@ components:
         ends_at:
           type: string
           format: date-time
-        is_pinned:
-          type: boolean
-          description: Show on the home page first.
         shop:
           allOf:
           - $ref: '#/components/schemas/NamedShop'

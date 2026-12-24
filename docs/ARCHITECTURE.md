@@ -81,16 +81,16 @@ Rol `User.role` maydonida (`customer`, `tenant`, `admin`). Django guruhlari ishl
 
 | Rol | Kim | Nima qila oladi | Qayerda |
 |---|---|---|---|
-| Xaridor (customer) | Mijoz | Katalog, savat, buyurtma (tasdiqlangan bo'lsa), o'z buyurtmalari | Sayt va API |
-| Ijarachi (tenant) | Do'kon egasi | O'z do'konlari, mahsulot, akciya (o'zi tasdiqlaydi), o'z buyurtmalari holati | `/tenant/` (TOTP) |
-| Markaz admin (admin) | Markaz xodimi | Hamma do'kon, qavat, kategoriya, chizma. Akciyaga aralashmaydi (OPEN #24) | `/admin/` (TOTP) |
-| Analitik | — | Keyingi bosqich, hozir yo'q (OPEN #16) | — |
+| Xaridor (customer) | Mijoz | Katalog, savat, buyurtma, fikr (tasdiqlangan bo'lsa) | Sayt, API, bot |
+| Ijarachi (tenant) | Do'kon egasi | O'z do'koni: matn, aloqa, rasm, video, mahsulot, aksiya, buyurtma, nashr qilish; fikrga javob va shikoyat; aksiyani kanalga yuborish; o'z kunlik hisoboti | `/tenant/` (TOTP), bot |
+| Markaz admini (admin) | Markaz xodimi | Faqat markaz: ma'lumot, rasm, video, yangilik, qavat, kategoriya, Instagram, markaz haqidagi fikrlar, «aloqa», `/news`. Do'kon bo'yicha: ochish, qavat, joy, kategoriya, ijarachi, faol/nofaol. Ijarachi hisobini ochadi | `/admin/` (TOTP), bot |
+| Superuser | Texnik administrator (dasturchi) | Hamma narsa; shikoyat qilingan fikrni yashiradi | `/admin/` |
 
-Qoidalar:
-- Ijarachi faqat o'zi bog'langan do'konlarni ko'radi va o'zgartiradi (`Shop.tenants`, queryset). Boshqa do'konga kirish testlanadi.
-- Xaridor admin sahifalarga kira olmaydi.
-- Rolni faqat markaz admini o'zgartiradi. Xaridor o'z rolini o'zgartira olmaydi.
-- "Kontent-menejer" roli yo'q: markaz admini o'zi kiritadi (2026-12-22 qarori).
+Qoidalar (decisions 2026-12-25):
+- Ruxsatlar `models.py` dagi ro'yxatlarda (`MALL_ADMIN_PERMISSIONS`, `TENANT_PERMISSIONS`). Chegaralar `test_roles.py` da testlanadi.
+- Ijarachi faqat o'zi bog'langan do'konlarni ko'radi (`Shop.tenants`). `/tenant/` ga faqat ijarachi kiradi.
+- Markaz admini mahsulot, aksiya va buyurtmalarni ko'rmaydi.
+- Markaz admini yangi do'konni qoralama qilib ochadi; matnni yozib, ijarachi nashr qiladi.
 
 **Auth:** custom User (telefon bilan). API: JWT (access token xotirada, refresh token httpOnly cookie'da, rotation va blacklist). Ikki admin sayt (`/admin/`, `/tenant/`): Django sessiyasi va TOTP 2FA (decisions 2026-12-22). Xaridor uchun 2FA yo'q. Barcha ID lar UUID4.
 
@@ -166,11 +166,11 @@ a) **Telefon tasdiqlash:** sayt `TelegramLinkCode` yaratadi → xaridor `t.me/<b
 
 b) **Buyurtma holati:** holat o'zgarganda `Notification` (pending) yoziladi → Celery xaridorga yuboradi (`telegram_id` bo'lsa). Bo'lmasa xabar email ga (keyingi bosqich).
 
-c) **Akciya kanalga:** do'kon egasi akciyani e'lon qiladi → sayt darhol ko'rsatadi → markaz adminlariga bot orqali so'rov (**Tasdiqlash** / **Rad etish**). Tasdiqlansa, bot kanalga postni yuboradi, `channel_sent_at` yoziladi. Rad etilsa, kanalga chiqmaydi, saytda qoladi.
+c) **Akciya kanalga:** do'kon egasi akciyani e'lon qiladi → sayt darhol ko'rsatadi → bot o'sha do'kon ijarachisidan so'raydi → u **Tasdiqlash** bossa, post kanalga chiqadi, `channel_sent_at` yoziladi (0.11.0; markaz admini qatnashmaydi).
 
 d) **Yangilik:** markaz kanalidagi postlar (qo'lda yoki akciya orqali) hammaga ochiq.
 
-**Bot imkoniyatlari (2026-12-22 qarori)**
+**Bot imkoniyatlari (2026-12-22 qarori; markaz admini va ijarachi vazifalari 0.11.0 da ajratildi, 4-bo'limga qarang)**
 
 Xaridor:
 - Katalog ko'rish botda: kategoriya tanlash va qavat tanlash, keyin do'kon nomlari tugma ko'rinishida chiqadi. `/search <nom>` ham bor.

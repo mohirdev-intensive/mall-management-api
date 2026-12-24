@@ -110,6 +110,7 @@ def run():
     check('shops', 'mavjud bo‘lmagan sahifa', 404, 'GET', '/shops/?page=999')
     shop = check('shop', 'bitta do‘kon', 200, 'GET', '/shops/demo-moda/?lang=ru', example=True)
     check('shop', 'do‘kon yo‘q', 404, 'GET', '/shops/bunday-dokon-yoq/')
+    check('news', 'markaz yangiliklari', 200, 'GET', '/news/', example=True)
     check('promotions', 'faol aksiyalar', 200, 'GET', '/promotions/', example=True)
     check('instagram', 'markaz postlari', 200, 'GET', '/instagram/', example=True)
 
@@ -215,7 +216,8 @@ ENDPOINTS = [
     ('shops', 'Katalog', 'GET', '/shops/', ANY, 'Do‘konlar va qidiruv', 'Sahifada 20 tadan.', '`q` qidiruv matni (do‘kon va mahsulot nomi); `lang_only=true` faqat tanlangan tilda qidirish; `category` slug; `floor` qavat raqami; `page`; ' + LANG),
     ('shop', 'Katalog', 'GET', '/shops/{slug}/', ANY, 'Do‘kon sahifasi', 'Do‘kon, uning mahsulotlari va postlari.', LANG),
     ('item', 'Katalog', 'GET', '/items/{id}/', ANY, 'Bitta mahsulot', 'Narxi, do‘koni, videolari va reytingi.', LANG),
-    ('promotions', 'Katalog', 'GET', '/promotions/', ANY, 'Aksiyalar', 'Faqat hozir amal qilayotgan aksiyalar.', '`pinned=true` bosh sahifa uchun; ' + LANG),
+    ('news', 'Katalog', 'GET', '/news/', ANY, 'Savdo markazi yangiliklari', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
+    ('promotions', 'Katalog', 'GET', '/promotions/', ANY, 'Aksiyalar', 'Faqat hozir amal qilayotgan aksiyalar, yangisi birinchi.', LANG),
     ('instagram', 'Katalog', 'GET', '/instagram/', ANY, 'Instagram postlari', 'Markazning o‘z postlari.', ''),
     ('mall_comments', 'Fikrlar', 'GET', '/mall/comments/', ANY, 'Markaz haqidagi fikrlar', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
     ('mall_comment_add', 'Fikrlar', 'POST', '/mall/comments/', BUYER, 'Markaz haqida fikr yozish', '`text` (1000 belgigacha), `rating` 1–5 ixtiyoriy (bir marta). 5 so‘rov/daqiqa.', LANG),

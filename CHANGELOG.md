@@ -2,6 +2,23 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-25 — Mall admin and tenants have separate duties (0.11.0)
+Source: Ilyos, 2026-12-25 ("the mall admin must not interfere with the tenant's work")
+
+### Added
+- Mall photos and mall news: managed in `/admin/`, returned by `mall/` and `GET /api/v1/news/`.
+- Tenants can complain about a commentary; the superuser sees complaints and decides.
+
+### Changed
+- The mall admin role can no longer see or change items, promotions, orders or a shop's content. It opens shops (as drafts), places them, assigns tenants and creates tenant accounts. Only the superuser can do everything.
+- Tenants publish their own shop; publishing needs the description in 4 languages.
+- `/tenant/` is for tenants only.
+- The channel question for a promotion, `/promos` and the daily report go to the shop's tenant, about their own shops only.
+- Failed-message alerts to mall admins show only the count.
+
+### Removed
+- Pinned promotions (`is_pinned`, `?pinned=true`).
+
 ## 2026-12-25 — Videos, product page and commentaries (0.10.0)
 Source: Ilyos, 2026-12-25
 

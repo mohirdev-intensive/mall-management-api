@@ -142,3 +142,11 @@
 - **Muqobil:** Object storage (S3, DigitalOcean Spaces): bir nechta server va katta videolar uchun.
 - **Tekshiruv savoli:** Nega baza saqlanib qolar, rasmlar esa yo'qolar edi?
 - **Holat:** needs review
+
+## 2026-12-25 — Least privilege: list what a role may do
+- **Stage / faza:** Stage 4, Phase 4
+- **Qaror / vaziyat:** `admin` roli oldin hamma narsaga `True` qaytarardi. Endi har rolning ruxsatlar ro'yxati bor, hamma narsa faqat superuserda.
+- **Nega:** «Hammasi mumkin, keraklisini yopamiz» usulida yangi model qo'shilsa, u ham avtomatik ochiq qoladi. Ro'yxat usulida yangi narsa yopiq tug'iladi.
+- **Muqobil:** Django Group va permissionlarni bazada berish (moslashuvchan, lekin har muhitda sozlash kerak).
+- **Tekshiruv savoli:** Ertaga yangi `Coupon` modeli qo'shilsa, markaz admini uni ko'ra oladimi? Nega?
+- **Holat:** needs review

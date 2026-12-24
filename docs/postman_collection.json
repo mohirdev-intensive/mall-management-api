@@ -154,11 +154,23 @@
           }
         },
         {
+          "name": "Savdo markazi yangiliklari",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/news/",
+            "description": "Yangisi birinchi, 20 tadan.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
           "name": "Aksiyalar",
           "request": {
             "method": "GET",
             "url": "{{base_url}}/promotions/",
-            "description": "Faqat hozir amal qilayotgan aksiyalar.",
+            "description": "Faqat hozir amal qilayotgan aksiyalar, yangisi birinchi.",
             "header": [],
             "auth": {
               "type": "noauth"
