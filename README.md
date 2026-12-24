@@ -68,6 +68,15 @@ Tekshirish: `http://localhost:5173` sahifasida `Status: ok` va versiya ko'rinish
 
 Backend faqat Docker orqali ishlatiladi. Sabab: `docs/decisions.md` (2026-12-21).
 
+**Demo ma'lumot va API hujjati** (`docker compose up -d` dan keyin):
+
+```bash
+docker compose exec web python manage.py seed_demo   # 10 do'kon, 200 mahsulot/xizmat
+python3 scripts/api_docs.py                          # barcha endpoint'larni sinab, hujjatni yangilaydi
+```
+
+API hujjati: [docs/API.md](docs/API.md), Postman collection: `docs/postman_collection.json`.
+
 ## Talab qilingan sirlar
 
 Kodda parol yoki API kalit bo'lmaydi. Backend sirlari `src/backend/.env` da, frontend sozlamasi `src/frontend/.env` da (`VITE_API_BASE_URL`, ochiq qiymat). Shablonlar: `.env.example` va `src/frontend/.env.example` (qiymatlarsiz). `DJANGO_SECRET_KEY` bo'sh bo'lsa, Django ishga tushmaydi. `POSTGRES_PASSWORD` bo'sh bo'lsa, PostgreSQL konteyneri ishga tushmaydi.

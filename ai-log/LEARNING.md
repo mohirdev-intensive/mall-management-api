@@ -20,6 +20,7 @@
 - **Nega:** Redis yoki worker ishlamasa ham xabar bazada turadi. Sinovda Redis to'xtatildi: buyurtma saqlandi, xabar keyin yetkazildi (urinildi).
 - **Muqobil:** To'g'ridan-to'g'ri Redis'ga yozish (sodda, lekin xabar yo'qolishi mumkin).
 - **Tekshiruv savoli:** Nega vazifa `on_commit` dan keyin navbatga qo'yiladi?
+- **Javob (2026-12-24):** "worker qatorni topmasa vazifa tugaydi, keyin nazoratchi qayta yuboradi". Mexanizm to'g'ri. Qo'shimcha: rollback bo'lsa qator umuman yo'q, nazoratchi ham topmaydi va hech narsa yuborilmaydi (xavfsizlik shunda).
 - **Holat:** needs review
 
 ## 2026-12-23 — Navbat (queue): Celery va Redis

@@ -8,8 +8,7 @@
   Set `VITE_API_BASE_URL` in the Netlify dashboard to the API address (public value).
 - Backend: DigitalOcean server with Docker: `docker compose up -d --build` in the repo root.
   Services: `web` (gunicorn), `db` (PostgreSQL 18), `redis` (job queue, no published port), `worker` (Celery).
-- Telegram bot: a second process on the same server: `docker compose run --rm web python manage.py runbot`
-  (ASSUMPTION: run it under its own compose service or systemd; to decide with the developer).
+- Telegram bot: compose service `bot` (long polling), started by `docker compose up -d` with the rest. Only one process may poll a token: do not run it locally and on the server with the same token at once. Check with `docker compose logs bot` for `Run polling for bot`. Webhook mode on the server is not built yet.
 
 ## Secrets (never in git)
 Put these in `src/backend/.env` on the server, or in the server environment. Names only:

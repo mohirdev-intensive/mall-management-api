@@ -36,6 +36,11 @@ Rejected: Checkout in the bot (the site handles purchases). Search with free tex
 Priority for 27 December: must-have first (verification, order status, tenant order notice, channel approval, channel post), then shopper catalog buttons, cart view, /orders and notification switch, then contact, daily report and channel news.
 Revisit when: The stakeholder answers OPEN #27, or the 27 December scope changes.
 
+## 2026-12-24 — docs/API.md and the Postman collection are generated from a live local run
+Why: The developer asked for professional API documentation in Uzbek (this adds a new doc file, an override of AGENTS.md §6). Examples taken from real answers cannot drift from the code silently, and the same run checks 53 cases.
+Rejected: Writing the examples by hand (they go stale). drf-spectacular/OpenAPI (a new dependency; worth it after the sprint).
+Revisit when: The API gets an OpenAPI schema.
+
 ## 2026-12-23 — Bot message delivery: the Notification table is the source of truth, with retries and a sweeper
 Why: The developer approved the proposal (2026-12-23). A stopped worker only delays messages, but a message can be lost if Redis is down when it is queued, Telegram returns an error, or Redis loses data. So: containers restart automatically (restart: unless-stopped); the Notification row is written as pending in the same transaction as the event and only its ID goes to Redis; 3 retries with growing delay, then failed; a Celery beat task every 1-2 minutes queues old pending rows again (beat runs inside the single worker); the row is locked and its status checked before sending; failed rows are visible in /admin/. A rare duplicate message is accepted as better than a lost one.
 Rejected: Sending only through Redis with no database row (message lost if Redis fails). A separate beat container (not needed with one worker).

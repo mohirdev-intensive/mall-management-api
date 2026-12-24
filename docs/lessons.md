@@ -25,3 +25,5 @@ that prevents it next time. Newest first.
 -->
 
 - 2026-12-23 — Order status messages are written in `Order.save()`; `QuerySet.update()` skips `save()` → Rule: change an order status only through `save()`, never `update()`.
+- 2026-12-24 — Bot crashed twice at start: about 2-3 of 10 connections to api.telegram.org time out on this network (host and container alike) → Rule: test the same request on the host before blaming Docker; long-running services get `restart: unless-stopped`.
+- 2026-12-24 — 4 of 10 seeded shops were invisible: they were put on an existing unpublished floor → Rule: after loading data, check it through the public API, not only by counting rows.

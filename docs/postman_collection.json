@@ -1,0 +1,569 @@
+{
+  "info": {
+    "name": "Savdo markazi API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/v1"
+    },
+    {
+      "key": "phone",
+      "value": "+998000000001"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": "sinov@example.com"
+    },
+    {
+      "key": "access",
+      "value": ""
+    },
+    {
+      "key": "item_id",
+      "value": ""
+    },
+    {
+      "key": "order_id",
+      "value": ""
+    },
+    {
+      "key": "uid",
+      "value": ""
+    },
+    {
+      "key": "email_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Tizim",
+      "item": [
+        {
+          "name": "Holat tekshiruvi",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health/",
+            "description": "Server va baza ishlayotganini bildiradi. Baza javob bermasa 503.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Katalog",
+      "item": [
+        {
+          "name": "Savdo markazi",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/mall/",
+            "description": "Markazning nomi, manzili va ish vaqti.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Kategoriyalar",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/categories/",
+            "description": "Do‘konlarni filtrlash uchun kategoriyalar.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Qavatlar",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/floors/",
+            "description": "Faqat nashr qilingan qavatlar.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Do‘konlar va qidiruv",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/shops/",
+            "description": "Sahifada 20 tadan.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Do‘kon sahifasi",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/shops/demo-moda/",
+            "description": "Do‘kon, uning mahsulotlari va postlari.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('item_id', pm.response.json().items[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aksiyalar",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/promotions/",
+            "description": "Faqat hozir amal qilayotgan aksiyalar.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Instagram postlari",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/instagram/",
+            "description": "Markazning o‘z postlari.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hisob",
+      "item": [
+        {
+          "name": "Ro‘yxatdan o‘tish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/register/",
+            "description": "Xaridor hisobi yaratadi. `phone` va `password` (kamida 8 belgi) majburiy, `email` ixtiyoriy. Refresh token `httpOnly` cookie’da keladi. 10 so‘rov/daqiqa.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\",\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('access', pm.response.json().access);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kirish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login/",
+            "description": "Xato bo‘lsa sabab ochiq aytilmaydi. 10 so‘rov/daqiqa.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('access', pm.response.json().access);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tokenni yangilash",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/refresh/",
+            "description": "`X-Requested-With` sarlavhasi majburiy. Refresh token har safar almashadi.",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "postman"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('access', pm.response.json().access);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chiqish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/logout/",
+            "description": "Refresh token bekor qilinadi.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Mening profilim",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/me/",
+            "description": "Kim kirgani va nima tasdiqlangani.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasdiqlash",
+      "item": [
+        {
+          "name": "Telegram havolasi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/telegram/link/",
+            "description": "Bir martalik bot havolasi, 15 daqiqa amal qiladi.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Email xatini yuborish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/email/verify/request/",
+            "description": "Hisobdagi emailga havola yuboradi.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Emailni tasdiqlash",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/email/verify/confirm/",
+            "description": "Xatdagi `uid` va `token`.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"{{uid}}\",\n  \"token\": \"{{email_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Parolni tiklash so‘rovi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/password/reset/",
+            "description": "Javob har doim bir xil (email bor-yo‘qligi oshkor bo‘lmaydi).",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yangi parol o‘rnatish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/password/reset/confirm/",
+            "description": "`uid`, `token`, `password`.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"{{uid}}\",\n  \"token\": \"{{email_token}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Savat",
+      "item": [
+        {
+          "name": "Savatni ko‘rish",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/cart/",
+            "description": "Do‘konlar bo‘yicha guruhlangan.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Savatga qo‘shish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/cart/items/",
+            "description": "`item` (UUID), `quantity` 1–999. Mavjud qator miqdori almashtiriladi.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{item_id}}\",\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Miqdorni o‘zgartirish",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/cart/items/{{item_id}}/",
+            "description": "`quantity`; 0 bo‘lsa qator o‘chadi.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Savatdan o‘chirish",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/cart/items/{{item_id}}/",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Buyurtma",
+      "item": [
+        {
+          "name": "Buyurtma berish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/cart/checkout/",
+            "description": "Har bir do‘kon uchun alohida buyurtma. Bitta qator yaroqsiz bo‘lsa, hech biri yaratilmaydi. To‘lov yo‘q.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('order_id', pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buyurtmalarim",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/orders/",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bitta buyurtma",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/orders/{{order_id}}/",
+            "description": "Faqat o‘ziniki; birovniki 404.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

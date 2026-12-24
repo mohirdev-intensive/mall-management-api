@@ -8,5 +8,6 @@
 | Sana | Vosita / model | Faza | Vaqt (soat) | Tokenlar (in / out) | Narx ($) | Izoh |
 |---|---|---|---|---|---|---|
 | 2026-12-22 | Claude Code · Haiku 5.5 | 4 | unknown | unknown | unknown | React login, savat, buyurtma; /cost ko'rsatilmagan |
+| 2026-12-23 | Claude Code · Sonnet 5.6 | 4 | unknown | unknown | unknown | UUID/JWT, Redis + Celery, buyurtma xabari |
 
 **Jami:** 0 soat · 0 token · $0
