@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-25 — Videos and commentaries are two tables with three nullable foreign keys; one commentary model with an optional rating
+Why: The developer accepted the proposals on 2026-12-25. One field cannot hold several videos. A check constraint makes exactly one of mall, shop or item set, so the database stays correct without generic relations. Stars for shops and items need a finished order, to limit fake ratings. Changing the text removes the shop's reply, because it answered other words. A hidden commentary cannot be edited or deleted by its author, so hiding cannot be undone by reposting a rating.
+Rejected: Separate Review and Commentary models (double API and moderation). GenericForeignKey (no database checks). Complaint button and bot notice for new commentaries (left for later).
+Revisit when: Spam appears, or videos grow beyond what one server disk holds (then object storage).
+
+## 2026-12-25 — Instagram videos get an uploaded cover and title; the site never autoplays them
+Why: The API returns only the link and the kind, so the design cannot show calm video cards. The developer asked for a backend brief (docs/BACKEND_BRIEF.md) and will build it in a separate session.
+Rejected: Instagram embeds (third-party scripts, slower page, no control over the look).
+Revisit when: The mall wants covers taken from Instagram automatically (needs the Instagram API).
+
 ## 2026-12-25 — Commit messages are written in Uzbek from now on; overrides AGENTS.md section 0
 Why: The developer asked on 2026-12-25. The Conventional Commit prefix (feat, fix, docs) stays in English. Already pushed commits were not rewritten (that needs a force push).
 Rejected: Rewriting the pushed history.

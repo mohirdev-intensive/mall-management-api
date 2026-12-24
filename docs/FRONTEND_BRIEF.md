@@ -74,3 +74,10 @@ Javob telefon bor-yo'qligini oshkor qilmaydi, sayt ham oshkor qilmasin.
 - Savat do'konlar bo'yicha guruhlangan; qatordagi `problem` ni ko'rsating.
 - Auth so'rovlari daqiqasiga 10 ta: 429 da foydalanuvchiga kutishni ayting.
 - Xato matnlari hozircha inglizcha: saytda o'zingiz tarjima qiling.
+
+## Video va fikrlar (backend 0.10.0, 2026-12-25)
+
+- `GET items/{id}/` mahsulot sahifasi; `mall/`, `shops/{slug}/` javobida `videos` va `rating` bor. `videos[]`: `file` (MP4, `<video>`) yoki `url` (tashqi havola).
+- Fikrlar: `GET/POST mall/comments/`, `shops/{slug}/comments/`, `items/{id}/comments/`; `PATCH/DELETE comments/{id}/`. To'liq shakl: `docs/openapi.yaml`.
+- Yozish faqat tasdiqlangan foydalanuvchiga; yulduz 400 qaytarsa, `rating` xabarini ko'rsating. Matnni HTML sifatida chiqarmang.
+- Ism: ro'yxatdan o'tishda `name` (ixtiyoriy) yoki `PATCH auth/me/`.

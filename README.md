@@ -20,6 +20,7 @@ Savdo markazida yuzlab do'kon bor, lekin xaridor kerakli do'konni topish uchun q
 - **Do'konni topish:** nom, kategoriya (kiyim, poyabzal, kosmetika...) yoki qavat bo'yicha qidiruv. O'zbek (lotin va kirill), rus va ingliz tillarida.
 - **Qavat xaritasi:** do'konni tanlasangiz, u qaysi qavatda ekanini xaritada ko'rasiz (telefonda ham).
 - **Ijarachi kabineti:** ijarachi o'z mahsulot, xizmat va akciyasini kiritadi.
+- **Video va fikrlar:** markaz, do‘kon va mahsulot videolari; foydalanuvchi fikri va 1–5 yulduz; alohida mahsulot sahifasi (API tayyor).
 - **Telegram bot:** 4 tilda katalog, qidiruv, savat, buyurtma va buyurtma holati haqida xabar; admin bilan aloqa; ijarachiga yangi buyurtma xabari; akciyani admin tasdiqlab kanalga chiqarish; ijarachi buyurtmani qabul/bekor qiladi; admin uchun yangilik, hisobot va ogohlantirish.
 
 Analitika va to'lov keyingi bosqichda.

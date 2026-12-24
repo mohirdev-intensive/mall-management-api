@@ -215,3 +215,9 @@ Kod: `bot.py` (handlerlar), `bot_catalog.py` va `bot_shopping.py` (ekranlar, Tel
 - **Telegram bot: polling yoki webhook:** ochiq. Lokal va demo uchun polling (`runbot`). Serverda webhook ko'rib chiqiladi, domen bor va Caddy tanlangan. Qaror buyurtmachi/dasturchi bilan keyin.
 - **Chizma `zone_id` tekshiruvi:** do'kon saqlanganda, `zone_id` shu qavat SVG sida borligi tekshiriladi (`chizma_talablari.md` 7-bo'lim). Stage 4 da.
 - **Mahsulot xabarlari tillari:** hal bo'ldi, uz-lat va ru majburiy, uz-cyr va en ixtiyoriy (OPEN #26).
+
+## 10. Video va fikrlar (0.10.0)
+
+- `Video`: `mall`, `shop` yoki `item` dan aynan bittasi (baza qoidasi); `file` (MP4, 50 MB) yoki `url` (YouTube, Instagram) dan bittasi.
+- `Commentary`: muallif, nishon (xuddi shunday bittasi), matn, ixtiyoriy `rating` 1–5, `reply`, `is_hidden`. Bir muallif bir nishonga bitta reyting qo'yadi (baza qoidasi).
+- Endpointlar: `items/{id}/`, `mall/comments/`, `shops/{slug}/comments/`, `items/{id}/comments/`, `comments/{id}/`. Kod: `comment_views.py`.

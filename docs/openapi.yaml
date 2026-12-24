@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Savdo markazi API
-  version: 0.9.0
+  version: 0.10.0
   description: |-
     Savdo markazi portali: katalog, hisob, savat va buyurtma. Narxlar butun so‘mda.
 
@@ -170,6 +170,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
           description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+    patch:
+      operationId: auth_me_partial_update
+      description: Fikr yonida ko‘rinadigan ism. Bo‘sh bo‘lsa «Xaridor».
+      summary: Ismni o‘zgartirish
+      tags:
+      - Hisob
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNameRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNameRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNameRequestRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
         '401':
           content:
             application/json:
@@ -887,6 +927,134 @@ paths:
                 items:
                   $ref: '#/components/schemas/Category'
           description: ''
+  /api/v1/comments/{id}/:
+    patch:
+      operationId: comments_partial_update
+      description: 'Matn o‘zgarsa do‘kon javobi o‘chadi. Yashirilgan fikr o‘zgartirilmaydi.
+        Yozish: tasdiqlangan foydalanuvchi, 5 so‘rov/daqiqa.'
+      summary: O‘z fikrini o‘zgartirish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Fikrlar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentaryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentaryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentaryWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Commentary'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+    delete:
+      operationId: comments_destroy
+      description: 'Yashirilgan fikr o‘chirilmaydi. Yozish: tasdiqlangan foydalanuvchi,
+        5 so‘rov/daqiqa.'
+      summary: O‘z fikrini o‘chirish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Fikrlar
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: O‘chirildi
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
   /api/v1/floors/:
     get:
       operationId: floors_list
@@ -960,6 +1128,177 @@ paths:
                 items:
                   $ref: '#/components/schemas/InstagramPost'
           description: ''
+  /api/v1/items/{id}/:
+    get:
+      operationId: items_retrieve
+      description: Do‘koni, videolari va reytingi bilan.
+      summary: Bitta mahsulot
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Katalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemDetail'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+  /api/v1/items/{id}/comments/:
+    get:
+      operationId: items_comments_list
+      description: Yangisi birinchi, sahifada 20 tadan.
+      summary: Mahsulot haqidagi fikrlar
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - Fikrlar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCommentaryList'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+    post:
+      operationId: items_comments_create
+      description: 'Matn 1000 belgigacha. Yulduz (rating) ixtiyoriy, 1–5; do‘kon va
+        mahsulotga faqat buyurtmasi yakunlangan xaridor, bir marta. Yozish: tasdiqlangan
+        foydalanuvchi, 5 so‘rov/daqiqa.'
+      summary: Mahsulot haqida fikr yozish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Fikrlar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentaryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentaryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentaryWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Commentary'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
   /api/v1/mall/:
     get:
       operationId: mall_retrieve
@@ -996,6 +1335,122 @@ paths:
                 type: object
                 additionalProperties: {}
           description: Topilmadi
+  /api/v1/mall/comments/:
+    get:
+      operationId: mall_comments_list
+      description: Yangisi birinchi, sahifada 20 tadan.
+      summary: Savdo markazi haqidagi fikrlar
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - Fikrlar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCommentaryList'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+    post:
+      operationId: mall_comments_create
+      description: 'Matn 1000 belgigacha. Yulduz ixtiyoriy, 1–5, bir marta. Yozish:
+        tasdiqlangan foydalanuvchi, 5 so‘rov/daqiqa.'
+      summary: Savdo markazi haqida fikr yozish
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Fikrlar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentaryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentaryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentaryWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Commentary'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
   /api/v1/orders/:
     get:
       operationId: orders_list
@@ -1252,6 +1707,133 @@ paths:
                 type: object
                 additionalProperties: {}
           description: Topilmadi
+  /api/v1/shops/{slug}/comments/:
+    get:
+      operationId: shops_comments_list
+      description: Yangisi birinchi, sahifada 20 tadan.
+      summary: Do‘kon haqidagi fikrlar
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Fikrlar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCommentaryList'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+    post:
+      operationId: shops_comments_create
+      description: 'Matn 1000 belgigacha. Yulduz (rating) ixtiyoriy, 1–5; do‘kon va
+        mahsulotga faqat buyurtmasi yakunlangan xaridor, bir marta. Yozish: tasdiqlangan
+        foydalanuvchi, 5 so‘rov/daqiqa.'
+      summary: Do‘kon haqida fikr yozish
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Fikrlar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentaryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentaryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentaryWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Commentary'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
 components:
   schemas:
     Access:
@@ -1387,6 +1969,67 @@ components:
           pattern: ^\d{6}$
       required:
       - code
+    Commentary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        text:
+          type: string
+          maxLength: 1000
+        is_buyer:
+          type: boolean
+          readOnly: true
+        is_mine:
+          type: boolean
+          readOnly: true
+        reply:
+          type: string
+          maxLength: 1000
+        replied_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - created_at
+      - id
+      - is_buyer
+      - is_mine
+      - text
+      - updated_at
+    CommentaryWriteRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+      required:
+      - text
     Detail:
       type: object
       properties:
@@ -1520,6 +2163,52 @@ components:
       required:
       - id
       - name
+    ItemDetail:
+      type: object
+      description: One product or service.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/ItemKindEnum'
+        name:
+          type: string
+          readOnly: true
+        price_type:
+          $ref: '#/components/schemas/PriceTypeEnum'
+        price:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        is_available:
+          type: boolean
+        sellable_quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        shop:
+          allOf:
+          - $ref: '#/components/schemas/NamedShop'
+          readOnly: true
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Video'
+          readOnly: true
+        rating:
+          allOf:
+          - $ref: '#/components/schemas/Rating'
+          readOnly: true
+      required:
+      - id
+      - name
+      - rating
+      - shop
+      - videos
     ItemKindEnum:
       enum:
       - product
@@ -1534,6 +2223,9 @@ components:
         id:
           type: string
           format: uuid
+        name:
+          type: string
+          description: Fikr yonida ko‘rinadigan ism
         phone:
           type: string
           nullable: true
@@ -1559,6 +2251,7 @@ components:
       - email
       - email_verified
       - id
+      - name
       - phone
       - phone_verified
       - role
@@ -1578,7 +2271,7 @@ components:
       - phone
     Mall:
       type: object
-      description: Adds a `lang` value to the serializer context (from ?lang=...).
+      description: '`videos` and `rating` of a detail answer.'
       properties:
         name:
           type: string
@@ -1621,9 +2314,20 @@ components:
             maxLength: 200
           - type: string
             maxLength: 0
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Video'
+          readOnly: true
+        rating:
+          allOf:
+          - $ref: '#/components/schemas/Rating'
+          readOnly: true
       required:
       - address
       - name
+      - rating
+      - videos
     NamedShop:
       type: object
       properties:
@@ -1699,6 +2403,29 @@ components:
       required:
       - id
       - name
+    PaginatedCommentaryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Commentary'
     PaginatedPromotionList:
       type: object
       required:
@@ -1770,6 +2497,24 @@ components:
           minLength: 1
       required:
       - email
+    PatchedCommentaryWriteRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+    PatchedNameRequestRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 50
     PatchedQuantityRequest:
       type: object
       properties:
@@ -1836,6 +2581,20 @@ components:
       - shop
       - starts_at
       - title
+    Rating:
+      type: object
+      properties:
+        average:
+          type: number
+          format: double
+          nullable: true
+          description: 1–5, yulduz qo‘yilmagan bo‘lsa null
+        count:
+          type: integer
+          description: Ko‘rinadigan fikrlar soni
+      required:
+      - average
+      - count
     RegisterRequest:
       type: object
       properties:
@@ -1855,6 +2614,10 @@ components:
             default: ''
           - type: string
             maxLength: 0
+        name:
+          type: string
+          default: ''
+          maxLength: 50
       required:
       - password
       - phone
@@ -1956,6 +2719,15 @@ components:
           items:
             $ref: '#/components/schemas/InstagramPost'
           readOnly: true
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Video'
+          readOnly: true
+        rating:
+          allOf:
+          - $ref: '#/components/schemas/Rating'
+          readOnly: true
       required:
       - category
       - description
@@ -1967,6 +2739,8 @@ components:
       - photo
       - photos
       - promotions
+      - rating
+      - videos
     ShopList:
       type: object
       description: 'A shop card in a list: enough to show and to link to the detail
@@ -2106,6 +2880,9 @@ components:
         id:
           type: string
           format: uuid
+        name:
+          type: string
+          description: Fikr yonida ko‘rinadigan ism
         phone:
           type: string
           nullable: true
@@ -2127,10 +2904,34 @@ components:
       - email
       - email_verified
       - id
+      - name
       - phone
       - phone_verified
       - role
       - telegram_linked
+    Video:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        file:
+          type: string
+          format: uri
+          nullable: true
+          description: Yuklangan MP4 manzili yoki null
+        url:
+          type: string
+          format: uri
+          nullable: true
+          description: YouTube / Instagram havolasi yoki null
+      required:
+      - file
+      - id
+      - title
+      - url
   securitySchemes:
     jwtAuth:
       type: http

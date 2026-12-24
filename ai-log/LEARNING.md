@@ -134,3 +134,11 @@
 - **Muqobil:** Redis'da bayroq saqlash (qayta ishga tushsa yo'qolishi mumkin, baza ishonchliroq).
 - **Tekshiruv savoli:** Ogohlantirish xabarining o'zi yuborilmasa, nega yangi ogohlantirish chiqmaydi?
 - **Holat:** needs review
+
+## 2026-12-25 — Docker volume and uploaded files
+- **Stage / faza:** Stage 4, Phase 4
+- **Qaror / vaziyat:** Yuklangan fayllar `media` volume'da saqlanadi. Oldin ular konteyner ichida edi.
+- **Nega:** Konteyner qayta qurilganda ichidagi fayllar o'chadi; volume konteynerdan tashqarida yashaydi. Baza uchun `pgdata` ham shu sababdan bor.
+- **Muqobil:** Object storage (S3, DigitalOcean Spaces): bir nechta server va katta videolar uchun.
+- **Tekshiruv savoli:** Nega baza saqlanib qolar, rasmlar esa yo'qolar edi?
+- **Holat:** needs review

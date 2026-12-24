@@ -159,6 +159,27 @@ def run():
     check('order', 'bitta buyurtma', 200, 'GET', f'/orders/{order}/', token=token, example=True)
     check('order', 'mavjud emas', 404, 'GET', f'/orders/{ZERO_ID}/', token=token)
 
+    check('me_patch', 'ismni o‘zgartirish', 200, 'PATCH', '/auth/me/', {'name': 'Sinov'}, token=token, example=True)
+    check('item', 'bitta mahsulot', 200, 'GET', f'/items/{item}/?lang=ru', example=True)
+    check('item', 'mahsulot yo‘q', 404, 'GET', f'/items/{ZERO_ID}/')
+    check('mall_comment_add', 'tokensiz', 401, 'POST', '/mall/comments/', {'text': 'Sinov'})
+    mine = [check('mall_comment_add', 'markazga fikr', 201, 'POST', '/mall/comments/', {'text': 'Toza va qulay', 'rating': 5},
+                  token=token, example=True)['id']]
+    check('shop_comment_add', 'yakunlanmagan buyurtma bilan yulduz', 400, 'POST', '/shops/demo-moda/comments/',
+          {'text': 'Sinov', 'rating': 5}, token=token)
+    mine.append(check('shop_comment_add', 'do‘konga fikr', 201, 'POST', '/shops/demo-moda/comments/',
+                      {'text': 'Tanlov katta'}, token=token, example=True)['id'])
+    mine.append(check('item_comment_add', 'mahsulotga fikr', 201, 'POST', f'/items/{item}/comments/',
+                      {'text': 'Sifati yaxshi'}, token=token, example=True)['id'])
+    check('mall_comments', 'ro‘yxat', 200, 'GET', '/mall/comments/', example=True)
+    check('shop_comments', 'ro‘yxat', 200, 'GET', '/shops/demo-moda/comments/', example=True)
+    check('item_comments', 'ro‘yxat', 200, 'GET', f'/items/{item}/comments/', example=True)
+    check('comment_patch', 'o‘z fikrini o‘zgartirish', 200, 'PATCH', f'/comments/{mine[0]}/', {'text': 'Juda qulay'},
+          token=token, example=True)
+    for number_, comment in enumerate(mine):  # also cleans up the test commentaries
+        check('comment_delete', 'o‘chirish', 204, 'DELETE', f'/comments/{comment}/', token=token, example=number_ == 0)
+    check('comment_delete', 'mavjud emas', 404, 'DELETE', f'/comments/{ZERO_ID}/', token=token)
+
     # A second verified-looking account must not see the first buyer's order.
     other = f'+998001{number}'
     stranger = call('POST', '/auth/register/', {'phone': other, 'password': password, 'email': f'b-{email}'})[1]['access']
@@ -193,8 +214,18 @@ ENDPOINTS = [
     ('floors', 'Katalog', 'GET', '/floors/', ANY, 'Qavatlar', 'Faqat nashr qilingan qavatlar.', LANG),
     ('shops', 'Katalog', 'GET', '/shops/', ANY, 'Do‘konlar va qidiruv', 'Sahifada 20 tadan.', '`q` qidiruv matni (do‘kon va mahsulot nomi); `lang_only=true` faqat tanlangan tilda qidirish; `category` slug; `floor` qavat raqami; `page`; ' + LANG),
     ('shop', 'Katalog', 'GET', '/shops/{slug}/', ANY, 'Do‘kon sahifasi', 'Do‘kon, uning mahsulotlari va postlari.', LANG),
+    ('item', 'Katalog', 'GET', '/items/{id}/', ANY, 'Bitta mahsulot', 'Narxi, do‘koni, videolari va reytingi.', LANG),
     ('promotions', 'Katalog', 'GET', '/promotions/', ANY, 'Aksiyalar', 'Faqat hozir amal qilayotgan aksiyalar.', '`pinned=true` bosh sahifa uchun; ' + LANG),
     ('instagram', 'Katalog', 'GET', '/instagram/', ANY, 'Instagram postlari', 'Markazning o‘z postlari.', ''),
+    ('mall_comments', 'Fikrlar', 'GET', '/mall/comments/', ANY, 'Markaz haqidagi fikrlar', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
+    ('mall_comment_add', 'Fikrlar', 'POST', '/mall/comments/', BUYER, 'Markaz haqida fikr yozish', '`text` (1000 belgigacha), `rating` 1–5 ixtiyoriy (bir marta). 5 so‘rov/daqiqa.', LANG),
+    ('shop_comments', 'Fikrlar', 'GET', '/shops/{slug}/comments/', ANY, 'Do‘kon haqidagi fikrlar', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
+    ('shop_comment_add', 'Fikrlar', 'POST', '/shops/{slug}/comments/', BUYER, 'Do‘kon haqida fikr yozish', '`text`; `rating` faqat buyurtmasi yakunlangan xaridorga, bir marta.', LANG),
+    ('item_comments', 'Fikrlar', 'GET', '/items/{id}/comments/', ANY, 'Mahsulot haqidagi fikrlar', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
+    ('item_comment_add', 'Fikrlar', 'POST', '/items/{id}/comments/', BUYER, 'Mahsulot haqida fikr yozish', '`text`; `rating` faqat shu mahsulotni olgan xaridorga, bir marta.', LANG),
+    ('comment_patch', 'Fikrlar', 'PATCH', '/comments/{id}/', BUYER, 'O‘z fikrini o‘zgartirish', 'Matn o‘zgarsa do‘kon javobi o‘chadi. Yashirilgan fikr o‘zgartirilmaydi.', LANG),
+    ('comment_delete', 'Fikrlar', 'DELETE', '/comments/{id}/', BUYER, 'O‘z fikrini o‘chirish', 'Javob tanasi yo‘q (204).', ''),
+    ('me_patch', 'Hisob', 'PATCH', '/auth/me/', USER, 'Ismni o‘zgartirish', '`name` (50 belgigacha): fikr yonida ko‘rinadi.', ''),
     ('register', 'Hisob', 'POST', '/auth/register/', ANY, 'Ro‘yxatdan o‘tish', 'Xaridor hisobi yaratadi. `phone` va `password` (kamida 8 belgi) majburiy, `email` ixtiyoriy. Refresh token `httpOnly` cookie’da keladi. 10 so‘rov/daqiqa.', ''),
     ('login', 'Hisob', 'POST', '/auth/login/', ANY, 'Kirish', 'Xato bo‘lsa sabab ochiq aytilmaydi. 10 so‘rov/daqiqa.', ''),
     ('refresh', 'Hisob', 'POST', '/auth/refresh/', 'Refresh cookie', 'Tokenni yangilash', '`X-Requested-With` sarlavhasi majburiy. Refresh token har safar almashadi.', ''),
@@ -244,7 +275,7 @@ def write_docs():
         '- Format: JSON. Narxlar butun so‘mda.',
         '- Kirish: `Authorization: Bearer <access>`. Access token xotirada saqlanadi, refresh token `httpOnly` cookie’da.',
         '- **Tasdiqlangan xaridor:** Telegram bot yoki email orqali tasdiqlangan hisob. Savat va buyurtma faqat ularga.',
-        '- Cheklov: kirmagan so‘rovlar 300/daqiqa; kirish, ro‘yxat, tasdiqlash, parol so‘rovlari 10/daqiqa (429).',
+        '- Cheklov: kirmagan so‘rovlar 300/daqiqa; kirish, ro‘yxat, tasdiqlash, parol so‘rovlari 10/daqiqa; fikr yozish 5/daqiqa (429).',
         '- Ro‘yxatlar: `count`, `next`, `previous`, `results` (20 tadan).', '',
         '## Xato kodlari', '', '| Kod | Ma’nosi |', '|---|---|',
         '| 400 | Ma’lumot noto‘g‘ri |', '| 401 | Token yo‘q yoki yaroqsiz |', '| 403 | Ruxsat yo‘q (tasdiqlanmagan yoki sarlavha yetishmaydi) |',
@@ -283,6 +314,11 @@ def write_collection():
         'cart_add': {'item': '{{item_id}}', 'quantity': 1},
         'cart_item_patch': {'quantity': 2},
         'tg_verify': {'code': '{{code}}'},
+        'me_patch': {'name': 'Ali'},
+        'mall_comment_add': {'text': 'Toza va qulay', 'rating': 5},
+        'shop_comment_add': {'text': 'Tanlov katta'},
+        'item_comment_add': {'text': 'Sifati yaxshi'},
+        'comment_patch': {'text': 'Juda qulay'},
         'checkout': {'code': '{{code}}'},
         'tg_reset': {'phone': '{{phone}}'},
         'tg_reset_confirm': {'phone': '{{phone}}', 'code': '{{code}}', 'password': '{{password}}'},
@@ -293,10 +329,13 @@ def write_collection():
         'refresh': "if (pm.response.code === 200) pm.collectionVariables.set('access', pm.response.json().access);",
         'shop': "if (pm.response.code === 200) pm.collectionVariables.set('item_id', pm.response.json().items[0].id);",
         'checkout': "if (pm.response.code === 201) pm.collectionVariables.set('order_id', pm.response.json()[0].id);",
+        **{key: "if (pm.response.code === 201) pm.collectionVariables.set('comment_id', pm.response.json().id);"
+           for key in ('mall_comment_add', 'shop_comment_add', 'item_comment_add')},
     }
     groups = {}
     for key, group, method, path, who, title, about, _ in ENDPOINTS:
-        url = '{{base_url}}' + path.replace('{slug}', 'demo-moda').replace('{item_id}', '{{item_id}}').replace('{id}', '{{order_id}}')
+        ident = '{{item_id}}' if path.startswith('/items/') else '{{comment_id}}' if path.startswith('/comments/') else '{{order_id}}'
+        url = '{{base_url}}' + path.replace('{slug}', 'demo-moda').replace('{item_id}', '{{item_id}}').replace('{id}', ident)
         request = {'method': method, 'url': url, 'description': about, 'header': []}
         if who in (USER, BUYER):
             request['auth'] = {'type': 'bearer', 'bearer': [{'key': 'token', 'value': '{{access}}', 'type': 'string'}]}
@@ -311,7 +350,7 @@ def write_collection():
             entry['event'] = [{'listen': 'test', 'script': {'type': 'text/javascript', 'exec': [save[key]]}}]
         groups.setdefault(group, []).append(entry)
     variables = {'base_url': 'http://localhost:8000/api/v1', 'phone': '+998000000001', 'password': '', 'email': 'sinov@example.com',
-                 'access': '', 'item_id': '', 'order_id': '', 'uid': '', 'email_token': '', 'code': ''}
+                 'access': '', 'comment_id': '', 'item_id': '', 'order_id': '', 'uid': '', 'email_token': '', 'code': ''}
     collection = {
         'info': {'name': 'Savdo markazi API', 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
         'variable': [{'key': k, 'value': v} for k, v in variables.items()],

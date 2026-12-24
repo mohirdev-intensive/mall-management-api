@@ -1,6 +1,6 @@
 # Savdo markazi API hujjati
 
-Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turgan lokal serverdan olingan (2026-12-24). Qo‘lda tahrirlamang.
+Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turgan lokal serverdan olingan (2026-12-25). Qo‘lda tahrirlamang.
 
 ## Umumiy
 
@@ -8,7 +8,7 @@ Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turga
 - Format: JSON. Narxlar butun so‘mda.
 - Kirish: `Authorization: Bearer <access>`. Access token xotirada saqlanadi, refresh token `httpOnly` cookie’da.
 - **Tasdiqlangan xaridor:** Telegram bot yoki email orqali tasdiqlangan hisob. Savat va buyurtma faqat ularga.
-- Cheklov: kirmagan so‘rovlar 300/daqiqa; kirish, ro‘yxat, tasdiqlash, parol so‘rovlari 10/daqiqa (429).
+- Cheklov: kirmagan so‘rovlar 300/daqiqa; kirish, ro‘yxat, tasdiqlash, parol so‘rovlari 10/daqiqa; fikr yozish 5/daqiqa (429).
 - Ro‘yxatlar: `count`, `next`, `previous`, `results` (20 tadan).
 
 ## Xato kodlari
@@ -23,7 +23,7 @@ Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turga
 
 ## Sinov natijasi
 
-**58 / 58** holat kutilgandek.
+**74 / 74** holat kutilgandek.
 
 | Endpoint | Holat | Kutilgan | Olingan | Natija |
 |---|---|---|---|---|
@@ -76,6 +76,22 @@ Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turga
 | `GET /orders/` | o‘z buyurtmalari | 200 | 200 | ✅ |
 | `GET /orders/{id}/` | bitta buyurtma | 200 | 200 | ✅ |
 | `GET /orders/{id}/` | mavjud emas | 404 | 404 | ✅ |
+| `PATCH /auth/me/` | ismni o‘zgartirish | 200 | 200 | ✅ |
+| `GET /items/{id}/` | bitta mahsulot | 200 | 200 | ✅ |
+| `GET /items/{id}/` | mahsulot yo‘q | 404 | 404 | ✅ |
+| `POST /mall/comments/` | tokensiz | 401 | 401 | ✅ |
+| `POST /mall/comments/` | markazga fikr | 201 | 201 | ✅ |
+| `POST /shops/{slug}/comments/` | yakunlanmagan buyurtma bilan yulduz | 400 | 400 | ✅ |
+| `POST /shops/{slug}/comments/` | do‘konga fikr | 201 | 201 | ✅ |
+| `POST /items/{id}/comments/` | mahsulotga fikr | 201 | 201 | ✅ |
+| `GET /mall/comments/` | ro‘yxat | 200 | 200 | ✅ |
+| `GET /shops/{slug}/comments/` | ro‘yxat | 200 | 200 | ✅ |
+| `GET /items/{id}/comments/` | ro‘yxat | 200 | 200 | ✅ |
+| `PATCH /comments/{id}/` | o‘z fikrini o‘zgartirish | 200 | 200 | ✅ |
+| `DELETE /comments/{id}/` | o‘chirish | 204 | 204 | ✅ |
+| `DELETE /comments/{id}/` | o‘chirish | 204 | 204 | ✅ |
+| `DELETE /comments/{id}/` | o‘chirish | 204 | 204 | ✅ |
+| `DELETE /comments/{id}/` | mavjud emas | 404 | 404 | ✅ |
 | `GET /orders/{id}/` | birovning buyurtmasi | 404 | 404 | ✅ |
 | `POST /auth/password/reset/` | email mavjud emas (javob bir xil) | 200 | 200 | ✅ |
 | `POST /auth/password/reset/` | tasdiqlangan email | 200 | 200 | ✅ |
@@ -98,7 +114,7 @@ Javob `200`:
 ```json
 {
   "status": "ok",
-  "version": "0.6.0",
+  "version": "0.9.0",
   "database": "ok"
 }
 ```
@@ -124,7 +140,12 @@ Javob `200`:
   "latitude": null,
   "longitude": null,
   "website": "",
-  "instagram": ""
+  "instagram": "",
+  "videos": [],
+  "rating": {
+    "average": null,
+    "count": 0
+  }
 }
 ```
 
@@ -261,7 +282,43 @@ Javob `200`:
     "…"
   ],
   "promotions": [],
-  "instagram_posts": []
+  "instagram_posts": [],
+  "videos": [],
+  "rating": {
+    "average": null,
+    "count": 0
+  }
+}
+```
+
+### Bitta mahsulot
+
+`GET /items/{id}/` · Kim: Hamma
+
+Narxi, do‘koni, videolari va reytingi.
+
+Parametrlar: `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+
+Javob `200`:
+```json
+{
+  "id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
+  "kind": "product",
+  "name": "Женское платье",
+  "price_type": "fixed",
+  "price": 320000,
+  "is_available": true,
+  "sellable_quantity": 6,
+  "shop": {
+    "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
+    "slug": "demo-moda",
+    "name": "Демо Мода"
+  },
+  "videos": [],
+  "rating": {
+    "average": null,
+    "count": 0
+  }
 }
 ```
 
@@ -309,7 +366,266 @@ Javob `200`:
 []
 ```
 
+## Fikrlar
+
+### Markaz haqidagi fikrlar
+
+`GET /mall/comments/` · Kim: Hamma
+
+Yangisi birinchi, 20 tadan.
+
+Parametrlar: `page`; `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+
+Javob `200`:
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "609e1af4-516d-4167-a579-67c58beca04b",
+      "author": "Sinov",
+      "rating": 5,
+      "text": "Toza va qulay",
+      "is_buyer": false,
+      "is_mine": false,
+      "reply": "",
+      "replied_at": null,
+      "created_at": "2026-12-25T01:40:11.701483+05:00",
+      "updated_at": "2026-12-25T01:40:11.701520+05:00"
+    }
+  ]
+}
+```
+
+### Markaz haqida fikr yozish
+
+`POST /mall/comments/` · Kim: Tasdiqlangan xaridor (Bearer token)
+
+`text` (1000 belgigacha), `rating` 1–5 ixtiyoriy (bir marta). 5 so‘rov/daqiqa.
+
+Parametrlar: `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+
+So‘rov:
+```json
+{
+  "text": "Toza va qulay",
+  "rating": 5
+}
+```
+
+Javob `201`:
+```json
+{
+  "id": "609e1af4-516d-4167-a579-67c58beca04b",
+  "author": "Sinov",
+  "rating": 5,
+  "text": "Toza va qulay",
+  "is_buyer": false,
+  "is_mine": true,
+  "reply": "",
+  "replied_at": null,
+  "created_at": "2026-12-25T01:40:11.701483+05:00",
+  "updated_at": "2026-12-25T01:40:11.701520+05:00"
+}
+```
+
+### Do‘kon haqidagi fikrlar
+
+`GET /shops/{slug}/comments/` · Kim: Hamma
+
+Yangisi birinchi, 20 tadan.
+
+Parametrlar: `page`; `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+
+Javob `200`:
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "7497c7ae-fc57-4010-9509-ad740ddef1d2",
+      "author": "Sinov",
+      "rating": null,
+      "text": "Tanlov katta",
+      "is_buyer": false,
+      "is_mine": false,
+      "reply": "",
+      "replied_at": null,
+      "created_at": "2026-12-25T01:40:11.799078+05:00",
+      "updated_at": "2026-12-25T01:40:11.799095+05:00"
+    }
+  ]
+}
+```
+
+### Do‘kon haqida fikr yozish
+
+`POST /shops/{slug}/comments/` · Kim: Tasdiqlangan xaridor (Bearer token)
+
+`text`; `rating` faqat buyurtmasi yakunlangan xaridorga, bir marta.
+
+Parametrlar: `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+
+So‘rov:
+```json
+{
+  "text": "Tanlov katta"
+}
+```
+
+Javob `201`:
+```json
+{
+  "id": "7497c7ae-fc57-4010-9509-ad740ddef1d2",
+  "author": "Sinov",
+  "rating": null,
+  "text": "Tanlov katta",
+  "is_buyer": false,
+  "is_mine": true,
+  "reply": "",
+  "replied_at": null,
+  "created_at": "2026-12-25T01:40:11.799078+05:00",
+  "updated_at": "2026-12-25T01:40:11.799095+05:00"
+}
+```
+
+### Mahsulot haqidagi fikrlar
+
+`GET /items/{id}/comments/` · Kim: Hamma
+
+Yangisi birinchi, 20 tadan.
+
+Parametrlar: `page`; `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+
+Javob `200`:
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "9b5d25cd-ef20-4a8d-85bd-5673ce5b6a7f",
+      "author": "Sinov",
+      "rating": null,
+      "text": "Sifati yaxshi",
+      "is_buyer": false,
+      "is_mine": false,
+      "reply": "",
+      "replied_at": null,
+      "created_at": "2026-12-25T01:40:11.837324+05:00",
+      "updated_at": "2026-12-25T01:40:11.837341+05:00"
+    }
+  ]
+}
+```
+
+### Mahsulot haqida fikr yozish
+
+`POST /items/{id}/comments/` · Kim: Tasdiqlangan xaridor (Bearer token)
+
+`text`; `rating` faqat shu mahsulotni olgan xaridorga, bir marta.
+
+Parametrlar: `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+
+So‘rov:
+```json
+{
+  "text": "Sifati yaxshi"
+}
+```
+
+Javob `201`:
+```json
+{
+  "id": "9b5d25cd-ef20-4a8d-85bd-5673ce5b6a7f",
+  "author": "Sinov",
+  "rating": null,
+  "text": "Sifati yaxshi",
+  "is_buyer": false,
+  "is_mine": true,
+  "reply": "",
+  "replied_at": null,
+  "created_at": "2026-12-25T01:40:11.837324+05:00",
+  "updated_at": "2026-12-25T01:40:11.837341+05:00"
+}
+```
+
+### O‘z fikrini o‘zgartirish
+
+`PATCH /comments/{id}/` · Kim: Tasdiqlangan xaridor (Bearer token)
+
+Matn o‘zgarsa do‘kon javobi o‘chadi. Yashirilgan fikr o‘zgartirilmaydi.
+
+Parametrlar: `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+
+So‘rov:
+```json
+{
+  "text": "Juda qulay"
+}
+```
+
+Javob `200`:
+```json
+{
+  "id": "609e1af4-516d-4167-a579-67c58beca04b",
+  "author": "Sinov",
+  "rating": 5,
+  "text": "Juda qulay",
+  "is_buyer": false,
+  "is_mine": true,
+  "reply": "",
+  "replied_at": null,
+  "created_at": "2026-12-25T01:40:11.701483+05:00",
+  "updated_at": "2026-12-25T01:40:11.971752+05:00"
+}
+```
+
+### O‘z fikrini o‘chirish
+
+`DELETE /comments/{id}/` · Kim: Tasdiqlangan xaridor (Bearer token)
+
+Javob tanasi yo‘q (204).
+
+Javob `204`:
+```json
+""
+```
+
 ## Hisob
+
+### Ismni o‘zgartirish
+
+`PATCH /auth/me/` · Kim: Kirgan foydalanuvchi (Bearer token)
+
+`name` (50 belgigacha): fikr yonida ko‘rinadi.
+
+So‘rov:
+```json
+{
+  "name": "Sinov"
+}
+```
+
+Javob `200`:
+```json
+{
+  "id": "bc287852-a0be-4561-a892-7371946ba434",
+  "name": "Sinov",
+  "phone": "+998000107581",
+  "email": "api-test-107581@example.com",
+  "role": "customer",
+  "phone_verified": false,
+  "email_verified": true,
+  "telegram_linked": false,
+  "can_buy": true
+}
+```
 
 ### Ro‘yxatdan o‘tish
 
@@ -320,18 +636,19 @@ Xaridor hisobi yaratadi. `phone` va `password` (kamida 8 belgi) majburiy, `email
 So‘rov:
 ```json
 {
-  "phone": "+998000383155",
+  "phone": "+998000107581",
   "password": "<maxfiy>",
-  "email": "api-test-383155@example.com"
+  "email": "api-test-107581@example.com"
 }
 ```
 
 Javob `201`:
 ```json
 {
-  "id": "c71dc6da-4c7d-47d2-91d3-cae18d2f74b6",
-  "phone": "+998000383155",
-  "email": "api-test-383155@example.com",
+  "id": "bc287852-a0be-4561-a892-7371946ba434",
+  "name": "",
+  "phone": "+998000107581",
+  "email": "api-test-107581@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": false,
@@ -350,7 +667,7 @@ Xato bo‘lsa sabab ochiq aytilmaydi. 10 so‘rov/daqiqa.
 So‘rov:
 ```json
 {
-  "phone": "+998000383155",
+  "phone": "+998000107581",
   "password": "<maxfiy>"
 }
 ```
@@ -358,9 +675,10 @@ So‘rov:
 Javob `200`:
 ```json
 {
-  "id": "c71dc6da-4c7d-47d2-91d3-cae18d2f74b6",
-  "phone": "+998000383155",
-  "email": "api-test-383155@example.com",
+  "id": "bc287852-a0be-4561-a892-7371946ba434",
+  "name": "",
+  "phone": "+998000107581",
+  "email": "api-test-107581@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": false,
@@ -405,9 +723,10 @@ Kim kirgani va nima tasdiqlangani.
 Javob `200`:
 ```json
 {
-  "id": "c71dc6da-4c7d-47d2-91d3-cae18d2f74b6",
-  "phone": "+998000383155",
-  "email": "api-test-383155@example.com",
+  "id": "bc287852-a0be-4561-a892-7371946ba434",
+  "name": "",
+  "phone": "+998000107581",
+  "email": "api-test-107581@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": false,
@@ -428,7 +747,7 @@ Javob `200`:
 ```json
 {
   "url": "<maxfiy>",
-  "expires_at": "2026-12-24T08:59:57.191640Z"
+  "expires_at": "2026-12-24T20:55:10.691764Z"
 }
 ```
 
@@ -461,7 +780,7 @@ Javob `400`:
 So‘rov:
 ```json
 {
-  "phone": "+998000383155"
+  "phone": "+998000107581"
 }
 ```
 
@@ -481,7 +800,7 @@ Javob `200`:
 So‘rov:
 ```json
 {
-  "phone": "+998000383155",
+  "phone": "+998000107581",
   "code": "<maxfiy>",
   "password": "<maxfiy>"
 }
@@ -524,9 +843,10 @@ So‘rov:
 Javob `200`:
 ```json
 {
-  "id": "c71dc6da-4c7d-47d2-91d3-cae18d2f74b6",
-  "phone": "+998000383155",
-  "email": "api-test-383155@example.com",
+  "id": "bc287852-a0be-4561-a892-7371946ba434",
+  "name": "",
+  "phone": "+998000107581",
+  "email": "api-test-107581@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": true,
@@ -544,7 +864,7 @@ Javob har doim bir xil (email bor-yo‘qligi oshkor bo‘lmaydi).
 So‘rov:
 ```json
 {
-  "email": "api-test-383155@example.com"
+  "email": "api-test-107581@example.com"
 }
 ```
 
@@ -599,7 +919,7 @@ Javob `200`:
       },
       "lines": [
         {
-          "id": "fed6077f-63ad-47fa-a9ce-a06b19a9339c",
+          "id": "d50d4e3b-be42-4c6a-9f11-329fed801415",
           "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
           "name": "Ayollar ko'ylagi",
           "kind": "product",
@@ -647,7 +967,7 @@ Javob `201`:
       },
       "lines": [
         {
-          "id": "fed6077f-63ad-47fa-a9ce-a06b19a9339c",
+          "id": "d50d4e3b-be42-4c6a-9f11-329fed801415",
           "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
           "name": "Ayollar ko'ylagi",
           "kind": "product",
@@ -694,7 +1014,7 @@ Javob `200`:
       },
       "lines": [
         {
-          "id": "fed6077f-63ad-47fa-a9ce-a06b19a9339c",
+          "id": "d50d4e3b-be42-4c6a-9f11-329fed801415",
           "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
           "name": "Ayollar ko'ylagi",
           "kind": "product",
@@ -763,8 +1083,8 @@ Javob `201`:
 ```json
 [
   {
-    "id": "0dfa1aa3-c64d-49cd-93dd-b6d00bd64354",
-    "number": "M2F7CF4AB",
+    "id": "814e68bf-efa5-44f5-8a42-59ebf6800d81",
+    "number": "M999111E2",
     "shop": {
       "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
       "name": "Demo Moda"
@@ -772,7 +1092,7 @@ Javob `201`:
     "status": "new",
     "total": 320000,
     "has_unpriced_items": false,
-    "created_at": "2026-12-24T08:44:58.103753Z",
+    "created_at": "2026-12-24T20:40:11.456908Z",
     "lines": [
       {
         "name": "Ayollar ko'ylagi",
@@ -795,8 +1115,8 @@ Javob `200`:
 ```json
 [
   {
-    "id": "0dfa1aa3-c64d-49cd-93dd-b6d00bd64354",
-    "number": "M2F7CF4AB",
+    "id": "814e68bf-efa5-44f5-8a42-59ebf6800d81",
+    "number": "M999111E2",
     "shop": {
       "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
       "name": "Демо Мода"
@@ -804,7 +1124,7 @@ Javob `200`:
     "status": "new",
     "total": 320000,
     "has_unpriced_items": false,
-    "created_at": "2026-12-24T08:44:58.103753Z",
+    "created_at": "2026-12-24T20:40:11.456908Z",
     "lines": [
       {
         "name": "Женское платье",
@@ -828,8 +1148,8 @@ Parametrlar: `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
 Javob `200`:
 ```json
 {
-  "id": "0dfa1aa3-c64d-49cd-93dd-b6d00bd64354",
-  "number": "M2F7CF4AB",
+  "id": "814e68bf-efa5-44f5-8a42-59ebf6800d81",
+  "number": "M999111E2",
   "shop": {
     "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
     "name": "Demo Moda"
@@ -837,7 +1157,7 @@ Javob `200`:
   "status": "new",
   "total": 320000,
   "has_unpriced_items": false,
-  "created_at": "2026-12-24T08:44:58.103753Z",
+  "created_at": "2026-12-24T20:40:11.456908Z",
   "lines": [
     {
       "name": "Ayollar ko'ylagi",

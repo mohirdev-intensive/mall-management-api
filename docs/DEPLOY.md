@@ -46,6 +46,7 @@ Not run on a real server yet.
 A tenant or mall admin sends `/id` to the bot. A mall admin puts the number into that user's `telegram id` field in `/admin/`.
 
 ## Uploaded files
-Floor maps, shop photos and banners are stored in `src/backend/media` (Docker volume needed:
-add it to `docker-compose.yml` before going live). Production must serve `media/` through the
-reverse proxy; the Django development server does not do this safely.
+Floor maps, photos, banners and videos are stored in the `media` Docker volume (`/app/src/backend/media` in `web`).
+- Back it up together with the database. `docker compose down -v` deletes it.
+- Django serves `media/` only with `DJANGO_DEBUG=1`. In production the reverse proxy must serve it from the volume (not set up yet).
+- The proxy must accept request bodies of at least 60 MB (videos are up to 50 MB).

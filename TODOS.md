@@ -1,7 +1,12 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. Bot 0.9.0: all listed bot features built (196 tests). Next: channel setup and a try in Telegram, then deploy.
+Phase 4 (Build), sprint to 27 December. 0.10.0: videos, product endpoint and commentaries (206 tests). Next: try uploads and the bot, then deploy.
 
 ## Open
+- [ ] Upload a real photo and video in /admin/ and check them on the API
+- [ ] Commentary: complaint button and bot notice to the tenant (later)
+- [ ] Instagram post cover and title (docs/BACKEND_BRIEF.md, not built)
+- [ ] Bug: unpublished Instagram posts show on the shop page (noted in BACKEND_BRIEF.md)
+- [ ] Production: reverse proxy serves media/ and accepts 60 MB uploads
 - [ ] Try the new bot in Telegram: all 4 languages, catalog, cart, order
 - [ ] Create the Telegram channel, make the bot its admin, set TELEGRAM_CHANNEL_ID
 - [ ] Link a tenant and an admin with /id, then try order notice, approval and contact in Telegram
@@ -25,6 +30,7 @@ Phase 4 (Build), sprint to 27 December. Bot 0.9.0: all listed bot features built
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Media volume, videos, product endpoint, commentaries (0.10.0)
 - [x] Bot: order accept/cancel, mute, news, daily report, failure alerts (0.9.0)
 - [x] Bot: tenant order notice, channel approval, contact, webhook mode (0.8.0)
 - [x] Bot: 4 languages, menu, catalog, cart, checkout, orders (0.7.0)
