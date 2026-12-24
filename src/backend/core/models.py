@@ -560,6 +560,8 @@ class BotProfile(UUIDModel):
         choices=[('uz-lat', 'O‘zbekcha'), ('uz-cyr', 'Ўзбекча'), ('ru', 'Русский'), ('en', 'English')],
         default='uz-lat',
     )
+    # Order status messages. Codes and answers from the admin are always sent.
+    order_updates = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

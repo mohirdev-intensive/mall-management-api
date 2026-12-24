@@ -31,7 +31,7 @@ from django.db import close_old_connections
 from . import bot_catalog as catalog
 from . import bot_shopping as shopping
 from . import bot_staff as staff
-from .bot_lang import language_for, set_language
+from .bot_lang import language_for, set_language, toggle_order_updates
 from .bot_screen import Button, Screen
 from .bot_texts import LANGUAGE_NAMES, LANGUAGES, TEXTS, t
 from .telegram import confirm_contact, receive_start_code
@@ -278,6 +278,15 @@ def build_screen(data, lang, user_id=None):
         if name == 'add':
             notice = shopping.add_one(user_id, UUID(args[0]), lang)
             return (None, notice) if notice else (shopping.need_link(lang), None)
+        if name in ('oa', 'ocy'):
+            return staff.set_order_status(user_id, UUID(args[0]), 'accepted' if name == 'oa' else 'cancelled', lang)
+        if name == 'oc':
+            return staff.ask_cancel(user_id, UUID(args[0]), lang)
+        if name == 'ob':
+            return staff.show_order(user_id, UUID(args[0]), lang)
+        if name == 'mute':
+            on = toggle_order_updates(user_id, lang)
+            return shopping.orders(user_id, lang), t('updates_on' if on else 'updates_off', lang)
         if name in ('pa', 'pr'):
             return staff.decide(user_id, UUID(args[0]), args[1], name == 'pa', lang)
         if name in CART_STEPS:

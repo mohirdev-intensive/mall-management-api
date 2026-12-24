@@ -213,6 +213,13 @@ TEXTS = {
     'contact_nobody': ('Hozir bot orqali admin yo‘q. Savdo markazi telefoni: {phone}', 'Ҳозир бот орқали админ йўқ. Савдо маркази телефони: {phone}', 'Сейчас администратор недоступен в боте. Телефон центра: {phone}', 'No admin is available in the bot now. Mall phone: {phone}'),
     'admin_answer': ('✉️ Admin javobi:', '✉️ Админ жавоби:', '✉️ Ответ администратора:', '✉️ Answer from the admin:'),
     'answer_sent': ('Javob yuborildi.', 'Жавоб юборилди.', 'Ответ отправлен.', 'The answer was sent.'),
+    'order_accept': ('✅ Qabul qilish', '✅ Қабул қилиш', '✅ Принять', '✅ Accept'),
+    'order_cancel': ('❌ Bekor qilish', '❌ Бекор қилиш', '❌ Отменить', '❌ Cancel'),
+    'confirm_cancel': ('Buyurtma bekor qilinsinmi? Buni qaytarib bo‘lmaydi.', 'Буюртма бекор қилинсинми? Буни қайтариб бўлмайди.', 'Отменить заказ? Это нельзя вернуть.', 'Cancel the order? This cannot be undone.'),
+    'yes_cancel': ('Ha, bekor qilinsin', 'Ҳа, бекор қилинсин', 'Да, отменить', 'Yes, cancel it'),
+    'order_moved': ('Buyurtma holati allaqachon o‘zgargan.', 'Буюртма ҳолати аллақачон ўзгарган.', 'Статус заказа уже изменён.', 'The order status has already changed.'),
+    'updates_on': ('🔔 Buyurtma xabarlari: yoqilgan', '🔔 Буюртма хабарлари: ёқилган', '🔔 Уведомления о заказах: включены', '🔔 Order messages: on'),
+    'updates_off': ('🔕 Buyurtma xabarlari: o‘chirilgan', '🔕 Буюртма хабарлари: ўчирилган', '🔕 Уведомления о заказах: выключены', '🔕 Order messages: off'),
     'your_id': ('Telegram ID: {id}', 'Telegram ID: {id}', 'Telegram ID: {id}', 'Telegram ID: {id}'),
 }
 

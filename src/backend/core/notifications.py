@@ -12,7 +12,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
-from .bot_lang import language_for
+from .bot_lang import language_for, wants_order_updates
 from .bot_texts import t
 from .models import Notification, Promotion, User
 from .serializers import localized
@@ -28,7 +28,7 @@ SWEEP_BATCH = 100
 
 def notify_order_status(order):
     """Write the buyer's message for the new status. Buyers without Telegram get nothing (email: later)."""
-    if order.user.telegram_id is None:
+    if order.user.telegram_id is None or not wants_order_updates(order.user.telegram_id):
         return None
     lang = language_for(order.user.telegram_id)
     notification = Notification.objects.create(
@@ -60,18 +60,35 @@ def shop_tenants(shop):
     return shop.tenants.filter(role=User.Role.TENANT, is_active=True, telegram_id__isnull=False)
 
 
+def order_summary(order, lang):
+    """What the shop sees: lines, total and the buyer's phone."""
+    lines = [f"{t('shop', lang)}: {localized(order.shop, 'name', lang)}"]
+    lines += [f"• {localized(line, 'name', lang)} × {line.quantity}" for line in order.lines.all()]
+    lines.append(f"{t('total', lang)}: {t('price_fixed', lang, price=f'{order.total:,}'.replace(',', ' '))}")
+    if order.has_unpriced_items:
+        lines.append(t('unpriced_note', lang))
+    if order.buyer_phone:
+        lines.append(f"{t('phone', lang)}: {order.buyer_phone}")
+    return '\n'.join(lines)
+
+
+def order_buttons(order, lang):
+    """What a tenant may do with the order now."""
+    key = order.pk.hex
+    row = []
+    if order.status == 'new':
+        row.append({'text': t('order_accept', lang), 'callback_data': f'oa:{key}'})
+    if order.status in ('new', 'accepted'):
+        row.append({'text': t('order_cancel', lang), 'callback_data': f'oc:{key}'})
+    return [row] if row else []
+
+
 def notify_new_order(order):
     """Tell the shop's tenants who linked Telegram. Call after the lines and the total are saved."""
     for tenant in shop_tenants(order.shop):
         lang = language_for(tenant.telegram_id)
-        lines = [f"{t('shop', lang)}: {localized(order.shop, 'name', lang)}"]
-        lines += [f"• {localized(line, 'name', lang)} × {line.quantity}" for line in order.lines.all()]
-        lines.append(f"{t('total', lang)}: {t('price_fixed', lang, price=f'{order.total:,}'.replace(',', ' '))}")
-        if order.has_unpriced_items:
-            lines.append(t('unpriced_note', lang))
-        if order.buyer_phone:
-            lines.append(f"{t('phone', lang)}: {order.buyer_phone}")
-        queue(t('new_order', lang, number=order.number), '\n'.join(lines), user=tenant, order=order)
+        queue(t('new_order', lang, number=order.number), order_summary(order, lang), user=tenant, order=order,
+              buttons=order_buttons(order, lang))
 
 
 def promotion_text(promotion, lang):
