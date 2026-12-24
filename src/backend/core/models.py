@@ -625,6 +625,7 @@ class VerificationCode(UUIDModel):
         VERIFY_PHONE = 'verify_phone', 'Verify phone'
         CHECKOUT = 'checkout', 'Checkout'
         PASSWORD_RESET = 'password_reset', 'Password reset'
+        LINK_STAFF = 'link_staff', 'Link a tenant or admin'
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='verification_codes')
     purpose = models.CharField(max_length=20, choices=Purpose.choices)

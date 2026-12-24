@@ -34,7 +34,7 @@ from . import bot_staff as staff
 from .bot_lang import language_for, set_language, toggle_order_updates
 from .bot_screen import Button, Screen
 from .bot_texts import LANGUAGE_NAMES, LANGUAGES, TEXTS, t
-from .telegram import confirm_contact, receive_start_code
+from .telegram import confirm_contact, receive_start_code, staff_link_code
 
 MENU_KEYS = ('menu_catalog', 'menu_search', 'menu_cart', 'menu_orders', 'menu_contact', 'menu_language')
 # The text of a menu button in any language -> the menu key. The keyboard may be older than the language choice.
@@ -134,6 +134,11 @@ def language_screen(lang):
 
 async def start_with_code(message: Message, command) -> None:
     lang = await lang_of(message)
+    staff_answer = await db_call(staff_link_code)(command.args, message.from_user.id)
+    if staff_answer is not None:
+        key, code = staff_answer
+        await message.answer(t(key, lang, code=code), reply_markup=menu_keyboard(lang))
+        return
     ok = await db_call(receive_start_code)(command.args, message.from_user.id)
     if not ok:
         await message.answer(t('code_bad', lang), reply_markup=menu_keyboard(lang))

@@ -10,6 +10,7 @@ from asgiref.sync import async_to_sync
 from django.test import TransactionTestCase, override_settings
 
 from core import bot
+from core.telegram import create_link_code
 from core.models import Notification, SupportMessage, User as Account
 
 from .bot_data import make_shop
@@ -93,6 +94,12 @@ class DispatchTests(TransactionTestCase):
         with patch('core.tasks.deliver_notification.apply_async'):
             self.assertIn('Big news\n\n✅ Sent to the channel.', self.texts(update))
         self.assertEqual(Notification.objects.get().body, 'Big news')
+
+    def test_staff_start_link_answers_with_a_code_and_asks_no_phone(self):
+        tenant = Account.objects.create(username='ten', role=Account.Role.TENANT)
+        answer = self.texts(message(f'/start {create_link_code(tenant).code}'))
+        self.assertIn('Your confirmation code:', answer[0])
+        self.assertEqual(len(answer), 1)
 
     def test_group_chats_get_no_answer(self):
         self.assertEqual(self.feed(message('🛒 Cart', chat_type='group')), [])

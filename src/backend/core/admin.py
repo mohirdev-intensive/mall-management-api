@@ -1,10 +1,14 @@
+from functools import partial
+
 from django import forms
 from django.contrib import admin
 from django.contrib.admin import AdminSite
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.core.exceptions import ValidationError
+from django.urls import path
 from django.db.models import Q
 
+from .admin_telegram import link_telegram
 from .models import (
     Category,
     Commentary,
@@ -27,7 +31,17 @@ from .models import (
 )
 
 
-class MallAdminSite(AdminSite):
+class TelegramLinkSite(AdminSite):
+    """Adds the page where the logged-in person links their own Telegram."""
+
+    index_template = 'core/admin_index.html'
+
+    def get_urls(self):
+        page = self.admin_view(partial(link_telegram, self))
+        return [path('telegram/', page, name='telegram')] + super().get_urls()
+
+
+class MallAdminSite(TelegramLinkSite):
     """Full admin for the mall staff, served at /admin/."""
 
     site_header = 'Mall administration'
@@ -40,7 +54,7 @@ class MallAdminSite(AdminSite):
         return user.is_authenticated and user.is_active and user.role == User.Role.ADMIN
 
 
-class TenantAdminSite(AdminSite):
+class TenantAdminSite(TelegramLinkSite):
     """Separate admin for shop tenants, served at /tenant/.
 
     A model that is not registered on this site cannot be reached from it.
@@ -123,12 +137,12 @@ class UserAdmin(BaseUserAdmin):
     admins, roles and permissions are for the superuser only."""
 
     fieldsets = BaseUserAdmin.fieldsets + (
-        # telegram_id: send /id to the bot and put the number here.
+        # telegram_id is for the superuser only: everyone else links their own (/…/telegram/).
         ('Mall', {'fields': ('role', 'phone', 'telegram_id')}),
     )
     mall_fieldsets = (
         (None, {'fields': ('username', 'password')}),
-        ('Contact', {'fields': ('first_name', 'last_name', 'email', 'phone', 'telegram_id', 'is_active')}),
+        ('Contact', {'fields': ('first_name', 'last_name', 'email', 'phone', 'is_active')}),
     )
     # is_staff is calculated from role in User.save(), so it is shown but not edited.
     readonly_fields = ('is_staff',)
