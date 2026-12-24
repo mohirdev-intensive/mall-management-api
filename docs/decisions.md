@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-25 — Commit messages are written in Uzbek from now on; overrides AGENTS.md section 0
+Why: The developer asked on 2026-12-25. The Conventional Commit prefix (feat, fix, docs) stays in English. Already pushed commits were not rewritten (that needs a force push).
+Rejected: Rewriting the pushed history.
+Revisit when: The repository is shown to readers who do not know Uzbek.
+
+## 2026-12-25 — Daily report at 09:00 for the previous day; only order status messages can be muted
+Why: A report sent in the evening would miss later orders. Codes and admin answers are needed to finish an action the person started, so they cannot be muted. Both are assumptions the developer may change.
+Rejected: A report at 21:00; muting every message.
+Revisit when: The mall admins want another hour, or buyers ask to mute more.
+
 ## 2026-12-25 — Contact, approval and webhook are built before 27 December; supersedes the "after 27 December" priority of contact (2026-12-22)
 Why: The developer asked for them on 2026-12-25. Staff are recognised by the Telegram id a mall admin saves in /admin/ (they send /id to the bot), and the role is checked again on every press or reply. The approval button carries a hash of the post text. Channel posts go through the Notification table, so they are retried like other messages. The webhook needs a secret of 32+ characters and refuses requests without it.
 Rejected: Linking staff through the website flow (there is no frontend yet). Posting to the channel directly from the bot handler (no retry, no record).

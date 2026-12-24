@@ -2,6 +2,16 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-25 — Bot: order actions, mute, news, daily report, failure alerts (0.9.0)
+Source: Ilyos, 2026-12-25
+
+### Added
+- Tenants accept or cancel a new order from the bot (cancel asks twice; own shops only).
+- Buyers switch order status messages off or on in "My orders". Codes and admin answers are still sent.
+- `/news <text>`: a mall admin previews a news item and posts it to the channel.
+- Daily report to mall admins at 09:00 Tashkent time for the day before; `/report` shows today.
+- Mall admins are told about messages that could not be delivered (checked every 10 minutes).
+
 ## 2026-12-25 — Telegram bot for staff, contact and webhook (0.8.0)
 Source: Ilyos, 2026-12-25 (add what the bot was missing)
 

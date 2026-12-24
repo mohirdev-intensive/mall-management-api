@@ -126,3 +126,11 @@
 - **Muqobil:** Serverda ham polling (soddaroq, lekin qarorda webhook tanlangan).
 - **Tekshiruv savoli:** Webhook'da maxfiy kalit bo'lmasa, hujumchi nima qila oladi?
 - **Holat:** needs review
+
+## 2026-12-25 — Scheduled jobs and alerts must be safe to run twice
+- **Stage / faza:** Stage 6 (bot), Phase 4
+- **Qaror / vaziyat:** Kunlik hisobot bir admin va bir kun uchun bir marta yoziladi. Yuborilmagan xabar `alerted_at` bilan belgilanadi; ogohlantirishning o'zi boshidan belgilangan.
+- **Nega:** Vazifa qayta ishga tushishi mumkin. Belgisiz admin bir xil xabarni qayta-qayta oladi, yuborilmagan ogohlantirish esa yangi ogohlantirish tug'diradi (cheksiz aylanish).
+- **Muqobil:** Redis'da bayroq saqlash (qayta ishga tushsa yo'qolishi mumkin, baza ishonchliroq).
+- **Tekshiruv savoli:** Ogohlantirish xabarining o'zi yuborilmasa, nega yangi ogohlantirish chiqmaydi?
+- **Holat:** needs review
