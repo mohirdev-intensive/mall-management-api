@@ -1,5 +1,5 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. Bot 0.9.0: all listed bot features built (197 tests). Next: channel setup and a try in Telegram, then deploy.
+Phase 4 (Build), sprint to 27 December. Bot 0.9.0: all listed bot features built (196 tests). Next: channel setup and a try in Telegram, then deploy.
 
 ## Open
 - [ ] Try the new bot in Telegram: all 4 languages, catalog, cart, order
