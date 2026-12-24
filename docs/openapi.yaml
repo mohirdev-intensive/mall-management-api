@@ -1,0 +1,2138 @@
+openapi: 3.0.3
+info:
+  title: Savdo markazi API
+  version: 0.8.0
+  description: |-
+    Savdo markazi portali: katalog, hisob, savat va buyurtma. Narxlar butun so‘mda.
+
+    Kirish: `Authorization: Bearer <access>`; refresh token httpOnly cookie’da.
+paths:
+  /api/v1/auth/email/verify/confirm/:
+    post:
+      operationId: auth_email_verify_confirm_create
+      description: 'Xatdagi uid va token. Cheklov: 10 so‘rov/daqiqa.'
+      summary: Emailni tasdiqlash
+      tags:
+      - Tasdiqlash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UidTokenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UidTokenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UidTokenRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/email/verify/request/:
+    post:
+      operationId: auth_email_verify_request_create
+      description: 'Hisobdagi emailga havola yuboradi. Cheklov: 10 so‘rov/daqiqa.'
+      summary: Email xatini yuborish
+      tags:
+      - Tasdiqlash
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: 'Xato sababi ochiq aytilmaydi. Cheklov: 10 so‘rov/daqiqa.'
+      summary: Kirish
+      tags:
+      - Hisob
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginAnswer'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      description: Refresh token bekor qilinadi.
+      summary: Chiqish
+      tags:
+      - Hisob
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      description: Kim kirgani va nima tasdiqlangani.
+      summary: Mening profilim
+      tags:
+      - Hisob
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+  /api/v1/auth/password/reset/:
+    post:
+      operationId: auth_password_reset_create
+      description: 'Javob har doim bir xil: email bor-yo‘qligi oshkor bo‘lmaydi. Cheklov:
+        10 so‘rov/daqiqa.'
+      summary: Parolni tiklash so‘rovi
+      tags:
+      - Tasdiqlash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/password/reset/confirm/:
+    post:
+      operationId: auth_password_reset_confirm_create
+      description: 'Xatdagi uid va token bilan. Cheklov: 10 so‘rov/daqiqa.'
+      summary: Yangi parol o‘rnatish
+      tags:
+      - Tasdiqlash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/password/reset/telegram/:
+    post:
+      operationId: auth_password_reset_telegram_create
+      description: 'Javob har doim bir xil. Cheklov: 10 so‘rov/daqiqa.'
+      summary: Parolni Telegram orqali tiklash so‘rovi
+      tags:
+      - Tasdiqlash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TelegramResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TelegramResetRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/password/reset/telegram/confirm/:
+    post:
+      operationId: auth_password_reset_telegram_confirm_create
+      description: 'Telefon, kod va yangi parol. Cheklov: 10 so‘rov/daqiqa.'
+      summary: Telegram kodi bilan yangi parol
+      tags:
+      - Tasdiqlash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TelegramResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TelegramResetConfirmRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: refresh_token cookie kerak. Cookie har safar almashadi.
+      summary: Tokenni yangilash
+      parameters:
+      - in: header
+        name: X-Requested-With
+        schema:
+          type: string
+        description: Ixtiyoriy qiymat; boshqa saytdan soxta so‘rovni to‘sadi
+        required: true
+      tags:
+      - Hisob
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Access'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+  /api/v1/auth/register/:
+    post:
+      operationId: auth_register_create
+      description: 'Xaridor hisobi yaratadi. Refresh token httpOnly cookie’da keladi.
+        Cheklov: 10 so‘rov/daqiqa.'
+      summary: Ro‘yxatdan o‘tish
+      tags:
+      - Hisob
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginAnswer'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/telegram/link/:
+    post:
+      operationId: auth_telegram_link_create
+      description: 'Bir martalik bot havolasi, 15 daqiqa. Cheklov: 10 so‘rov/daqiqa.'
+      summary: Telegram havolasi
+      tags:
+      - Tasdiqlash
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramLink'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Bot sozlanmagan
+  /api/v1/auth/telegram/verify/:
+    post:
+      operationId: auth_telegram_verify_create
+      description: 'Botga kontakt yuborilgach kelgan 6 xonali kod. 5 daqiqa, 5 urinish.
+        Cheklov: 10 so‘rov/daqiqa.'
+      summary: Telefonni kod bilan tasdiqlash
+      tags:
+      - Tasdiqlash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/cart/:
+    get:
+      operationId: cart_retrieve
+      description: Faqat tasdiqlangan xaridor (Telegram bot yoki email). Do‘konlar
+        bo‘yicha guruhlangan.
+      summary: Savatni ko‘rish
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Savat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+  /api/v1/cart/checkout/:
+    post:
+      operationId: cart_checkout_create
+      description: Faqat tasdiqlangan xaridor (Telegram bot yoki email). Har do‘konga
+        alohida buyurtma; bitta qator yaroqsiz bo‘lsa hech biri yaratilmaydi. To‘lov
+        yo‘q.
+      summary: Buyurtma berish
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Buyurtma
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+  /api/v1/cart/checkout/code/:
+    post:
+      operationId: cart_checkout_code_create
+      description: 'Faqat tasdiqlangan xaridor (Telegram bot yoki email). Kod Telegram’ga,
+        u bog‘lanmagan bo‘lsa emailga boradi. Qayta so‘rash: 60 soniyadan keyin. Cheklov:
+        10 so‘rov/daqiqa.'
+      summary: Buyurtma kodini yuborish
+      tags:
+      - Buyurtma
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeChannel'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/cart/items/:
+    post:
+      operationId: cart_items_create
+      description: Faqat tasdiqlangan xaridor (Telegram bot yoki email). Mavjud qatorning
+        miqdori almashtiriladi.
+      summary: Savatga qo‘shish
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Savat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddToCartRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddToCartRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddToCartRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+  /api/v1/cart/items/{item_id}/:
+    patch:
+      operationId: cart_items_partial_update
+      description: Faqat tasdiqlangan xaridor (Telegram bot yoki email). {item_id}
+        — mahsulot ID si.
+      summary: Miqdorni o‘zgartirish
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Savat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedQuantityRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedQuantityRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedQuantityRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+    delete:
+      operationId: cart_items_destroy
+      description: Faqat tasdiqlangan xaridor (Telegram bot yoki email). {item_id}
+        — mahsulot ID si.
+      summary: Savatdan o‘chirish
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Savat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+  /api/v1/categories/:
+    get:
+      operationId: categories_list
+      description: Do‘konlarni filtrlash uchun.
+      summary: Kategoriyalar
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Katalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/floors/:
+    get:
+      operationId: floors_list
+      description: Faqat nashr qilingan qavatlar.
+      summary: Qavatlar
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Katalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Floor'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      description: Server va baza ishlayotganini bildiradi.
+      summary: Holat tekshiruvi
+      tags:
+      - Tizim
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/v1/instagram/:
+    get:
+      operationId: instagram_list
+      description: Markazning o‘z postlari.
+      summary: Instagram postlari
+      tags:
+      - Katalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InstagramPost'
+          description: ''
+  /api/v1/mall/:
+    get:
+      operationId: mall_retrieve
+      description: Nomi, manzili va ish vaqti.
+      summary: Savdo markazi
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Katalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mall'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+  /api/v1/orders/:
+    get:
+      operationId: orders_list
+      description: Faqat tasdiqlangan xaridor (Telegram bot yoki email). Faqat o‘ziniki.
+      summary: Buyurtmalarim
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Buyurtma
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+  /api/v1/orders/{id}/:
+    get:
+      operationId: orders_retrieve
+      description: Faqat tasdiqlangan xaridor (Telegram bot yoki email). Birovniki
+        404.
+      summary: Bitta buyurtma
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      tags:
+      - Buyurtma
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+  /api/v1/promotions/:
+    get:
+      operationId: promotions_list
+      description: Faqat hozir amal qilayotganlari.
+      summary: Aksiyalar
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: pinned
+        schema:
+          type: boolean
+        description: Bosh sahifadagilar
+      tags:
+      - Katalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPromotionList'
+          description: ''
+  /api/v1/shops/:
+    get:
+      operationId: shops_list
+      description: Sahifada 20 tadan.
+      summary: Do‘konlar va qidiruv
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Kategoriya slug’i
+      - in: query
+        name: floor
+        schema:
+          type: integer
+        description: Qavat raqami
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      - in: query
+        name: lang_only
+        schema:
+          type: boolean
+        description: Faqat tanlangan tilda qidirish
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Do‘kon yoki mahsulot nomi
+      tags:
+      - Katalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedShopListList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+  /api/v1/shops/{slug}/:
+    get:
+      operationId: shops_retrieve
+      description: Mahsulotlar, aksiyalar va postlar bilan.
+      summary: Do‘kon sahifasi
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Katalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopDetail'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Topilmadi
+components:
+  schemas:
+    Access:
+      type: object
+      properties:
+        access:
+          type: string
+      required:
+      - access
+    AddToCartRequest:
+      type: object
+      properties:
+        item:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 1
+      required:
+      - item
+    Cart:
+      type: object
+      properties:
+        shops:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartShop'
+        total:
+          type: integer
+        has_unpriced:
+          type: boolean
+      required:
+      - has_unpriced
+      - shops
+      - total
+    CartLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ItemKindEnum'
+        price_type:
+          $ref: '#/components/schemas/PriceTypeEnum'
+        unit_price:
+          type: integer
+          nullable: true
+        quantity:
+          type: integer
+        line_total:
+          type: integer
+          nullable: true
+        problem:
+          type: string
+          nullable: true
+          description: Nega sotib olib bo‘lmasligi yoki null
+      required:
+      - id
+      - item_id
+      - kind
+      - line_total
+      - name
+      - price_type
+      - problem
+      - quantity
+      - unit_price
+    CartShop:
+      type: object
+      properties:
+        shop:
+          $ref: '#/components/schemas/NamedShop'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLine'
+        subtotal:
+          type: integer
+        has_unpriced:
+          type: boolean
+      required:
+      - has_unpriced
+      - lines
+      - shop
+      - subtotal
+    Category:
+      type: object
+      description: Adds a `lang` value to the serializer context (from ?lang=...).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - name
+      - slug
+    ChannelEnum:
+      enum:
+      - telegram
+      - email
+      type: string
+      description: |-
+        * `telegram` - telegram
+        * `email` - email
+    CodeChannel:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+      required:
+      - channel
+    CodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+      required:
+      - code
+    Detail:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    Floor:
+      type: object
+      description: Adds a `lang` value to the serializer context (from ?lang=...).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          description: 'Example: -1 for basement, 0 for ground, 1, 2...'
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        map_svg:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/FloorPhoto'
+          readOnly: true
+      required:
+      - description
+      - id
+      - map_svg
+      - name
+      - number
+      - photos
+    FloorPhoto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+      required:
+      - id
+      - image
+    FloorRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
+      - number
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          description: ok yoki error
+        version:
+          type: string
+        database:
+          type: string
+          description: ok yoki error
+      required:
+      - database
+      - status
+      - version
+    InstagramPost:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        url:
+          type: string
+          format: uri
+          maxLength: 200
+        kind:
+          $ref: '#/components/schemas/PostKindEnum'
+      required:
+      - id
+      - url
+    Item:
+      type: object
+      description: Adds a `lang` value to the serializer context (from ?lang=...).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/ItemKindEnum'
+        name:
+          type: string
+          readOnly: true
+        price_type:
+          $ref: '#/components/schemas/PriceTypeEnum'
+        price:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        is_available:
+          type: boolean
+        sellable_quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+      required:
+      - id
+      - name
+    ItemKindEnum:
+      enum:
+      - product
+      - service
+      type: string
+      description: |-
+        * `product` - Product
+        * `service` - Service
+    LoginAnswer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        phone_verified:
+          type: boolean
+        email_verified:
+          type: boolean
+        telegram_linked:
+          type: boolean
+        can_buy:
+          type: boolean
+          description: Savat va buyurtma ochiqmi
+        access:
+          type: string
+          description: 'Authorization: Bearer <access>'
+      required:
+      - access
+      - can_buy
+      - email
+      - email_verified
+      - id
+      - phone
+      - phone_verified
+      - role
+      - telegram_linked
+    LoginRequestRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          description: '+998901234567'
+        password:
+          type: string
+          minLength: 1
+      required:
+      - password
+      - phone
+    Mall:
+      type: object
+      description: Adds a `lang` value to the serializer context (from ?lang=...).
+      properties:
+        name:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          maxLength: 20
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        instagram:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+      required:
+      - address
+      - name
+    NamedShop:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+      required:
+      - id
+      - name
+      - slug
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        shop:
+          $ref: '#/components/schemas/OrderShop'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        total:
+          type: integer
+        has_unpriced_items:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+      required:
+      - created_at
+      - has_unpriced_items
+      - id
+      - lines
+      - number
+      - shop
+      - status
+      - total
+    OrderLine:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          type: integer
+          nullable: true
+        price_type:
+          $ref: '#/components/schemas/PriceTypeEnum'
+      required:
+      - name
+      - price_type
+      - quantity
+      - unit_price
+    OrderShop:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    PaginatedPromotionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Promotion'
+    PaginatedShopListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShopList'
+    PasswordResetConfirmRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+          minLength: 1
+        token:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 8
+      required:
+      - password
+      - token
+      - uid
+    PasswordResetRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    PatchedQuantityRequest:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          maximum: 999
+          description: 0 bo‘lsa qator o‘chadi
+    PostKindEnum:
+      enum:
+      - post
+      - video
+      type: string
+      description: |-
+        * `post` - Post
+        * `video` - Video
+    PriceTypeEnum:
+      enum:
+      - fixed
+      - from
+      - ask
+      type: string
+      description: |-
+        * `fixed` - Fixed price
+        * `from` - Price from
+        * `ask` - Ask the shop
+    Promotion:
+      type: object
+      description: Adds a `lang` value to the serializer context (from ?lang=...).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        discount_percent:
+          type: integer
+          maximum: 100
+          minimum: 1
+          nullable: true
+        banner:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        is_pinned:
+          type: boolean
+          description: Show on the home page first.
+        shop:
+          allOf:
+          - $ref: '#/components/schemas/NamedShop'
+          readOnly: true
+      required:
+      - banner
+      - ends_at
+      - id
+      - shop
+      - starts_at
+      - title
+    RegisterRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+        email:
+          oneOf:
+          - type: string
+            format: email
+            default: ''
+          - type: string
+            maxLength: 0
+      required:
+      - password
+      - phone
+    RoleEnum:
+      enum:
+      - customer
+      - tenant
+      - admin
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `tenant` - Tenant
+        * `admin` - Admin
+    ShopDetail:
+      type: object
+      description: 'The full shop page: texts, all photos, products, running promotions,
+        Instagram posts.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          description: Filled from the English name if empty.
+          oneOf:
+          - type: string
+            maxLength: 50
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        name:
+          type: string
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category'
+          readOnly: true
+        floor:
+          allOf:
+          - $ref: '#/components/schemas/FloorRef'
+          readOnly: true
+        photo:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        phone:
+          type: string
+          maxLength: 20
+        telegram:
+          type: string
+          maxLength: 64
+        instagram:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        zone_id:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+          readOnly: true
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
+          readOnly: true
+        promotions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Promotion'
+          readOnly: true
+        instagram_posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstagramPost'
+          readOnly: true
+      required:
+      - category
+      - description
+      - floor
+      - id
+      - instagram_posts
+      - items
+      - name
+      - photo
+      - photos
+      - promotions
+    ShopList:
+      type: object
+      description: 'A shop card in a list: enough to show and to link to the detail
+        page.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          description: Filled from the English name if empty.
+          oneOf:
+          - type: string
+            maxLength: 50
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        name:
+          type: string
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category'
+          readOnly: true
+        floor:
+          allOf:
+          - $ref: '#/components/schemas/FloorRef'
+          readOnly: true
+        photo:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        phone:
+          type: string
+          maxLength: 20
+        telegram:
+          type: string
+          maxLength: 64
+        instagram:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        zone_id:
+          type: string
+          maxLength: 50
+      required:
+      - category
+      - floor
+      - id
+      - name
+      - photo
+    StatusEnum:
+      enum:
+      - new
+      - accepted
+      - ready
+      - done
+      - cancelled
+      type: string
+      description: |-
+        * `new` - New
+        * `accepted` - Accepted by the shop
+        * `ready` - Ready
+        * `done` - Done
+        * `cancelled` - Cancelled
+    TelegramLink:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - url
+    TelegramResetConfirmRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          description: 6 xonali kod
+        password:
+          type: string
+          minLength: 8
+      required:
+      - code
+      - password
+      - phone
+    TelegramResetRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+      required:
+      - phone
+    UidTokenRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+          minLength: 1
+        token:
+          type: string
+          minLength: 1
+      required:
+      - token
+      - uid
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        phone_verified:
+          type: boolean
+        email_verified:
+          type: boolean
+        telegram_linked:
+          type: boolean
+        can_buy:
+          type: boolean
+          description: Savat va buyurtma ochiqmi
+      required:
+      - can_buy
+      - email
+      - email_verified
+      - id
+      - phone
+      - phone_verified
+      - role
+      - telegram_linked
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,11 +1,23 @@
 ## Now
-Phase 4 (Build), Stage 1 (0.1.0) is done in code and docs: code in `src/backend` (Django API in Docker with PostgreSQL) and `src/frontend` (React, CORS for Netlify). Stage 1 is tagged v0.1.0 locally (not pushed). Next: Stage 2 (0.2.0), data models and Django admin. Deadline 2026-12-27.
+Phase 4 (Build), sprint to 27 December. Bot 0.8.0: shopper, tenant notice, channel approval, contact, webhook (186 tests). Next: channel setup and a try in Telegram, then deploy.
 
 ## Open
+- [ ] Try the new bot in Telegram: all 4 languages, catalog, cart, order
+- [ ] Create the Telegram channel, make the bot its admin, set TELEGRAM_CHANNEL_ID
+- [ ] Link a tenant and an admin with /id, then try order notice, approval and contact in Telegram
+- [ ] Bot (later): tenant accepts or cancels an order, mute notices, news command, daily report, failed-message alert
+- [ ] Independent review of the bot and code endpoints (/code-review) before deploy
+- [ ] Browser click-through of login, register, cart, orders, account (written 2026-12-22, API flow checked with curl)
+- [ ] Telegram link button: test with the real bot token (not set yet)
+- [ ] Mobile check of the whole site on a real phone (360 px)
+- [ ] Stage 7: deploy to DigitalOcean and Netlify, then tag v1.0.0 (docs/DEPLOY.md not executed)
+- [ ] Telegram channel posting and bot-based password reset
 - [ ] Stage 2 (0.2.0): data models and Django admin (STAGES.md)
 - [ ] Map approach (OPEN_QUESTIONS #19): recommend react-zoom-pan-pinch, to decide before Stage 4
 - [ ] Stakeholder: confirm that all 4 languages are mandatory for content (#20; developer decided 2026-12-22)
-- [ ] Stakeholder: sales/promo approval (#5), online payment in MVP (#6), data collection (#7), existing systems (#8), photo/drone material (#9), floor plans (#23), real hosting and cost (#21)
+- [ ] Stakeholder: confirm in writing the answers of 2026-12-22 (#5–#9, #13, #20, #23); #24 answered: the mall does not hide promotions
+- [ ] Floor plans: check against docs/chizma_talablari.md before import; add zone_id check on upload (Stage 4)
+- [ ] 2FA (TOTP) for the mall admin panel /admin/ (#22, decided 2026-12-22): build after the design, about 1 day
 - [ ] Developer: fit Stage 5b (marketplace: cart, orders) into the 6-day plan. Bot is minimal, 2FA after 27 December. Stage 5b still needs a cut or an extended date (#12)
 
 ## Phases
@@ -14,6 +26,8 @@ Phase 4 (Build), Stage 1 (0.1.0) is done in code and docs: code in `src/backend`
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Bot: tenant order notice, channel approval, contact, webhook mode (0.8.0)
+- [x] Bot: 4 languages, menu, catalog, cart, checkout, orders (0.7.0)
 - [x] Fork the template (0.0.0)
 - [x] 1. Brainstorm: docs/brainstorm/01, OPEN_QUESTIONS #1–#22, PRD v0.1 (branch phase/1-brainstorm)
 - [x] 2. Research: docs/RESEARCH.md with sources, stack decided Django + aiogram (branch phase/2-research)

@@ -22,3 +22,8 @@ Thumbs.db
 
 # local AI tool state (keep shared config)
 .claude/settings.local.json
+media/
+
+# Editor swap files (may hold a copy of .env)
+*.swp
+*.swo

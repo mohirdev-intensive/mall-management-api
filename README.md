@@ -20,7 +20,7 @@ Savdo markazida yuzlab do'kon bor, lekin xaridor kerakli do'konni topish uchun q
 - **Do'konni topish:** nom, kategoriya (kiyim, poyabzal, kosmetika...) yoki qavat bo'yicha qidiruv. O'zbek (lotin va kirill), rus va ingliz tillarida.
 - **Qavat xaritasi:** do'konni tanlasangiz, u qaysi qavatda ekanini xaritada ko'rasiz (telefonda ham).
 - **Ijarachi kabineti:** ijarachi o'z mahsulot, xizmat va akciyasini kiritadi.
-- **Telegram bot:** qidiruv, akciyalar va aloqa telefonda.
+- **Telegram bot:** 4 tilda katalog, qidiruv, savat, buyurtma va buyurtma holati haqida xabar; admin bilan aloqa; ijarachiga yangi buyurtma xabari; akciyani admin tasdiqlab kanalga chiqarish.
 
 Analitika va to'lov keyingi bosqichda.
 
@@ -40,7 +40,7 @@ Hozir: rejalashtirish. Hujjatlar:
 
 ## Stack
 
-Backend: Python 3.12, Django 5.2 LTS, Django REST Framework, PostgreSQL 18, Docker (gunicorn). Frontend: React, TypeScript, Vite. Telegram bot: aiogram (keyingi bosqich). Qarorlar: `docs/decisions.md` (2026-12-20 va 2026-12-21).
+Backend: Python 3.12, Django 5.2 LTS, Django REST Framework, PostgreSQL 18, Docker (gunicorn). Frontend: React, TypeScript, Vite. Telegram bot: aiogram. Qarorlar: `docs/decisions.md` (2026-12-20 va 2026-12-21).
 
 Joylashuv: backend `src/backend/`, frontend `src/frontend/`. Joylashtirish: frontend Netlify da, backend DigitalOcean serverida Docker bilan (`docs/ARCHITECTURE.md` 7-bo'lim).
 
@@ -67,6 +67,18 @@ npm run dev                                      # http://localhost:5173
 Tekshirish: `http://localhost:5173` sahifasida `Status: ok` va versiya ko'rinishi kerak.
 
 Backend faqat Docker orqali ishlatiladi. Sabab: `docs/decisions.md` (2026-12-21).
+
+**Demo ma'lumot va API hujjati** (`docker compose up -d` dan keyin):
+
+```bash
+docker compose exec web python manage.py seed_demo   # 10 do'kon, 200 mahsulot/xizmat
+python3 scripts/api_docs.py                          # barcha endpoint'larni sinab, hujjatni yangilaydi
+```
+
+API hujjati: [docs/API.md](docs/API.md), Postman collection: `docs/postman_collection.json`.
+Swagger (interaktiv): http://localhost:8000/api/v1/docs/, OpenAPI fayli: `docs/openapi.yaml`.
+
+Admin foydalanuvchi: `docker compose exec web python manage.py createsuperuser`, keyin http://localhost:8000/admin/.
 
 ## Talab qilingan sirlar
 

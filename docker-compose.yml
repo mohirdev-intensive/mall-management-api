@@ -3,13 +3,15 @@
 #   2. docker compose up --build
 #   3. API health: http://localhost:8000/api/v1/health/   Admin: http://localhost:8000/admin/
 #
-# The React app runs on the host (npm run dev in src/frontend), not in this file.
-# Production: the backend runs in Docker on DigitalOcean, the frontend on Netlify (see docs/DEPLOY.md, Stage 1.0.0).
+# Services: db (PostgreSQL), redis (job queue), web (API + admin), worker (Celery background jobs),
+# bot (Telegram, polling).
+# Production: the backend runs in Docker on DigitalOcean (see docs/DEPLOY.md, Stage 1.0.0).
 name: mall
 
 services:
   db:
     image: postgres:18
+    restart: unless-stopped
     # POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD come from src/backend/.env.
     env_file: src/backend/.env
     volumes:
@@ -24,7 +26,23 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:8.12-alpine
+    restart: unless-stopped
+    # No "ports": Redis is reachable only by the other containers (decisions 2026-12-22).
+    env_file: src/backend/.env
+    # Refuses to start without a password. The queue is saved to disk, so jobs survive a restart.
+    command: ["sh", "-c", 'test -n "$$REDIS_PASSWORD" || { echo "REDIS_PASSWORD is empty in src/backend/.env" >&2; exit 1; }; exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   web:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: src/backend/Dockerfile
@@ -34,11 +52,58 @@ services:
       # These values win over src/backend/.env (which is written for running on the host).
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      REDIS_HOST: redis
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    # Same code as "web", but runs background jobs instead of the API.
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: src/backend/Dockerfile
+    env_file: src/backend/.env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      REDIS_HOST: redis
+    # Skips docker-entrypoint.sh: only "web" runs migrations.
+    # -B runs the scheduler (beat) inside this one worker. With a second worker, move beat to its own service.
+    entrypoint: ["celery", "-A", "config", "worker", "-B", "--schedule=/tmp/celerybeat-schedule", "--loglevel=INFO", "--concurrency=2"]
+    command: []
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  bot:
+    # Telegram bot. BOT_MODE=polling (local, default) or webhook (server; listens on 8080 inside the
+    # Docker network, the reverse proxy forwards /telegram/webhook to it). One environment per token.
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: src/backend/Dockerfile
+    env_file: src/backend/.env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      REDIS_HOST: redis  # the bot queues messages for the worker (orders, approvals, contact)
+    entrypoint: ["python", "manage.py", "runbot"]
+    command: []
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_started
 
 volumes:
   pgdata:
+  redisdata:

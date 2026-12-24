@@ -268,6 +268,7 @@ not "later" (later never comes).
 | `docs/OPEN_QUESTIONS.md` | Decisions waiting for the stakeholder or the developer, with what was assumed meanwhile | When a question appears or is answered |
 | `docs/RESEARCH.md` | Research findings with sources | Phase 2, and before any big new choice |
 | `docs/ARCHITECTURE.md` | Technical design | Phase 3, and when design changes |
+| `src/backend/core/api_schema.py`, `docs/openapi.yaml`, `docs/API.md` | API documentation in Uzbek (developer's request, 2026-12-24) | In the same step as any new or changed endpoint: describe it, run `python manage.py spectacular --file ../../docs/openapi.yaml` in `src/backend`, then add it to `scripts/api_docs.py` and run that |
 | `docs/STAGES.md` | Development plan | Phase 3, and when the plan changes |
 | `docs/decisions.md` | Decisions someone could question later (format below) | When the decision is made |
 | `docs/lessons.md` | One line per mistake corrected or gotcha found, plus the rule that prevents it | When it happens |

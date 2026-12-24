@@ -1,0 +1,87 @@
+"""Real Telegram update objects through the real router; only the network call is replaced."""
+
+from datetime import datetime, timezone
+from unittest.mock import patch
+
+from aiogram import Bot, Dispatcher
+from aiogram.client.session.base import BaseSession
+from aiogram.types import CallbackQuery, Chat, Message, Update, User
+from asgiref.sync import async_to_sync
+from django.test import TransactionTestCase
+
+from core import bot
+from core.models import SupportMessage, User as Account
+
+from .bot_data import make_shop
+
+
+class RecordingSession(BaseSession):
+    def __init__(self):
+        super().__init__()
+        self.calls = []
+
+    async def make_request(self, bot, method, timeout=None):
+        self.calls.append(method)
+
+    async def stream_content(self, *args, **kwargs):
+        yield b''
+
+    async def close(self):
+        pass
+
+
+def message(text, chat_type='private', update_id=1):
+    return Update(update_id=update_id, message=Message(
+        message_id=update_id, date=datetime.now(timezone.utc), text=text,
+        chat=Chat(id=7, type=chat_type), from_user=User(id=7, is_bot=False, first_name='A', language_code='en'),
+    ))
+
+
+def press(data):
+    sent = message('old').message
+    return Update(update_id=2, callback_query=CallbackQuery(
+        id='1', chat_instance='1', data=data, message=sent, from_user=sent.from_user))
+
+
+class DispatchTests(TransactionTestCase):
+    def setUp(self):
+        make_shop(1)
+        self.session = RecordingSession()
+        self.bot = Bot(token='1:test', session=self.session)
+        self.dispatcher = Dispatcher()
+        self.dispatcher.include_router(bot.build_router())
+
+    def feed(self, update):
+        self.session.calls.clear()
+        async_to_sync(self.dispatcher.feed_update)(self.bot, update)
+        return self.session.calls
+
+    def texts(self, update):
+        return [getattr(call, 'text', None) for call in self.feed(update)]
+
+    def test_start_menu_search_and_language(self):
+        self.assertIn('Choose a language:', self.texts(message('/start')))
+        self.assertIn('Catalog. Choose a section:', self.texts(message('🛍 Catalog')))
+        self.assertIn('Results for “Shop1”:', self.texts(message('Shop1'))[0])
+        self.assertIn('Язык сохранён.', self.texts(press('lang:ru')))
+        self.assertIn('Каталог. Выберите раздел:', self.texts(press('cats:0')))
+
+    def reply(self, text, to):
+        update = message(text, update_id=3)
+        me = User(id=self.bot.id, is_bot=True, first_name='Bot')
+        original = message(to).message.model_copy(update={'from_user': me})
+        return Update(update_id=3, message=update.message.model_copy(update={'reply_to_message': original}))
+
+    def test_replies_reach_the_admin_and_the_shopper(self):
+        Account.objects.create(username='admin', telegram_id=8, role=Account.Role.ADMIN)
+        Account.objects.create(username='b', phone='+998900000007', telegram_id=7, phone_verified=True)
+        with patch('core.tasks.deliver_notification.apply_async'):
+            prompt = self.feed(message('✉️ Contact the admin'))[0].text
+            self.assertIn('Your message was sent to the admin.', self.texts(self.reply('Parking?', to=prompt)))
+            Account.objects.filter(telegram_id=7).update(telegram_id=None, phone_verified=False)
+            Account.objects.filter(telegram_id=8).update(telegram_id=7)  # the same test chat is now the admin
+            ref = SupportMessage.objects.get().ref
+            self.assertIn('The answer was sent.', self.texts(self.reply('Yes.', to=f'✉️ #{ref}\nParking?')))
+
+    def test_group_chats_get_no_answer(self):
+        self.assertEqual(self.feed(message('🛒 Cart', chat_type='group')), [])

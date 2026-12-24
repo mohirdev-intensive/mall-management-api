@@ -50,3 +50,9 @@ class CorsTests(TestCase):
         response = self.client.get('/api/v1/health/', HTTP_ORIGIN='https://evil.example')
 
         self.assertNotIn('Access-Control-Allow-Origin', response)
+
+    def test_listed_origin_may_send_cookies(self):
+        # Without this header the browser drops the session cookie on login and cart calls.
+        response = self.client.get('/api/v1/health/', HTTP_ORIGIN='https://mall.netlify.app')
+
+        self.assertEqual(response['Access-Control-Allow-Credentials'], 'true')

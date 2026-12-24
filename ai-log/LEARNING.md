@@ -14,6 +14,47 @@
 - **Holat:** needs review | understood
 -->
 
+## 2026-12-24 — Tasdiqlash kodini xavfsiz saqlash
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** 6 xonali kodning o'zi emas, hash'i saqlanadi; 5 daqiqa, 5 urinish, bir martalik.
+- **Nega:** 6 xonali kod atigi million variant. Urinish cheklanmasa, dastur hammasini sinab chiqadi. Baza o'g'irlansa, ochiq kod ko'rinib qoladi.
+- **Muqobil:** Kodni ochiq saqlash (sodda, xavfli). Uzun havola (xavfsiz, lekin qo'lda yozib bo'lmaydi).
+- **Tekshiruv savoli:** Nega noto'g'ri kod kiritilganda funksiya xato tashlamaydi, balki oddiy `None` qaytaradi?
+- **Holat:** needs review
+
+## 2026-12-23 — Outbox: xabar avval bazaga yoziladi
+- **Stage / faza:** Phase 4, bot bosqichi
+- **Qaror / vaziyat:** Buyurtma holati o'zgarganda `Notification` qatori shu tranzaksiyada yoziladi, Redis'ga faqat ID boradi (`on_commit`). Nazoratchi vazifa qolib ketganlarni qayta yuboradi.
+- **Nega:** Redis yoki worker ishlamasa ham xabar bazada turadi. Sinovda Redis to'xtatildi: buyurtma saqlandi, xabar keyin yetkazildi (urinildi).
+- **Muqobil:** To'g'ridan-to'g'ri Redis'ga yozish (sodda, lekin xabar yo'qolishi mumkin).
+- **Tekshiruv savoli:** Nega vazifa `on_commit` dan keyin navbatga qo'yiladi?
+- **Javob (2026-12-24):** "worker qatorni topmasa vazifa tugaydi, keyin nazoratchi qayta yuboradi". Mexanizm to'g'ri. Qo'shimcha: rollback bo'lsa qator umuman yo'q, nazoratchi ham topmaydi va hech narsa yuborilmaydi (xavfsizlik shunda).
+- **Holat:** needs review
+
+## 2026-12-23 — Navbat (queue): Celery va Redis
+- **Stage / faza:** Phase 4, bot bosqichi
+- **Qaror / vaziyat:** `docker compose` ga `redis` (navbat) va `worker` (Celery) qo'shildi.
+- **Nega:** Telegram sekin javob bersa yoki ishlamasa, xaridorning so'rovi kutib qolmasligi kerak. Django vazifani Redis'ga yozadi va darhol javob beradi; worker uni keyin bajaradi.
+- **Muqobil:** Django ichida to'g'ridan-to'g'ri yuborish (oddiy, lekin sekin va xabar yo'qolishi mumkin). Jadvalni har necha soniyada tekshirish (qo'shimcha servissiz).
+- **Tekshiruv savoli:** `web` to'xtab qolsa ham navbatdagi vazifa bajariladimi? `worker` to'xtab qolsa nima bo'ladi?
+- **Holat:** needs review
+
+## 2026-12-22 — Cookies and CSRF between two websites
+- **Stage / faza:** Stage 5 (React account and cart), Phase 4
+- **Qaror / vaziyat:** The React site (Netlify) logs in against the Django API (another domain). Login uses the session cookie; every POST sends the CSRF token in a header. CORS allows the cookie with `credentials: 'include'`.
+- **Nega:** A browser does not send cookies to another domain unless the server allows it (CORS credentials) and the cookie is SameSite=None; Secure. Django also checks the Origin header of every POST against CSRF_TRUSTED_ORIGINS. These protect login from forged requests from other sites.
+- **Muqobil:** A token in localStorage with an Authorization header (no cookies, but the token is readable by any script on the page, so one XSS could steal it). Or the API on the same domain as the site (simplest, needs one domain).
+- **Tekshiruv savoli:** Why does the React site have to send the CSRF token in a header, and why is the cookie not enough on its own when the site is on another domain?
+- **Holat:** needs review
+
+## 2026-12-22 — Custom user model and two admin sites
+- **Stage / faza:** Stage 2 (0.2.0), Phase 4
+- **Qaror / vaziyat:** core.User (AbstractUser) with role (customer, tenant, admin) and phone. Two admin sites: /admin/ for the mall admin, /tenant/ for tenants.
+- **Nega:** Django admin only checks is_staff, so role is the one source of truth and is_staff is calculated from it in User.save(). A model that is not registered on the tenant site cannot be opened there, even by a typed URL.
+- **Muqobil:** Standard User + Profile (two tables). One admin with get_queryset rules (easy to forget one check).
+- **Tekshiruv savoli:** Why is the tenant console safer when a model is not registered on it, and what would happen if we registered the Shop model on both sites without restricting the tenant queryset?
+- **Holat:** needs review
+
 ## 2026-12-21 — Django LTS versus the newest release
 - **Stage / faza:** Stage 1 (0.1.0), Phase 4
 - **Qaror / vaziyat:** Django 5.2 LTS tanlandi, eng so'nggi 6.1 emas.
@@ -68,4 +109,20 @@
 - **Nega:** Bitta til ikkinchisiga tarjima qilinsa, ma'no o'zgarishi mumkin. Ustunlar sodda, Django admin bilan ishlaydi va qidiruvni bitta `icontains` bilan bajarish mumkin.
 - **Muqobil:** Alohida tarjima jadvali (`django-parler` kabi). Ko'p tilga kengaytirish oson, lekin model va admin murakkablashadi. Keyingi versiya uchun saqlab qo'yildi.
 - **Tekshiruv savoli:** Nega ustunlar nomida til kodi aniq bo'lishi kerak (`uz_lat` va `uz_cyr`)? Tarjima jadvali qachon foydali bo'ladi?
+- **Holat:** needs review
+
+## 2026-12-25 — Callback data is user input
+- **Stage / faza:** Stage 6 (bot), Phase 4
+- **Qaror / vaziyat:** Botdagi tugma faqat qisqa matn yuboradi (`add:<id>`, 64 baytgacha). Har bir savat va buyurtma amali shu tugmani bosgan odamning Telegram ID si bo'yicha tekshiriladi.
+- **Nega:** Tugma matnini soxtalashtirish yoki eski xabardagi tugmani bosish mumkin. ID ni bilish ruxsat degani emas.
+- **Muqobil:** Tugma matniga foydalanuvchi ID sini yozish (soxtalashtiriladi, noto'g'ri).
+- **Tekshiruv savoli:** Nega buyurtmani ochishda `pk` bilan birga `user=user` filtri ham kerak?
+- **Holat:** needs review
+
+## 2026-12-25 — Polling versus webhook
+- **Stage / faza:** Stage 6 (bot), Phase 4
+- **Qaror / vaziyat:** Lokalda bot Telegram'dan o'zi so'raydi (polling), serverda Telegram bizga yuboradi (webhook). Webhook so'rovi maxfiy kalit bilan tekshiriladi.
+- **Nega:** Webhook manzili internetga ochiq: kalitsiz har kim soxta "foydalanuvchi xabari" yubora oladi. Lokal kompyuterda ochiq https manzil yo'q, shuning uchun polling.
+- **Muqobil:** Serverda ham polling (soddaroq, lekin qarorda webhook tanlangan).
+- **Tekshiruv savoli:** Webhook'da maxfiy kalit bo'lmasa, hujumchi nima qila oladi?
 - **Holat:** needs review

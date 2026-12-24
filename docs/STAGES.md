@@ -23,12 +23,12 @@
 ## Stage 2 — Ma'lumot modeli va admin · 0.2.0 (22-kun)
 **Maqsad:** Qavat, kategoriya, do'kon, mahsulot/xizmat, akciya modellari; admin 4 tilda kiritadi (Django admin, mobilda ham ishlaydi).
 **Vazifalar:**
-- [ ] Modellar (ARCHITECTURE 3-bo'lim): Mall, Floor, Category, Shop, Item, Promotion
+- [x] Modellar (ARCHITECTURE 3-bo'lim): Mall, Floor, Category, Shop, Item, Promotion (+ FloorPhoto, ShopPhoto, InstagramPost, Notification)
 - [ ] Til maydonlari: name_uz_lat, name_uz_cyr, name_ru, name_en. Hammasi majburiy (decisions 2026-12-22). Buyurtmachi tasdig'i OPEN #20 da kutilmoqda (ASSUMPTION)
-- [ ] Qidiruv: standart 4 maydonda; checkbox bilan bitta tilda
-- [ ] Django admin: ro'yxatlar, qidiruv, filtr, mobil ko'rinish
-- [ ] Migratsiyalar, demo ma'lumot yuklash (fixture)
-- [ ] Testlar: model `__str__`, akciya muddati tekshiruvi
+- [ ] Qidiruv: standart 4 maydonda; checkbox bilan bitta tilda (keyingi qadam: API yoki admin qidiruvi)
+- [x] Django admin: ro'yxatlar, qidiruv, filtr (ikki sayt: /admin/ va /tenant/). Mobil ko'rinish: tekshirilmagan
+- [x] Migratsiyalar, demo ma'lumot yuklash (fixture: core/fixtures/demo_catalog.json)
+- [x] Testlar: model `__str__`, akciya muddati, ijarachi boshqa do'konni ko'rmasligi (46 test)
 **DoD:** admin dan do'kon yaratish mumkin (telefon brauzerida ham); testlar o'tadi; tag `v0.2.0`.
 
 ## Stage 3 — API va sayt: katalog, qidiruv, kartochka · 0.3.0 (23-kun)
@@ -75,13 +75,14 @@
 **DoD:** buyurtma yaratiladi va do'kon kabinetida ko'rinadi; tag `v0.5.1`.
 **Eslatma:** marketplace to'liq qoladi (2026-12-21 qarori). Hajm katta: agar 26-kungacha tugamasa, muddat buyurtmachi bilan muhokama qilinadi (OPEN #15).
 
-## Stage 6 — Telegram bot (minimal) · 0.6.0 (26-kun)
-**Maqsad:** Bot do'kon qidiruvi va aloqa ma'lumotini beradi. Minimal versiya (2026-12-21 qarori, `decisions.md`).
+## Stage 6 — Telegram bot (universal, option A) · 0.6.0 (26-kun)
+**Maqsad:** Bot telefonni tasdiqlaydi, shaxsiy xabarlar (buyurtma, aloqa, akciya) yuboradi. Katalog va xarid saytda, yangilik kanalda (decisions 2026-12-22).
 **Vazifalar:**
 - [ ] aiogram, `/start`, til tanlash (uz-lat, uz-cyr, ru, en); bot bir xil PostgreSQL modellarini o'qiydi
-- [ ] Qidiruv matni → do'kon ro'yxati (nom, qavat, telefon)
-- [ ] Do'kon kartochkasi: manzil va aloqa tugmasi
-- [ ] Akciyalar va marketplace (savat/buyurtma) botda yo'q, keyingi bosqich
+- [ ] Telefonni kontakt orqali tasdiqlash (xaridor ro'yxatdan o'tishi uchun)
+- [ ] Shaxsiy xabarlar: buyurtma holati, do'kon aloqasi, akciya (botni boshlaganlarga)
+- [ ] Yangilik kanali (Telegram kanal), bot emas
+- [ ] Katalog, xarita va savat botda yo'q, saytda
 **DoD:** botda do'kon topiladi va kartochka ochiladi; tag `v0.6.0`.
 
 ## Stage 7 — Tayyorlash va deploy · 1.0.0 (27-kun)
