@@ -118,3 +118,11 @@
 - **Muqobil:** Tugma matniga foydalanuvchi ID sini yozish (soxtalashtiriladi, noto'g'ri).
 - **Tekshiruv savoli:** Nega buyurtmani ochishda `pk` bilan birga `user=user` filtri ham kerak?
 - **Holat:** needs review
+
+## 2026-12-25 — Polling versus webhook
+- **Stage / faza:** Stage 6 (bot), Phase 4
+- **Qaror / vaziyat:** Lokalda bot Telegram'dan o'zi so'raydi (polling), serverda Telegram bizga yuboradi (webhook). Webhook so'rovi maxfiy kalit bilan tekshiriladi.
+- **Nega:** Webhook manzili internetga ochiq: kalitsiz har kim soxta "foydalanuvchi xabari" yubora oladi. Lokal kompyuterda ochiq https manzil yo'q, shuning uchun polling.
+- **Muqobil:** Serverda ham polling (soddaroq, lekin qarorda webhook tanlangan).
+- **Tekshiruv savoli:** Webhook'da maxfiy kalit bo'lmasa, hujumchi nima qila oladi?
+- **Holat:** needs review

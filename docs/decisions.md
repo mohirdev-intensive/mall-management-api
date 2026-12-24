@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-25 — Contact, approval and webhook are built before 27 December; supersedes the "after 27 December" priority of contact (2026-12-22)
+Why: The developer asked for them on 2026-12-25. Staff are recognised by the Telegram id a mall admin saves in /admin/ (they send /id to the bot), and the role is checked again on every press or reply. The approval button carries a hash of the post text. Channel posts go through the Notification table, so they are retried like other messages. The webhook needs a secret of 32+ characters and refuses requests without it.
+Rejected: Linking staff through the website flow (there is no frontend yet). Posting to the channel directly from the bot handler (no retry, no record).
+Revisit when: Staff get a self-service linking screen, or two bot processes are needed.
+
 ## 2026-12-25 — Bot screens are plain data built by sync functions; handlers only send them
 Why: Screens can be tested with the database and no Telegram (18 new bot tests). Each cart and order function takes the Telegram id of the person pressing, so a forged button cannot reach another account. The confirmation button carries a hash of the cart, so a changed price or quantity is shown again before ordering.
 Rejected: Logic inside aiogram handlers (hard to test). Keeping the cart in bot memory (the database cart is shared with the website). The rate limit is in memory because there is one polling process.

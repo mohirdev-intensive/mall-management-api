@@ -2,6 +2,16 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-25 — Telegram bot for staff, contact and webhook (0.8.0)
+Source: Ilyos, 2026-12-25 (add what the bot was missing)
+
+### Added
+- Tenants with a linked Telegram get a message about each new order of their shop.
+- Publishing a promotion asks the mall admins in the bot; after approval it is posted to the mall channel (`TELEGRAM_CHANNEL_ID`) and the tenant is told. `/promos` lists what is waiting. The website is not affected.
+- "Contact the admin": a linked shopper's message goes to the mall admins, their reply comes back (5 messages per 10 minutes, history in `/admin/`).
+- Webhook mode for the server (`BOT_MODE=webhook`) with a required secret.
+- `/id` command and a `telegram id` field on users in `/admin/` to link staff.
+
 ## 2026-12-25 — Telegram bot: 4 languages, catalog, cart and orders (0.7.0)
 Source: Ilyos, 2026-12-25 (finish the bot work in the agreed order)
 

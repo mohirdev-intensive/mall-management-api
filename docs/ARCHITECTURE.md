@@ -191,7 +191,7 @@ Ijarachi (do'kon egasi):
 - Akciya kanalga chiqdimi yoki rad etildimi, xabar.
 - Kunlik sotuv raqamlari (analitika keyin, OPEN #16 bilan birga).
 
-**Holat (0.7.0):** tayyor: 4 til, telefon tasdiqlash, katalog, `/search`, savat, buyurtma berish, buyurtmalar ro'yxati, holat xabari. Hali yo'q: ijarachiga yangi buyurtma xabari, akciyani kanalga tasdiqlash, xabarlarni o'chirish, aloqa, webhook.
+**Holat (0.7.0):** tayyor: 4 til, telefon tasdiqlash, katalog, `/search`, savat, buyurtma berish, buyurtmalar ro'yxati, holat xabari. 0.8.0 da qo'shildi: ijarachiga yangi buyurtma xabari, akciyani kanalga tasdiqlash (`/promos`), admin bilan aloqa (`SupportMessage`), webhook (`BOT_MODE`). Hali yo'q: ijarachining botdan buyurtmani qabul/bekor qilishi, xabarlarni o'chirish, kanalga yangilik buyrug'i, kunlik hisobot, yuborilmagan xabar ogohlantirishi. Kod: `bot_staff.py`.
 
 Kod: `bot.py` (handlerlar), `bot_catalog.py` va `bot_shopping.py` (ekranlar, Telegramsiz testlanadi), `bot_texts.py` (4 tildagi matnlar).
 

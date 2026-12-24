@@ -8,7 +8,7 @@
   Set `VITE_API_BASE_URL` in the Netlify dashboard to the API address (public value).
 - Backend: DigitalOcean server with Docker: `docker compose up -d --build` in the repo root.
   Services: `web` (gunicorn), `db` (PostgreSQL 18), `redis` (job queue, no published port), `worker` (Celery).
-- Telegram bot: compose service `bot` (long polling), started by `docker compose up -d` with the rest. Only one process may poll a token: do not run it locally and on the server with the same token at once. Check with `docker compose logs bot` for `Run polling for bot`. Webhook mode on the server is not built yet.
+- Telegram bot: compose service `bot` (long polling), started by `docker compose up -d` with the rest. Only one process may poll a token: do not run it locally and on the server with the same token at once. Check with `docker compose logs bot` for `Run polling for bot`. On the server use webhook mode, see "Telegram bot on the server" below.
 
 ## Secrets (never in git)
 Put these in `src/backend/.env` on the server, or in the server environment. Names only:
@@ -31,6 +31,19 @@ HTTPS: `DJANGO_BEHIND_PROXY=1`, `DJANGO_SECURE_SSL_REDIRECT=1`, `DJANGO_HSTS_SEC
 3. Check the health endpoint again.
 Database migrations are forward-only in this project. If a release added a migration, restore
 the database from a backup first (ASSUMPTION: backups are set up on the server; to confirm).
+
+## Telegram bot on the server (webhook)
+
+Not run on a real server yet.
+
+1. In `src/backend/.env`: `BOT_MODE=webhook`, `TELEGRAM_WEBHOOK_URL=https://<domain>`, `TELEGRAM_WEBHOOK_SECRET=<32+ random characters>`, `TELEGRAM_CHANNEL_ID`.
+2. The proxy forwards one path to the bot. Caddy in the same Docker network: `handle /telegram/webhook { reverse_proxy bot:8080 }` before the rule for the API. A proxy on the host instead needs `ports: ["127.0.0.1:8080:8080"]` on the `bot` service.
+3. `docker compose up -d --build`, then send `/start` to the bot.
+4. Back to polling (rollback): set `BOT_MODE=polling` and restart `bot`; it removes the webhook itself.
+
+## Telegram accounts for staff
+
+A tenant or mall admin sends `/id` to the bot. A mall admin puts the number into that user's `telegram id` field in `/admin/`.
 
 ## Uploaded files
 Floor maps, shop photos and banners are stored in `src/backend/media` (Docker volume needed:
