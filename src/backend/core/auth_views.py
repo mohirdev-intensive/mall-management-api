@@ -21,11 +21,14 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from . import codes
+from .code_delivery import DeliveryError, send_code
 from .models import User
 from .phone import normalize_phone
 from .tokens import email_verification_token
 
 GENERIC_LOGIN_ERROR = 'Phone or password is wrong.'
+WRONG_CODE = 'The code is wrong or expired.'
 
 
 def user_summary(user):
@@ -307,3 +310,59 @@ class TelegramLinkView(AuthThrottleMixin, APIView):
             'url': f'https://t.me/{bot_username}?start={link.code}',
             'expires_at': link.expires_at,
         })
+
+
+class CodeSerializer(serializers.Serializer):
+    code = serializers.RegexField(r'^\d{6}$')
+
+
+class TelegramVerifyView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/telegram/verify/ {code} — the code the bot sent after the contact was shared."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from .telegram import verify_phone
+
+        serializer = CodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not verify_phone(request.user, serializer.validated_data['code']):
+            return Response({'detail': WRONG_CODE}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(user_summary(request.user))
+
+
+class TelegramPasswordResetRequestView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/password/reset/telegram/ {phone}. Same answer whether the phone exists or not."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        phone = normalize_phone(request.data.get('phone', ''))
+        user = User.objects.filter(phone=phone, phone_verified=True, telegram_id__isnull=False).first() if phone else None
+        if user is not None and not codes.recently_sent(user, 'password_reset'):
+            try:
+                send_code(user, 'password_reset')
+            except DeliveryError:
+                pass  # logged; the answer must not differ
+        return Response({'detail': 'If this phone is verified, a code was sent to Telegram.'})
+
+
+class TelegramPasswordResetConfirmView(AuthThrottleMixin, APIView):
+    """POST /api/v1/auth/password/reset/telegram/confirm/ {phone, code, password}."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        phone = normalize_phone(request.data.get('phone', ''))
+        password = request.data.get('password', '')
+        user = User.objects.filter(phone=phone, phone_verified=True).first() if phone else None
+        if user is not None:
+            try:
+                validate_password(password, user=user)
+            except DjangoValidationError as error:
+                return Response({'password': list(error.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        if user is None or codes.use_code(user, 'password_reset', request.data.get('code', '')) is None:
+            return Response({'detail': WRONG_CODE}, status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(password)
+        user.save(update_fields=['password'])
+        return Response({'detail': 'Password changed. Log in with the new password.'})

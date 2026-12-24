@@ -3,8 +3,11 @@ from rest_framework import generics, serializers, status
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from . import codes
+from .code_delivery import DeliveryError, send_code
 from .models import CartItem, Item, Order
 from .orders import CheckoutError, checkout, get_cart, line_problem, cart_totals, shop_is_visible
 from .serializers import DEFAULT_LANGUAGE, localized
@@ -131,17 +134,42 @@ class CartItemDetailView(APIView):
         return Response(_cart_json(cart, _lang(request)))
 
 
+class CheckoutCodeView(APIView):
+    """POST /api/v1/cart/checkout/code/ — send the code that confirms the checkout."""
+
+    permission_classes = [IsVerifiedBuyer]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
+
+    def post(self, request):
+        if not get_cart(request.user).lines.exists():
+            return Response({'detail': 'The cart is empty.'}, status=status.HTTP_400_BAD_REQUEST)
+        if codes.recently_sent(request.user, 'checkout'):
+            return Response({'detail': 'A code was just sent. Wait a minute.'}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        try:
+            channel = send_code(request.user, 'checkout')
+        except DeliveryError:
+            return Response({'detail': 'The code could not be sent. Try again.'},
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({'channel': channel})
+
+
 class CheckoutView(APIView):
-    """POST /api/v1/cart/checkout/ — one order per shop, all or nothing."""
+    """POST /api/v1/cart/checkout/ {code} — one order per shop, all or nothing."""
 
     permission_classes = [IsVerifiedBuyer]
 
     def post(self, request):
-        try:
-            with transaction.atomic():
-                orders = checkout(request.user)
-        except CheckoutError as error:
-            return Response({'detail': error.problems}, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            # A wrong code returns normally, so the failed try is saved.
+            if codes.use_code(request.user, 'checkout', request.data.get('code', '')) is None:
+                return Response({'detail': 'The code is wrong or expired.'}, status=status.HTTP_400_BAD_REQUEST)
+            try:
+                with transaction.atomic():
+                    orders = checkout(request.user)
+            except CheckoutError as error:
+                transaction.set_rollback(True)  # the code stays usable after the cart is fixed
+                return Response({'detail': error.problems}, status=status.HTTP_400_BAD_REQUEST)
         return Response([_order_json(o, _lang(request)) for o in orders], status=status.HTTP_201_CREATED)
 
 

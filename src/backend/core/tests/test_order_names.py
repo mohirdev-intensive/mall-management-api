@@ -1,5 +1,6 @@
 from rest_framework.test import APITestCase
 
+from core import codes
 from core.models import Item, Order, OrderItem, User
 from core.tests.test_catalog import make_category, make_floor, make_mall, make_shop
 
@@ -24,7 +25,7 @@ class OrderNameTests(APITestCase):
         )
         self.client.force_authenticate(user=self.buyer)
         self.client.post('/api/v1/cart/items/', {'item': str(self.shirt.pk), 'quantity': 1}, format='json')
-        self.client.post('/api/v1/cart/checkout/')
+        self.client.post('/api/v1/cart/checkout/', {'code': codes.create_code(self.client.handler._force_user, 'checkout')})
         self.order = Order.objects.get(user=self.buyer)
 
     def test_checkout_copies_the_name_in_all_languages(self):

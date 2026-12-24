@@ -39,6 +39,10 @@
     {
       "key": "email_token",
       "value": ""
+    },
+    {
+      "key": "code",
+      "value": ""
     }
   ],
   "item": [
@@ -310,6 +314,76 @@
           }
         },
         {
+          "name": "Telefonni kod bilan tasdiqlash",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/telegram/verify/",
+            "description": "Botga kontakt yuborilgach bot bergan 6 xonali `code`. 5 daqiqa, 5 urinish.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Parolni Telegram orqali tiklash",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/password/reset/telegram/",
+            "description": "`phone`. Javob har doim bir xil.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Telegram kodi bilan yangi parol",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/password/reset/telegram/confirm/",
+            "description": "`phone`, `code`, `password`.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\",\n  \"code\": \"{{code}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Email xatini yuborish",
           "request": {
             "method": "POST",
@@ -496,11 +570,11 @@
       "name": "Buyurtma",
       "item": [
         {
-          "name": "Buyurtma berish",
+          "name": "Buyurtma kodini yuborish",
           "request": {
             "method": "POST",
-            "url": "{{base_url}}/cart/checkout/",
-            "description": "Har bir do‘kon uchun alohida buyurtma. Bitta qator yaroqsiz bo‘lsa, hech biri yaratilmaydi. To‘lov yo‘q.",
+            "url": "{{base_url}}/cart/checkout/code/",
+            "description": "Telegram’ga, u bog‘lanmagan bo‘lsa emailga. Qayta so‘rash 60 soniyadan keyin.",
             "header": [],
             "auth": {
               "type": "bearer",
@@ -511,6 +585,34 @@
                   "type": "string"
                 }
               ]
+            }
+          }
+        },
+        {
+          "name": "Buyurtma berish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/cart/checkout/",
+            "description": "`code` majburiy. Har bir do‘kon uchun alohida buyurtma. Bitta qator yaroqsiz bo‘lsa, hech biri yaratilmaydi. To‘lov yo‘q.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "event": [

@@ -35,7 +35,7 @@ MESSAGES = {
     'no_code': "Saytdagi «Telegram bilan bog‘lash» tugmasini bosing, shunda sizga maxsus havola beriladi.",
     'code_ok': "Tasdiqlash uchun pastdagi tugma orqali telefon raqamingizni yuboring.",
     'code_bad': "Havola yaroqsiz yoki muddati o‘tgan. Saytdan qaytadan oling.",
-    'linked': "Rahmat! Telefoningiz tasdiqlandi. Endi xarid qilishingiz mumkin.",
+    'code_sent': "Tasdiqlash kodingiz: {code}\nUni saytga kiriting. 5 daqiqa amal qiladi.\nKodni hech kimga bermang.",
     'contact_not_yours': "Iltimos, faqat o‘zingizning kontaktingizni yuboring.",
     'no_pending_link': "Avval saytdan havola oling.",
     'phone_mismatch': "Bu raqam saytdagi hisobingiz raqamiga mos kelmadi.",
@@ -65,8 +65,8 @@ async def start_plain(message: Message) -> None:
 @router.message(F.contact)
 async def got_contact(message: Message) -> None:
     contact = message.contact
-    ok, key = await db_call(confirm_contact)(message.from_user.id, contact.user_id, contact.phone_number)
-    await message.answer(MESSAGES[key])
+    _, key, code = await db_call(confirm_contact)(message.from_user.id, contact.user_id, contact.phone_number)
+    await message.answer(MESSAGES[key].format(code=code))
 
 
 async def run_bot(token: str) -> None:

@@ -67,6 +67,19 @@ class PasswordResetConfirmSerializer(UidTokenSerializer):
     password = serializers.CharField(min_length=8)
 
 
+class TelegramResetSerializer(serializers.Serializer):
+    phone = serializers.CharField()
+
+
+class TelegramResetConfirmSerializer(TelegramResetSerializer):
+    code = serializers.CharField(help_text='6 xonali kod')
+    password = serializers.CharField(min_length=8)
+
+
+class CodeChannelSerializer(serializers.Serializer):
+    channel = serializers.ChoiceField(choices=['telegram', 'email'])
+
+
 class NamedShopSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     slug = serializers.SlugField()
@@ -230,6 +243,14 @@ extend_schema_view(post=extend_schema(responses={
     429: OpenApiResponse(OpenApiTypes.OBJECT, description=ERRORS[429]),
     503: OpenApiResponse(DetailSerializer, description='Bot sozlanmagan'),
 }))(auth_views.TelegramLinkView)
+doc(auth_views.TelegramVerifyView, 'post', 'Tasdiqlash', 'Telefonni kod bilan tasdiqlash',
+    'Botga kontakt yuborilgach kelgan 6 xonali kod. 5 daqiqa, 5 urinish.' + AUTH_LIMIT,
+    UserSerializer, request=auth_views.CodeSerializer, errors=[400, 401, 429])
+doc(auth_views.TelegramPasswordResetRequestView, 'post', 'Tasdiqlash', 'Parolni Telegram orqali tiklash so‘rovi',
+    'Javob har doim bir xil.' + AUTH_LIMIT, DetailSerializer, request=TelegramResetSerializer, errors=[429])
+doc(auth_views.TelegramPasswordResetConfirmView, 'post', 'Tasdiqlash', 'Telegram kodi bilan yangi parol',
+    'Telefon, kod va yangi parol.' + AUTH_LIMIT, DetailSerializer, request=TelegramResetConfirmSerializer,
+    errors=[400, 429])
 doc(auth_views.EmailVerificationRequestView, 'post', 'Tasdiqlash', 'Email xatini yuborish',
     'Hisobdagi emailga havola yuboradi.' + AUTH_LIMIT, DetailSerializer, errors=[400, 401, 429])
 doc(auth_views.EmailVerificationConfirmView, 'post', 'Tasdiqlash', 'Emailni tasdiqlash',
@@ -249,9 +270,12 @@ doc(order_views.CartItemDetailView, 'patch', 'Savat', 'Miqdorni o‘zgartirish',
 doc(order_views.CartItemDetailView, 'delete', 'Savat', 'Savatdan o‘chirish', BUYER + '{item_id} — mahsulot ID si.',
     CartSerializer, errors=[401, 403, 404], parameters=[LANG])
 
+doc(order_views.CheckoutCodeView, 'post', 'Buyurtma', 'Buyurtma kodini yuborish',
+    BUYER + 'Kod Telegram’ga, u bog‘lanmagan bo‘lsa emailga boradi. Qayta so‘rash: 60 soniyadan keyin.' + AUTH_LIMIT,
+    CodeChannelSerializer, errors=[400, 401, 403, 429])
 doc(order_views.CheckoutView, 'post', 'Buyurtma', 'Buyurtma berish',
     BUYER + 'Har do‘konga alohida buyurtma; bitta qator yaroqsiz bo‘lsa hech biri yaratilmaydi. To‘lov yo‘q.',
-    OrderSerializer(many=True), code=201, errors=[400, 401, 403], parameters=[LANG])
+    OrderSerializer(many=True), code=201, request=auth_views.CodeSerializer, errors=[400, 401, 403], parameters=[LANG])
 doc(order_views.OrderListView, 'get', 'Buyurtma', 'Buyurtmalarim', BUYER + 'Faqat o‘ziniki.', OrderSerializer(many=True),
     errors=[401, 403], parameters=[LANG])
 doc(order_views.OrderDetailView, 'get', 'Buyurtma', 'Bitta buyurtma', BUYER + 'Birovniki 404.', OrderSerializer,

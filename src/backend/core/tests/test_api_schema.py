@@ -11,6 +11,7 @@ from drf_spectacular.drainage import GENERATOR_STATS
 from drf_spectacular.generators import SchemaGenerator
 from rest_framework.test import APIClient
 
+from core import codes
 from core.models import Item, User
 from core.tests.test_catalog import make_category, make_floor, make_mall, make_shop
 
@@ -27,7 +28,7 @@ class SchemaCompletenessTests(TestCase):
         schema = build_schema()
 
         self.assertFalse(GENERATOR_STATS, 'drf-spectacular reported warnings; see the output above')
-        self.assertEqual(sum(len(operations) for operations in schema['paths'].values()), 25)  # endpoints
+        self.assertEqual(sum(len(operations) for operations in schema['paths'].values()), 29)  # endpoints
         for path, operations in schema['paths'].items():
             for method, operation in operations.items():
                 for key in ('summary', 'description', 'tags'):
@@ -102,6 +103,7 @@ class SchemaMatchesAnswersTests(TestCase):
                    {'phone': '+998901000001', 'password': 'Sinov-parol-1'})
         self.check('post', '/cart/items/', '/cart/items/', 201, {'item': str(self.item.pk), 'quantity': 2})
         self.check('get', '/cart/', '/cart/', 200)
-        orders = self.check('post', '/cart/checkout/', '/cart/checkout/', 201)
+        orders = self.check('post', '/cart/checkout/', '/cart/checkout/', 201,
+                            {'code': codes.create_code(self.buyer, 'checkout')})
         self.check('get', '/orders/', '/orders/', 200)
         self.check('get', f'/orders/{orders[0]["id"]}/', '/orders/{id}/', 200)

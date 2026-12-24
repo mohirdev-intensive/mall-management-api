@@ -5,7 +5,7 @@ from rest_framework.test import APITestCase
 from django.test import override_settings
 
 from core.models import TelegramLinkCode, User
-from core.telegram import confirm_contact, create_link_code, receive_start_code
+from core.telegram import confirm_contact, create_link_code, receive_start_code, verify_phone
 
 PASSWORD = 'Strong-pass-2026'
 TG_ID = 555000111
@@ -21,11 +21,15 @@ class TelegramLinkTests(APITestCase):
         link = create_link_code(self.user)
 
         self.assertTrue(receive_start_code(link.code, TG_ID))
-        ok, key = confirm_contact(TG_ID, TG_ID, '+998901234567')
+        ok, key, code = confirm_contact(TG_ID, TG_ID, '+998901234567')
 
         self.user.refresh_from_db()
         self.assertTrue(ok)
-        self.assertEqual(key, 'linked')
+        self.assertEqual(key, 'code_sent')
+        self.assertFalse(self.user.phone_verified)  # not before the code is typed on the website
+
+        self.assertTrue(verify_phone(self.user, code))
+        self.user.refresh_from_db()
         self.assertTrue(self.user.phone_verified)
         self.assertEqual(self.user.telegram_id, TG_ID)
         self.assertTrue(self.user.is_verified_buyer)
@@ -34,7 +38,7 @@ class TelegramLinkTests(APITestCase):
         link = create_link_code(self.user)
         receive_start_code(link.code, TG_ID)
 
-        ok, key = confirm_contact(TG_ID, 999, '+998901234567')
+        ok, key, code = confirm_contact(TG_ID, 999, '+998901234567')
 
         self.assertFalse(ok)
         self.assertEqual(key, 'contact_not_yours')
@@ -43,7 +47,7 @@ class TelegramLinkTests(APITestCase):
         link = create_link_code(self.user)
         receive_start_code(link.code, TG_ID)
 
-        ok, key = confirm_contact(TG_ID, TG_ID, '+998909999999')
+        ok, key, code = confirm_contact(TG_ID, TG_ID, '+998909999999')
 
         self.assertFalse(ok)
         self.assertEqual(key, 'phone_mismatch')
@@ -69,7 +73,7 @@ class TelegramLinkTests(APITestCase):
         link = create_link_code(self.user)
         receive_start_code(link.code, TG_ID)
 
-        ok, key = confirm_contact(TG_ID, TG_ID, '+998901234567')
+        ok, key, code = confirm_contact(TG_ID, TG_ID, '+998901234567')
 
         self.assertFalse(ok)
         self.assertEqual(key, 'telegram_already_used')

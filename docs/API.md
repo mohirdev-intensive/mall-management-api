@@ -23,7 +23,7 @@ Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turga
 
 ## Sinov natijasi
 
-**53 / 53** holat kutilgandek.
+**58 / 58** holat kutilgandek.
 
 | Endpoint | Holat | Kutilgan | Olingan | Natija |
 |---|---|---|---|---|
@@ -59,7 +59,8 @@ Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turga
 | `POST /auth/email/verify/confirm/` | xato token | 400 | 400 | ✅ |
 | `POST /auth/email/verify/confirm/` | xatdagi havola | 200 | 200 | ✅ |
 | `GET /cart/` | bo‘sh savat | 200 | 200 | ✅ |
-| `POST /cart/checkout/` | bo‘sh savat | 400 | 400 | ✅ |
+| `POST /cart/checkout/code/` | bo‘sh savat | 400 | 400 | ✅ |
+| `POST /auth/telegram/verify/` | xato kod | 400 | 400 | ✅ |
 | `POST /cart/items/` | mahsulot qo‘shish | 201 | 201 | ✅ |
 | `POST /cart/items/` | miqdor 0 | 400 | 400 | ✅ |
 | `POST /cart/items/` | ombordagidan ko‘p | 400 | 400 | ✅ |
@@ -69,6 +70,8 @@ Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turga
 | `PATCH /cart/items/{item_id}/` | son emas | 400 | 400 | ✅ |
 | `DELETE /cart/items/{item_id}/` | o‘chirish | 200 | 200 | ✅ |
 | `DELETE /cart/items/{item_id}/` | savatda yo‘q | 404 | 404 | ✅ |
+| `POST /cart/checkout/` | kodsiz | 400 | 400 | ✅ |
+| `POST /cart/checkout/code/` | kod yuborish | 200 | 200 | ✅ |
 | `POST /cart/checkout/` | buyurtma berish | 201 | 201 | ✅ |
 | `GET /orders/` | o‘z buyurtmalari | 200 | 200 | ✅ |
 | `GET /orders/{id}/` | bitta buyurtma | 200 | 200 | ✅ |
@@ -78,6 +81,8 @@ Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turga
 | `POST /auth/password/reset/` | tasdiqlangan email | 200 | 200 | ✅ |
 | `POST /auth/password/reset/confirm/` | xato token | 400 | 400 | ✅ |
 | `POST /auth/password/reset/confirm/` | yangi parol | 200 | 200 | ✅ |
+| `POST /auth/password/reset/telegram/` | Telegram bog‘lanmagan telefon (javob bir xil) | 200 | 200 | ✅ |
+| `POST /auth/password/reset/telegram/confirm/` | xato kod | 400 | 400 | ✅ |
 | `POST /auth/logout/` | chiqish | 200 | 200 | ✅ |
 | `POST /auth/refresh/` | chiqqandan keyin | 401 | 401 | ✅ |
 
@@ -315,18 +320,18 @@ Xaridor hisobi yaratadi. `phone` va `password` (kamida 8 belgi) majburiy, `email
 So‘rov:
 ```json
 {
-  "phone": "+998000198510",
+  "phone": "+998000383155",
   "password": "<maxfiy>",
-  "email": "api-test-198510@example.com"
+  "email": "api-test-383155@example.com"
 }
 ```
 
 Javob `201`:
 ```json
 {
-  "id": "9beefc00-bb86-4eed-a1b8-1eb7b71ce3e5",
-  "phone": "+998000198510",
-  "email": "api-test-198510@example.com",
+  "id": "c71dc6da-4c7d-47d2-91d3-cae18d2f74b6",
+  "phone": "+998000383155",
+  "email": "api-test-383155@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": false,
@@ -345,7 +350,7 @@ Xato bo‘lsa sabab ochiq aytilmaydi. 10 so‘rov/daqiqa.
 So‘rov:
 ```json
 {
-  "phone": "+998000198510",
+  "phone": "+998000383155",
   "password": "<maxfiy>"
 }
 ```
@@ -353,9 +358,9 @@ So‘rov:
 Javob `200`:
 ```json
 {
-  "id": "9beefc00-bb86-4eed-a1b8-1eb7b71ce3e5",
-  "phone": "+998000198510",
-  "email": "api-test-198510@example.com",
+  "id": "c71dc6da-4c7d-47d2-91d3-cae18d2f74b6",
+  "phone": "+998000383155",
+  "email": "api-test-383155@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": false,
@@ -400,9 +405,9 @@ Kim kirgani va nima tasdiqlangani.
 Javob `200`:
 ```json
 {
-  "id": "9beefc00-bb86-4eed-a1b8-1eb7b71ce3e5",
-  "phone": "+998000198510",
-  "email": "api-test-198510@example.com",
+  "id": "c71dc6da-4c7d-47d2-91d3-cae18d2f74b6",
+  "phone": "+998000383155",
+  "email": "api-test-383155@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": false,
@@ -423,7 +428,69 @@ Javob `200`:
 ```json
 {
   "url": "<maxfiy>",
-  "expires_at": "2026-12-23T19:55:12.430207Z"
+  "expires_at": "2026-12-24T08:59:57.191640Z"
+}
+```
+
+### Telefonni kod bilan tasdiqlash
+
+`POST /auth/telegram/verify/` · Kim: Kirgan foydalanuvchi (Bearer token)
+
+Botga kontakt yuborilgach bot bergan 6 xonali `code`. 5 daqiqa, 5 urinish.
+
+So‘rov:
+```json
+{
+  "code": "<maxfiy>"
+}
+```
+
+Javob `400`:
+```json
+{
+  "detail": "The code is wrong or expired."
+}
+```
+
+### Parolni Telegram orqali tiklash
+
+`POST /auth/password/reset/telegram/` · Kim: Hamma
+
+`phone`. Javob har doim bir xil.
+
+So‘rov:
+```json
+{
+  "phone": "+998000383155"
+}
+```
+
+Javob `200`:
+```json
+{
+  "detail": "If this phone is verified, a code was sent to Telegram."
+}
+```
+
+### Telegram kodi bilan yangi parol
+
+`POST /auth/password/reset/telegram/confirm/` · Kim: Hamma
+
+`phone`, `code`, `password`.
+
+So‘rov:
+```json
+{
+  "phone": "+998000383155",
+  "code": "<maxfiy>",
+  "password": "<maxfiy>"
+}
+```
+
+Javob `400`:
+```json
+{
+  "detail": "The code is wrong or expired."
 }
 ```
 
@@ -457,9 +524,9 @@ So‘rov:
 Javob `200`:
 ```json
 {
-  "id": "9beefc00-bb86-4eed-a1b8-1eb7b71ce3e5",
-  "phone": "+998000198510",
-  "email": "api-test-198510@example.com",
+  "id": "c71dc6da-4c7d-47d2-91d3-cae18d2f74b6",
+  "phone": "+998000383155",
+  "email": "api-test-383155@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": true,
@@ -477,7 +544,7 @@ Javob har doim bir xil (email bor-yo‘qligi oshkor bo‘lmaydi).
 So‘rov:
 ```json
 {
-  "email": "api-test-198510@example.com"
+  "email": "api-test-383155@example.com"
 }
 ```
 
@@ -532,7 +599,7 @@ Javob `200`:
       },
       "lines": [
         {
-          "id": "bb33f5b8-7f10-47e1-bd62-2348f6510186",
+          "id": "fed6077f-63ad-47fa-a9ce-a06b19a9339c",
           "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
           "name": "Ayollar ko'ylagi",
           "kind": "product",
@@ -580,7 +647,7 @@ Javob `201`:
       },
       "lines": [
         {
-          "id": "bb33f5b8-7f10-47e1-bd62-2348f6510186",
+          "id": "fed6077f-63ad-47fa-a9ce-a06b19a9339c",
           "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
           "name": "Ayollar ko'ylagi",
           "kind": "product",
@@ -627,7 +694,7 @@ Javob `200`:
       },
       "lines": [
         {
-          "id": "bb33f5b8-7f10-47e1-bd62-2348f6510186",
+          "id": "fed6077f-63ad-47fa-a9ce-a06b19a9339c",
           "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
           "name": "Ayollar ko'ylagi",
           "kind": "product",
@@ -664,20 +731,40 @@ Javob `200`:
 
 ## Buyurtma
 
+### Buyurtma kodini yuborish
+
+`POST /cart/checkout/code/` · Kim: Tasdiqlangan xaridor (Bearer token)
+
+Telegram’ga, u bog‘lanmagan bo‘lsa emailga. Qayta so‘rash 60 soniyadan keyin.
+
+Javob `200`:
+```json
+{
+  "channel": "email"
+}
+```
+
 ### Buyurtma berish
 
 `POST /cart/checkout/` · Kim: Tasdiqlangan xaridor (Bearer token)
 
-Har bir do‘kon uchun alohida buyurtma. Bitta qator yaroqsiz bo‘lsa, hech biri yaratilmaydi. To‘lov yo‘q.
+`code` majburiy. Har bir do‘kon uchun alohida buyurtma. Bitta qator yaroqsiz bo‘lsa, hech biri yaratilmaydi. To‘lov yo‘q.
 
 Parametrlar: `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+
+So‘rov:
+```json
+{
+  "code": "<maxfiy>"
+}
+```
 
 Javob `201`:
 ```json
 [
   {
-    "id": "0ef318d2-e7a0-4db6-8457-9957ead3c713",
-    "number": "M8BAF1D02",
+    "id": "0dfa1aa3-c64d-49cd-93dd-b6d00bd64354",
+    "number": "M2F7CF4AB",
     "shop": {
       "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
       "name": "Demo Moda"
@@ -685,7 +772,7 @@ Javob `201`:
     "status": "new",
     "total": 320000,
     "has_unpriced_items": false,
-    "created_at": "2026-12-23T19:40:12.945967Z",
+    "created_at": "2026-12-24T08:44:58.103753Z",
     "lines": [
       {
         "name": "Ayollar ko'ylagi",
@@ -708,8 +795,8 @@ Javob `200`:
 ```json
 [
   {
-    "id": "0ef318d2-e7a0-4db6-8457-9957ead3c713",
-    "number": "M8BAF1D02",
+    "id": "0dfa1aa3-c64d-49cd-93dd-b6d00bd64354",
+    "number": "M2F7CF4AB",
     "shop": {
       "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
       "name": "Демо Мода"
@@ -717,7 +804,7 @@ Javob `200`:
     "status": "new",
     "total": 320000,
     "has_unpriced_items": false,
-    "created_at": "2026-12-23T19:40:12.945967Z",
+    "created_at": "2026-12-24T08:44:58.103753Z",
     "lines": [
       {
         "name": "Женское платье",
@@ -741,8 +828,8 @@ Parametrlar: `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
 Javob `200`:
 ```json
 {
-  "id": "0ef318d2-e7a0-4db6-8457-9957ead3c713",
-  "number": "M8BAF1D02",
+  "id": "0dfa1aa3-c64d-49cd-93dd-b6d00bd64354",
+  "number": "M2F7CF4AB",
   "shop": {
     "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
     "name": "Demo Moda"
@@ -750,7 +837,7 @@ Javob `200`:
   "status": "new",
   "total": 320000,
   "has_unpriced_items": false,
-  "created_at": "2026-12-23T19:40:12.945967Z",
+  "created_at": "2026-12-24T08:44:58.103753Z",
   "lines": [
     {
       "name": "Ayollar ko'ylagi",

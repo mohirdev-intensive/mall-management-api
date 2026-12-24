@@ -79,6 +79,19 @@ def email_link(address, kind):
     sys.exit(f'No {kind} e-mail found in the web log.')
 
 
+def email_code(address):
+    """The newest 6-digit code e-mailed to this address."""
+    for _ in range(10):
+        log = subprocess.run(['docker', 'compose', 'logs', '--no-log-prefix', '--since', '5m', 'web'],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        for block in reversed(log.split('Content-Type: text/plain')):
+            match = re.search(r'kodi: (\d{6})', quopri.decodestring(block.encode()).decode(errors='replace'))
+            if match and address in block:
+                return match.group(1)
+        time.sleep(2)
+    sys.exit('No code e-mail found in the web log.')
+
+
 def run():
     number = f'{random.randrange(10**6):06d}'
     phone = f'+998000{number}'  # 00 is not a real operator code
@@ -126,7 +139,8 @@ def run():
 
     item = next(i for i in shop['items'] if i.get('is_available', True))['id']
     check('cart', 'bo‘sh savat', 200, 'GET', '/cart/', token=token)
-    check('checkout', 'bo‘sh savat', 400, 'POST', '/cart/checkout/', token=token)
+    check('checkout_code', 'bo‘sh savat', 400, 'POST', '/cart/checkout/code/', token=token)
+    check('tg_verify', 'xato kod', 400, 'POST', '/auth/telegram/verify/', {'code': '000000'}, token=token, example=True)
     check('cart_add', 'mahsulot qo‘shish', 201, 'POST', '/cart/items/', {'item': item, 'quantity': 2}, token=token, example=True)
     check('cart_add', 'miqdor 0', 400, 'POST', '/cart/items/', {'item': item, 'quantity': 0}, token=token)
     check('cart_add', 'ombordagidan ko‘p', 400, 'POST', '/cart/items/', {'item': item, 'quantity': 999}, token=token)
@@ -137,7 +151,10 @@ def run():
     check('cart_item_delete', 'o‘chirish', 200, 'DELETE', f'/cart/items/{item}/', token=token, example=True)
     check('cart_item_delete', 'savatda yo‘q', 404, 'DELETE', f'/cart/items/{item}/', token=token)
     call('POST', '/cart/items/', {'item': item, 'quantity': 1}, token=token)
-    order = check('checkout', 'buyurtma berish', 201, 'POST', '/cart/checkout/', token=token, example=True)[0]['id']
+    check('checkout', 'kodsiz', 400, 'POST', '/cart/checkout/', token=token)
+    check('checkout_code', 'kod yuborish', 200, 'POST', '/cart/checkout/code/', token=token, example=True)
+    order = check('checkout', 'buyurtma berish', 201, 'POST', '/cart/checkout/', {'code': email_code(email)},
+                  token=token, example=True)[0]['id']
     check('orders', 'o‘z buyurtmalari', 200, 'GET', '/orders/?lang=ru', token=token, example=True)
     check('order', 'bitta buyurtma', 200, 'GET', f'/orders/{order}/', token=token, example=True)
     check('order', 'mavjud emas', 404, 'GET', f'/orders/{ZERO_ID}/', token=token)
@@ -157,6 +174,9 @@ def run():
     check('reset_confirm', 'yangi parol', 200, 'POST', '/auth/password/reset/confirm/',
           {'uid': uid, 'token': key, 'password': password + '-yangi'}, example=True)
     call('POST', '/auth/login/', {'phone': phone, 'password': password + '-yangi'})
+    check('tg_reset', 'Telegram bog‘lanmagan telefon (javob bir xil)', 200, 'POST', '/auth/password/reset/telegram/', {'phone': phone}, example=True)
+    check('tg_reset_confirm', 'xato kod', 400, 'POST', '/auth/password/reset/telegram/confirm/',
+          {'phone': phone, 'code': '000000', 'password': password}, example=True)
     check('logout', 'chiqish', 200, 'POST', '/auth/logout/', example=True)
     check('refresh', 'chiqqandan keyin', 401, 'POST', '/auth/refresh/', headers={'X-Requested-With': 'fetch'})
 
@@ -181,6 +201,9 @@ ENDPOINTS = [
     ('logout', 'Hisob', 'POST', '/auth/logout/', 'Refresh cookie', 'Chiqish', 'Refresh token bekor qilinadi.', ''),
     ('me', 'Hisob', 'GET', '/auth/me/', USER, 'Mening profilim', 'Kim kirgani va nima tasdiqlangani.', ''),
     ('tg_link', 'Tasdiqlash', 'POST', '/auth/telegram/link/', USER, 'Telegram havolasi', 'Bir martalik bot havolasi, 15 daqiqa amal qiladi.', ''),
+    ('tg_verify', 'Tasdiqlash', 'POST', '/auth/telegram/verify/', USER, 'Telefonni kod bilan tasdiqlash', 'Botga kontakt yuborilgach bot bergan 6 xonali `code`. 5 daqiqa, 5 urinish.', ''),
+    ('tg_reset', 'Tasdiqlash', 'POST', '/auth/password/reset/telegram/', ANY, 'Parolni Telegram orqali tiklash', '`phone`. Javob har doim bir xil.', ''),
+    ('tg_reset_confirm', 'Tasdiqlash', 'POST', '/auth/password/reset/telegram/confirm/', ANY, 'Telegram kodi bilan yangi parol', '`phone`, `code`, `password`.', ''),
     ('email_request', 'Tasdiqlash', 'POST', '/auth/email/verify/request/', USER, 'Email xatini yuborish', 'Hisobdagi emailga havola yuboradi.', ''),
     ('email_confirm', 'Tasdiqlash', 'POST', '/auth/email/verify/confirm/', ANY, 'Emailni tasdiqlash', 'Xatdagi `uid` va `token`.', ''),
     ('reset', 'Tasdiqlash', 'POST', '/auth/password/reset/', ANY, 'Parolni tiklash so‘rovi', 'Javob har doim bir xil (email bor-yo‘qligi oshkor bo‘lmaydi).', ''),
@@ -189,12 +212,13 @@ ENDPOINTS = [
     ('cart_add', 'Savat', 'POST', '/cart/items/', BUYER, 'Savatga qo‘shish', '`item` (UUID), `quantity` 1–999. Mavjud qator miqdori almashtiriladi.', LANG),
     ('cart_item_patch', 'Savat', 'PATCH', '/cart/items/{item_id}/', BUYER, 'Miqdorni o‘zgartirish', '`quantity`; 0 bo‘lsa qator o‘chadi.', LANG),
     ('cart_item_delete', 'Savat', 'DELETE', '/cart/items/{item_id}/', BUYER, 'Savatdan o‘chirish', '', LANG),
-    ('checkout', 'Buyurtma', 'POST', '/cart/checkout/', BUYER, 'Buyurtma berish', 'Har bir do‘kon uchun alohida buyurtma. Bitta qator yaroqsiz bo‘lsa, hech biri yaratilmaydi. To‘lov yo‘q.', LANG),
+    ('checkout_code', 'Buyurtma', 'POST', '/cart/checkout/code/', BUYER, 'Buyurtma kodini yuborish', 'Telegram’ga, u bog‘lanmagan bo‘lsa emailga. Qayta so‘rash 60 soniyadan keyin.', ''),
+    ('checkout', 'Buyurtma', 'POST', '/cart/checkout/', BUYER, 'Buyurtma berish', '`code` majburiy. Har bir do‘kon uchun alohida buyurtma. Bitta qator yaroqsiz bo‘lsa, hech biri yaratilmaydi. To‘lov yo‘q.', LANG),
     ('orders', 'Buyurtma', 'GET', '/orders/', BUYER, 'Buyurtmalarim', '', LANG),
     ('order', 'Buyurtma', 'GET', '/orders/{id}/', BUYER, 'Bitta buyurtma', 'Faqat o‘ziniki; birovniki 404.', LANG),
 ]
 
-SECRET = re.compile(r'(access|token|uid|password|url)$')
+SECRET = re.compile(r'(access|token|uid|password|url|^code)$')
 
 
 def shorten(value, key=''):
@@ -258,6 +282,10 @@ def write_collection():
         'reset_confirm': {'uid': '{{uid}}', 'token': '{{email_token}}', 'password': '{{password}}'},
         'cart_add': {'item': '{{item_id}}', 'quantity': 1},
         'cart_item_patch': {'quantity': 2},
+        'tg_verify': {'code': '{{code}}'},
+        'checkout': {'code': '{{code}}'},
+        'tg_reset': {'phone': '{{phone}}'},
+        'tg_reset_confirm': {'phone': '{{phone}}', 'code': '{{code}}', 'password': '{{password}}'},
     }
     save = {
         'login': "if (pm.response.code === 200) pm.collectionVariables.set('access', pm.response.json().access);",
@@ -283,7 +311,7 @@ def write_collection():
             entry['event'] = [{'listen': 'test', 'script': {'type': 'text/javascript', 'exec': [save[key]]}}]
         groups.setdefault(group, []).append(entry)
     variables = {'base_url': 'http://localhost:8000/api/v1', 'phone': '+998000000001', 'password': '', 'email': 'sinov@example.com',
-                 'access': '', 'item_id': '', 'order_id': '', 'uid': '', 'email_token': ''}
+                 'access': '', 'item_id': '', 'order_id': '', 'uid': '', 'email_token': '', 'code': ''}
     collection = {
         'info': {'name': 'Savdo markazi API', 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
         'variable': [{'key': k, 'value': v} for k, v in variables.items()],

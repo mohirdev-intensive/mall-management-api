@@ -512,3 +512,24 @@ class TelegramLinkCode(UUIDModel):
     def __str__(self):
         return f'Link code for {self.user}'
 
+
+class VerificationCode(UUIDModel):
+    """A 6-digit code the user types on the website (rules in core/codes.py). Only its hash is kept."""
+
+    class Purpose(models.TextChoices):
+        VERIFY_PHONE = 'verify_phone', 'Verify phone'
+        CHECKOUT = 'checkout', 'Checkout'
+        PASSWORD_RESET = 'password_reset', 'Password reset'
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='verification_codes')
+    purpose = models.CharField(max_length=20, choices=Purpose.choices)
+    code_hash = models.CharField(max_length=64)
+    telegram_id = models.BigIntegerField(null=True, blank=True)  # to be linked when the phone code is entered
+    attempts = models.PositiveSmallIntegerField(default=0)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.purpose} code for {self.user}'
+

@@ -257,6 +257,85 @@ paths:
                 type: object
                 additionalProperties: {}
           description: So‘rovlar juda ko‘p
+  /api/v1/auth/password/reset/telegram/:
+    post:
+      operationId: auth_password_reset_telegram_create
+      description: 'Javob har doim bir xil. Cheklov: 10 so‘rov/daqiqa.'
+      summary: Parolni Telegram orqali tiklash so‘rovi
+      tags:
+      - Tasdiqlash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TelegramResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TelegramResetRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
+  /api/v1/auth/password/reset/telegram/confirm/:
+    post:
+      operationId: auth_password_reset_telegram_confirm_create
+      description: 'Telefon, kod va yangi parol. Cheklov: 10 so‘rov/daqiqa.'
+      summary: Telegram kodi bilan yangi parol
+      tags:
+      - Tasdiqlash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TelegramResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TelegramResetConfirmRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
   /api/v1/auth/refresh/:
     post:
       operationId: auth_refresh_create
@@ -375,6 +454,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/Detail'
           description: Bot sozlanmagan
+  /api/v1/auth/telegram/verify/:
+    post:
+      operationId: auth_telegram_verify_create
+      description: 'Botga kontakt yuborilgach kelgan 6 xonali kod. 5 daqiqa, 5 urinish.
+        Cheklov: 10 so‘rov/daqiqa.'
+      summary: Telefonni kod bilan tasdiqlash
+      tags:
+      - Tasdiqlash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
   /api/v1/cart/:
     get:
       operationId: cart_retrieve
@@ -439,6 +568,18 @@ paths:
         description: Matn tili
       tags:
       - Buyurtma
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+        required: true
       security:
       - jwtAuth: []
       responses:
@@ -471,6 +612,52 @@ paths:
                 type: object
                 additionalProperties: {}
           description: Ruxsat yo‘q
+  /api/v1/cart/checkout/code/:
+    post:
+      operationId: cart_checkout_code_create
+      description: 'Faqat tasdiqlangan xaridor (Telegram bot yoki email). Kod Telegram’ga,
+        u bog‘lanmagan bo‘lsa emailga boradi. Qayta so‘rash: 60 soniyadan keyin. Cheklov:
+        10 so‘rov/daqiqa.'
+      summary: Buyurtma kodini yuborish
+      tags:
+      - Buyurtma
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeChannel'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ma’lumot noto‘g‘ri
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Token yo‘q yoki yaroqsiz
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Ruxsat yo‘q
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: So‘rovlar juda ko‘p
   /api/v1/cart/items/:
     post:
       operationId: cart_items_create
@@ -1176,6 +1363,30 @@ components:
       - id
       - name
       - slug
+    ChannelEnum:
+      enum:
+      - telegram
+      - email
+      type: string
+      description: |-
+        * `telegram` - telegram
+        * `email` - email
+    CodeChannel:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+      required:
+      - channel
+    CodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+      required:
+      - code
     Detail:
       type: object
       properties:
@@ -1852,6 +2063,31 @@ components:
       required:
       - expires_at
       - url
+    TelegramResetConfirmRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          description: 6 xonali kod
+        password:
+          type: string
+          minLength: 8
+      required:
+      - code
+      - password
+      - phone
+    TelegramResetRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+      required:
+      - phone
     UidTokenRequest:
       type: object
       properties:

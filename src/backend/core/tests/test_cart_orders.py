@@ -1,5 +1,6 @@
 from rest_framework.test import APITestCase
 
+from core import codes
 from core.models import Cart, CartItem, Item, Order, OrderItem, User
 from core.tests.test_catalog import make_category, make_floor, make_mall, make_shop
 
@@ -62,7 +63,7 @@ class CartAndOrderTests(APITestCase):
         self.add(self.shirt, 2)
         self.add(self.bread, 3)
 
-        response = self.client.post('/api/v1/cart/checkout/')
+        response = self.client.post('/api/v1/cart/checkout/', {'code': codes.create_code(self.client.handler._force_user, 'checkout')})
 
         self.assertEqual(response.status_code, 201)
         self.assertEqual(len(response.json()), 2)  # two shops, two orders
@@ -76,7 +77,7 @@ class CartAndOrderTests(APITestCase):
         self.shop_b.is_active = False
         self.shop_b.save()
 
-        response = self.client.post('/api/v1/cart/checkout/')
+        response = self.client.post('/api/v1/cart/checkout/', {'code': codes.create_code(self.client.handler._force_user, 'checkout')})
 
         self.assertEqual(response.status_code, 400)
         self.assertEqual(Order.objects.count(), 0)
@@ -84,7 +85,7 @@ class CartAndOrderTests(APITestCase):
 
     def test_order_keeps_the_price_from_checkout_time(self):
         self.add(self.bread, 1)
-        self.client.post('/api/v1/cart/checkout/')
+        self.client.post('/api/v1/cart/checkout/', {'code': codes.create_code(self.client.handler._force_user, 'checkout')})
         self.bread.price = 9999
         self.bread.save()
 
@@ -93,7 +94,7 @@ class CartAndOrderTests(APITestCase):
 
     def test_ask_the_shop_item_is_flagged_and_not_summed(self):
         self.add(self.advice, 1)
-        self.client.post('/api/v1/cart/checkout/')
+        self.client.post('/api/v1/cart/checkout/', {'code': codes.create_code(self.client.handler._force_user, 'checkout')})
 
         order = Order.objects.get(user=self.buyer)
         self.assertTrue(order.has_unpriced_items)
@@ -101,7 +102,7 @@ class CartAndOrderTests(APITestCase):
 
     def test_customer_sees_only_own_orders(self):
         self.add(self.bread, 1)
-        self.client.post('/api/v1/cart/checkout/')
+        self.client.post('/api/v1/cart/checkout/', {'code': codes.create_code(self.client.handler._force_user, 'checkout')})
         other = User.objects.create_user(
             username='+998901000003', phone='+998901000003', password=PASSWORD, phone_verified=True,
         )
@@ -112,7 +113,7 @@ class CartAndOrderTests(APITestCase):
         self.assertEqual(self.client.get(f'/api/v1/orders/{own_order.pk}/').status_code, 404)
 
     def test_empty_checkout_is_rejected(self):
-        self.assertEqual(self.client.post('/api/v1/cart/checkout/').status_code, 400)
+        self.assertEqual(self.client.post('/api/v1/cart/checkout/', {'code': codes.create_code(self.client.handler._force_user, 'checkout')}).status_code, 400)
 
     def test_quantity_zero_removes_the_line(self):
         self.add(self.bread, 2)
