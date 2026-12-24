@@ -1,6 +1,6 @@
 """The Telegram bot (aiogram). Run with: python manage.py runbot
 
-Handlers only: screens are built in bot_catalog.py, account rules live in telegram.py.
+Handlers only: screens are built in bot_catalog.py and bot_shopping.py, account rules live in telegram.py.
 The bot answers in private chats only, so nobody's data appears in a group.
 The bot token comes from the environment (TELEGRAM_BOT_TOKEN) and is never written in code.
 """
@@ -24,12 +24,13 @@ from asgiref.sync import sync_to_async
 from django.db import close_old_connections
 
 from . import bot_catalog as catalog
+from . import bot_shopping as shopping
 from .bot_lang import language_for, set_language
-from .bot_screen import Screen
+from .bot_screen import Button, Screen
 from .bot_texts import LANGUAGE_NAMES, LANGUAGES, TEXTS, t
 from .telegram import confirm_contact, receive_start_code
 
-MENU_KEYS = ('menu_catalog', 'menu_search', 'menu_language')
+MENU_KEYS = ('menu_catalog', 'menu_search', 'menu_cart', 'menu_orders', 'menu_language')
 # The text of a menu button in any language -> the menu key. The keyboard may be older than the language choice.
 MENU_LABELS = {label: key for key in MENU_KEYS for label in TEXTS[key]}
 
@@ -87,6 +88,7 @@ def menu_keyboard(lang):
     return ReplyKeyboardMarkup(
         keyboard=[
             [label['menu_catalog'], label['menu_search']],
+            [label['menu_cart'], label['menu_orders']],
             [label['menu_language']],
         ],
         resize_keyboard=True,
@@ -121,8 +123,6 @@ async def show(callback, screen, notice=None):
 
 
 def language_screen(lang):
-    from .bot_screen import Button
-
     return Screen(t('choose_language', lang), [[Button(LANGUAGE_NAMES[code], f'lang:{code}')] for code in LANGUAGES])
 
 
@@ -167,6 +167,10 @@ async def menu(message: Message) -> None:
     key = MENU_LABELS[message.text]
     if key == 'menu_catalog':
         screen = await db_call(catalog.categories)(lang)
+    elif key == 'menu_cart':
+        screen = await db_call(shopping.cart)(message.from_user.id, lang)
+    elif key == 'menu_orders':
+        screen = await db_call(shopping.orders)(message.from_user.id, lang)
     elif key == 'menu_search':
         screen = Screen(t('search_prompt', lang))
     else:
@@ -202,25 +206,46 @@ CATALOG_SCREENS = {
 }
 
 
-def build_screen(data, lang):
-    """The screen for a button press, or None for data we do not know (old or forged buttons)."""
+# Personal screens: they also get the Telegram id of the person who pressed.
+SHOPPING_SCREENS = {
+    'cart': lambda user_id, lang, args: shopping.cart(user_id, lang),
+    'co': lambda user_id, lang, args: shopping.confirm(user_id, lang),
+    'ok': lambda user_id, lang, args: shopping.place_order(user_id, args[0], lang),
+    'orders': lambda user_id, lang, args: shopping.orders(user_id, lang, int(args[0])),
+    'order': lambda user_id, lang, args: shopping.order_card(user_id, lang, UUID(args[0])),
+}
+CART_STEPS = {'inc': 1, 'dec': -1, 'rm': 0}
+
+
+def build_screen(data, lang, user_id=None):
+    """(screen, notice) for a button press. screen is None when the message should stay as it is.
+
+    Unknown or broken data (old or forged buttons) gives the 'not found' notice.
+    """
     name, *args = data.split(':')
-    builder = CATALOG_SCREENS.get(name)
-    if builder is None:
-        return None
     try:
-        return builder(lang, args)
+        if name in CATALOG_SCREENS:
+            return CATALOG_SCREENS[name](lang, args), None
+        if name in SHOPPING_SCREENS:
+            return SHOPPING_SCREENS[name](user_id, lang, args), None
+        if name == 'add':
+            notice = shopping.add_one(user_id, UUID(args[0]), lang)
+            return (None, notice) if notice else (shopping.need_link(lang), None)
+        if name in CART_STEPS:
+            notice = shopping.change(user_id, UUID(args[0]), CART_STEPS[name], lang)
+            return shopping.cart(user_id, lang), notice
     except (ValueError, IndexError):
-        return None
+        pass
+    return None, t('not_found', lang)
 
 
 async def pressed(callback: CallbackQuery) -> None:
     lang = await lang_of(callback)
-    screen = await db_call(build_screen)(callback.data, lang)
+    screen, notice = await db_call(build_screen)(callback.data, lang, callback.from_user.id)
     if screen is None:
-        await callback.answer(t('not_found', lang))
+        await callback.answer(notice)
         return
-    await show(callback, screen)
+    await show(callback, screen, notice)
 
 
 def build_router():

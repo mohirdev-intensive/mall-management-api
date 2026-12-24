@@ -152,6 +152,7 @@ def item_card(lang, item_id):
     else:
         if item.sellable_quantity is not None:
             lines.append(t('ready_count', lang, count=item.sellable_quantity))
+        rows.append([Button(t('add_to_cart', lang), f'add:{item.pk.hex}'), Button(t('menu_cart', lang), 'cart')])
     rows += site_row(f'/shops/{item.shop.slug}', lang)
     rows.append(_back(f'items:{item.shop_id.hex}:0', lang))
     return Screen('\n'.join(lines), rows)

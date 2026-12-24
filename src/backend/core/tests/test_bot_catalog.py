@@ -16,12 +16,12 @@ class CatalogScreenTests(TestCase):
     def test_category_shop_item_path_in_the_chosen_language(self):
         category = buttons(bot_catalog.categories('ru'))[0]
         self.assertEqual(category.label, 'Books ru')
-        shop = buttons(bot.build_screen(category.data, 'ru'))[0]
+        shop = buttons(bot.build_screen(category.data, 'ru')[0])[0]
         self.assertEqual(shop.label, 'Shop1 ru')
-        card = bot.build_screen(shop.data, 'ru')
-        item = buttons(bot.build_screen(buttons(card)[0].data, 'ru'))[0]
+        card = bot.build_screen(shop.data, 'ru')[0]
+        item = buttons(bot.build_screen(buttons(card)[0].data, 'ru')[0])[0]
         self.assertIn('12 000 сум', item.label)
-        self.assertIn('Notebook ru', bot.build_screen(item.data, 'ru').text)
+        self.assertIn('Notebook ru', bot.build_screen(item.data, 'ru')[0].text)
 
     def test_hidden_shop_and_its_items_are_not_reachable(self):
         self.shop.is_active = False
@@ -35,7 +35,7 @@ class CatalogScreenTests(TestCase):
             make_shop(number)
         first = bot_catalog.category_shops('en', self.shop.category_id)
         following = next(b for b in buttons(first) if b.label == '▶️')
-        second = bot.build_screen(following.data, 'en')
+        second = bot.build_screen(following.data, 'en')[0]
         self.assertEqual(len([b for b in buttons(second) if b.data.startswith('shop:')]), 1)
 
     def test_search_by_item_name_in_another_language(self):
@@ -45,7 +45,8 @@ class CatalogScreenTests(TestCase):
 
     def test_unknown_or_broken_button_data(self):
         for data in ('x', 'shop:bad', 'cat:', f'items:{uuid.uuid4().hex}'):
-            self.assertIsNone(bot.build_screen(data, 'en'))
+            screen, notice = bot.build_screen(data, 'en')
+            self.assertIn('Not found', screen.text if screen else notice)
 
     def test_callback_data_fits_telegram_limit(self):
         for screen in (bot_catalog.categories('en'), bot_catalog.shop_items('en', self.shop.pk),
