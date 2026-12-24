@@ -5,6 +5,8 @@ The bot answers in private chats only, so nobody's data appears in a group.
 The bot token comes from the environment (TELEGRAM_BOT_TOKEN) and is never written in code.
 """
 
+import asyncio
+import re
 import time
 from collections import defaultdict, deque
 from uuid import UUID
@@ -12,8 +14,11 @@ from uuid import UUID
 from aiogram import BaseMiddleware, Bot, Dispatcher, F, Router
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import Command, CommandStart
+from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
+from aiohttp import web
 from aiogram.types import (
     CallbackQuery,
+    ForceReply,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     KeyboardButton,
@@ -25,12 +30,13 @@ from django.db import close_old_connections
 
 from . import bot_catalog as catalog
 from . import bot_shopping as shopping
+from . import bot_staff as staff
 from .bot_lang import language_for, set_language
 from .bot_screen import Button, Screen
 from .bot_texts import LANGUAGE_NAMES, LANGUAGES, TEXTS, t
 from .telegram import confirm_contact, receive_start_code
 
-MENU_KEYS = ('menu_catalog', 'menu_search', 'menu_cart', 'menu_orders', 'menu_language')
+MENU_KEYS = ('menu_catalog', 'menu_search', 'menu_cart', 'menu_orders', 'menu_contact', 'menu_language')
 # The text of a menu button in any language -> the menu key. The keyboard may be older than the language choice.
 MENU_LABELS = {label: key for key in MENU_KEYS for label in TEXTS[key]}
 
@@ -89,7 +95,7 @@ def menu_keyboard(lang):
         keyboard=[
             [label['menu_catalog'], label['menu_search']],
             [label['menu_cart'], label['menu_orders']],
-            [label['menu_language']],
+            [label['menu_contact'], label['menu_language']],
         ],
         resize_keyboard=True,
     )
@@ -171,11 +177,52 @@ async def menu(message: Message) -> None:
         screen = await db_call(shopping.cart)(message.from_user.id, lang)
     elif key == 'menu_orders':
         screen = await db_call(shopping.orders)(message.from_user.id, lang)
+    elif key == 'menu_contact':
+        if await db_call(shopping.buyer_for)(message.from_user.id) is None:
+            screen = shopping.need_link(lang)
+        else:
+            await message.answer(t('contact_prompt', lang), reply_markup=ForceReply())
+            return
     elif key == 'menu_search':
         screen = Screen(t('search_prompt', lang))
     else:
         screen = language_screen(lang)
     await send(message, screen)
+
+
+# The first line of a forwarded shopper message (notifications title).
+SUPPORT_REF = re.compile(r'^✉️ #([0-9a-f]{10})\n')
+
+
+def reply_to_bot(message: Message, bot: Bot):
+    """Filter: a reply to our contact prompt, or an admin's reply to a forwarded message."""
+    original = message.reply_to_message
+    if original is None or original.from_user is None or original.from_user.id != bot.id or not original.text:
+        return False
+    if original.text in TEXTS['contact_prompt']:
+        return {'support_ref': None}
+    match = SUPPORT_REF.match(original.text)
+    return {'support_ref': match.group(1)} if match else False
+
+
+async def replied(message: Message, support_ref) -> None:
+    lang = await lang_of(message)
+    if support_ref is None:
+        answer = await db_call(staff.message_to_admins)(message.from_user.id, message.text, lang)
+    else:
+        answer = await db_call(staff.answer_shopper)(message.from_user.id, support_ref, message.text, lang)
+    await message.answer(answer, reply_markup=menu_keyboard(lang))
+
+
+async def my_id(message: Message) -> None:
+    """For tenants and admins: the number a mall admin puts into their account."""
+    await message.answer(t('your_id', await lang_of(message), id=message.from_user.id))
+
+
+async def promotions_waiting(message: Message) -> None:
+    lang = await lang_of(message)
+    for screen in await db_call(staff.pending_promotions)(message.from_user.id, lang):
+        await send(message, screen)
 
 
 async def free_text(message: Message) -> None:
@@ -231,6 +278,8 @@ def build_screen(data, lang, user_id=None):
         if name == 'add':
             notice = shopping.add_one(user_id, UUID(args[0]), lang)
             return (None, notice) if notice else (shopping.need_link(lang), None)
+        if name in ('pa', 'pr'):
+            return staff.decide(user_id, UUID(args[0]), args[1], name == 'pa', lang)
         if name in CART_STEPS:
             notice = shopping.change(user_id, UUID(args[0]), CART_STEPS[name], lang)
             return shopping.cart(user_id, lang), notice
@@ -261,15 +310,48 @@ def build_router():
     router.message.register(got_contact, F.contact)
     router.message.register(choose_language, Command('language'))
     router.message.register(search_command, Command('search'))
+    router.message.register(my_id, Command('id'))
+    router.message.register(promotions_waiting, Command('promos'))
     router.message.register(menu, F.text.in_(MENU_LABELS))
+    router.message.register(replied, F.text, ~F.text.startswith('/'), reply_to_bot)
     router.message.register(free_text, F.text, ~F.text.startswith('/'))
     router.callback_query.register(language_chosen, F.data.startswith('lang:'))
     router.callback_query.register(pressed, F.data)
     return router
 
 
-async def run_bot(token: str) -> None:
-    bot = Bot(token=token)
+WEBHOOK_PATH = '/telegram/webhook'
+
+
+def new_dispatcher():
     dispatcher = Dispatcher()
     dispatcher.include_router(build_router())
-    await dispatcher.start_polling(bot)
+    return dispatcher
+
+
+async def run_polling(token: str) -> None:
+    """Local: the bot asks Telegram for updates."""
+    bot = Bot(token=token)
+    await bot.delete_webhook()  # Telegram gives no updates to polling while a webhook is set
+    await new_dispatcher().start_polling(bot)
+
+
+def webhook_app(dispatcher, bot, secret):
+    """Telegram sends the secret in a header; requests without it get 401."""
+    app = web.Application()
+    SimpleRequestHandler(dispatcher=dispatcher, bot=bot, secret_token=secret).register(app, path=WEBHOOK_PATH)
+    setup_application(app, dispatcher, bot=bot)
+    return app
+
+
+async def run_webhook(token: str, public_url: str, secret: str, port: int) -> None:
+    """Server: Telegram calls us. The reverse proxy does HTTPS and forwards to this port."""
+    bot = Bot(token=token)
+    runner = web.AppRunner(webhook_app(new_dispatcher(), bot, secret))
+    await runner.setup()
+    await web.TCPSite(runner, '0.0.0.0', port).start()
+    await bot.set_webhook(public_url.rstrip('/') + WEBHOOK_PATH, secret_token=secret)
+    try:
+        await asyncio.Event().wait()  # until the process is stopped
+    finally:
+        await runner.cleanup()

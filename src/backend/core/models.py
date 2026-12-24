@@ -298,6 +298,15 @@ class Promotion(UUIDModel):
         DRAFT = 'draft', 'Draft'
         PUBLISHED = 'published', 'Published'
 
+    class ChannelStatus(models.TextChoices):
+        """The Telegram channel only: the website shows a published promotion at once."""
+
+        NONE = 'none', 'Not asked'
+        PENDING = 'pending', 'Waiting for a mall admin'
+        APPROVED = 'approved', 'Approved, being posted'
+        REJECTED = 'rejected', 'Rejected'
+        POSTED = 'posted', 'Posted'
+
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='promotions')
     items = models.ManyToManyField(Item, blank=True, related_name='promotions')
     title_uz_lat = models.CharField(max_length=200)
@@ -314,6 +323,7 @@ class Promotion(UUIDModel):
     ends_at = models.DateTimeField()
     is_pinned = models.BooleanField(default=False, help_text='Show on the home page first.')
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PUBLISHED)
+    channel_status = models.CharField(max_length=10, choices=ChannelStatus.choices, default=ChannelStatus.NONE)
     # When the promotion was posted to the Telegram channel (empty = not posted yet).
     channel_sent_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -326,6 +336,30 @@ class Promotion(UUIDModel):
     def clean(self):
         if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
             raise ValidationError({'ends_at': 'The end time must be after the start time.'})
+
+    def save(self, *args, **kwargs):
+        """Publishing a promotion (new, or from draft) asks the mall admins about the channel.
+
+        QuerySet.update() and fixtures do not call save(), so they ask nothing.
+        """
+        from .notifications import request_channel_approval  # here: notifications imports this module
+
+        with transaction.atomic():
+            old_status = None
+            if not self._state.adding:
+                old_status = Promotion.objects.filter(pk=self.pk).values_list('status', flat=True).first()
+            ask = (
+                self.status == self.Status.PUBLISHED
+                and old_status != self.Status.PUBLISHED
+                and self.channel_status == self.ChannelStatus.NONE
+            )
+            if ask:
+                self.channel_status = self.ChannelStatus.PENDING
+                if kwargs.get('update_fields') is not None:
+                    kwargs['update_fields'] = {*kwargs['update_fields'], 'channel_status'}
+            super().save(*args, **kwargs)
+            if ask:
+                request_channel_approval(self)
 
     def __str__(self):
         return self.title_uz_lat
@@ -401,6 +435,10 @@ class Notification(UUIDModel):
     last_error = models.CharField(max_length=300, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
     sent_at = models.DateTimeField(null=True, blank=True)
+    # Sent to this chat (the mall channel) instead of the user's own chat.
+    chat_id = models.CharField(max_length=64, blank=True, default='')
+    # Inline buttons under the message: rows of {"text": ..., "callback_data": ...}.
+    buttons = models.JSONField(blank=True, default=list)
 
     class Meta:
         ordering = ['-created_at']
@@ -526,6 +564,24 @@ class BotProfile(UUIDModel):
 
     def __str__(self):
         return f'{self.telegram_id}: {self.language}'
+
+
+class SupportMessage(UUIDModel):
+    """A shopper's message to the mall admins, or an admin's answer. History is kept."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='support_messages')  # the shopper
+    ref = models.CharField(max_length=10, db_index=True)  # one conversation: question and answers
+    text = models.TextField()
+    answered_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name='support_answers',
+    )  # empty = written by the shopper
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'#{self.ref}'
 
 
 class VerificationCode(UUIDModel):

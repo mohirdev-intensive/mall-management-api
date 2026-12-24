@@ -5,6 +5,7 @@
 3. The worker sends it. If anything fails, the row stays pending and is queued again.
 """
 
+import hashlib
 import logging
 from datetime import timedelta
 
@@ -13,7 +14,7 @@ from django.utils import timezone
 
 from .bot_lang import language_for
 from .bot_texts import t
-from .models import Notification
+from .models import Notification, Promotion, User
 from .serializers import localized
 from .telegram_api import TelegramError, send_message
 
@@ -42,6 +43,73 @@ def notify_order_status(order):
     return notification
 
 
+def queue(title, body, user=None, **extra):
+    """Write one Telegram message; it is queued after the transaction commits."""
+    row = Notification.objects.create(
+        user=user, channel=Notification.Channel.TELEGRAM, title=title[:200], body=body[:3500], **extra,
+    )
+    transaction.on_commit(lambda: enqueue(row.pk))
+    return row
+
+
+def mall_admins():
+    return User.objects.filter(role=User.Role.ADMIN, is_active=True, telegram_id__isnull=False)
+
+
+def shop_tenants(shop):
+    return shop.tenants.filter(role=User.Role.TENANT, is_active=True, telegram_id__isnull=False)
+
+
+def notify_new_order(order):
+    """Tell the shop's tenants who linked Telegram. Call after the lines and the total are saved."""
+    for tenant in shop_tenants(order.shop):
+        lang = language_for(tenant.telegram_id)
+        lines = [f"{t('shop', lang)}: {localized(order.shop, 'name', lang)}"]
+        lines += [f"• {localized(line, 'name', lang)} × {line.quantity}" for line in order.lines.all()]
+        lines.append(f"{t('total', lang)}: {t('price_fixed', lang, price=f'{order.total:,}'.replace(',', ' '))}")
+        if order.has_unpriced_items:
+            lines.append(t('unpriced_note', lang))
+        if order.buyer_phone:
+            lines.append(f"{t('phone', lang)}: {order.buyer_phone}")
+        queue(t('new_order', lang, number=order.number), '\n'.join(lines), user=tenant, order=order)
+
+
+def promotion_text(promotion, lang):
+    start, end = (timezone.localtime(d) for d in (promotion.starts_at, promotion.ends_at))
+    title = localized(promotion, 'title', lang)
+    if promotion.discount_percent:
+        title = f'{title} (-{promotion.discount_percent}%)'
+    return f"🏬 {localized(promotion.shop, 'name', lang)}\n🔥 {title}\n🗓 {start:%d.%m.%Y} – {end:%d.%m.%Y}"
+
+
+def promotion_fingerprint(promotion):
+    """Changes when the text changes, so an admin never approves words they did not see."""
+    text = promotion_text(promotion, 'uz-lat') + promotion_text(promotion, 'ru')
+    return hashlib.sha256(text.encode()).hexdigest()[:8]
+
+
+def approval_buttons(promotion, lang):
+    key = f'{promotion.pk.hex}:{promotion_fingerprint(promotion)}'
+    return [[
+        {'text': t('approve', lang), 'callback_data': f'pa:{key}'},
+        {'text': t('reject', lang), 'callback_data': f'pr:{key}'},
+    ]]
+
+
+def request_channel_approval(promotion):
+    for admin in mall_admins():
+        lang = language_for(admin.telegram_id)
+        queue(t('approval_request', lang), promotion_text(promotion, lang), user=admin,
+              promotion=promotion, buttons=approval_buttons(promotion, lang))
+
+
+def tell_tenants(promotion, key):
+    """The channel result, to the shop's tenants."""
+    for tenant in shop_tenants(promotion.shop):
+        lang = language_for(tenant.telegram_id)
+        queue(t(key, lang), promotion_text(promotion, lang), user=tenant)
+
+
 def enqueue(notification_id):
     """Put the id on the queue. A broken Redis must not break the request: the sweeper tries later."""
     from .tasks import deliver_notification
@@ -63,13 +131,15 @@ def deliver(notification_id):
         if row is None:
             return  # already sent or failed, not due yet, or another worker has it
 
-        if row.user is None or row.user.telegram_id is None:
+        target = row.chat_id or (row.user.telegram_id if row.user else None)
+        if not target:
             _fail(row, 'The user has no Telegram account linked.')
             return
 
         row.attempts += 1
         try:
-            send_message(row.user.telegram_id, f'{row.title}\n{row.body}'.strip())
+            extra = {'buttons': row.buttons} if row.buttons else {}
+            send_message(target, f'{row.title}\n{row.body}'.strip(), **extra)
         except TelegramError as error:
             if error.permanent or row.attempts > len(RETRY_DELAYS):
                 _fail(row, str(error))
@@ -83,6 +153,16 @@ def deliver(notification_id):
         row.sent_at = timezone.now()
         row.last_error = ''
         row.save(update_fields=['attempts', 'status', 'sent_at', 'last_error'])
+        if row.chat_id and row.promotion_id:
+            _mark_posted(row.promotion_id, row.sent_at)
+
+
+def _mark_posted(promotion_id, sent_at):
+    changed = Promotion.objects.filter(pk=promotion_id, channel_status=Promotion.ChannelStatus.APPROVED).update(
+        channel_status=Promotion.ChannelStatus.POSTED, channel_sent_at=sent_at,
+    )
+    if changed:
+        tell_tenants(Promotion.objects.select_related('shop').get(pk=promotion_id), 'promo_posted')
 
 
 def _fail(row, reason):

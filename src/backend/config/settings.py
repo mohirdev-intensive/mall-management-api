@@ -196,6 +196,8 @@ DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'no-reply@local
 # Telegram bot. The token itself is secret (TELEGRAM_BOT_TOKEN in .env, never in code).
 # Used in https://t.me/<name> links, so a leading @ is removed.
 TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '').lstrip('@')
+# The mall's Telegram channel (@name or -100...). The bot must be an admin of it. Empty = no posting.
+TELEGRAM_CHANNEL_ID = os.environ.get('TELEGRAM_CHANNEL_ID', '')
 # Where the React site lives, for links in emails.
 FRONTEND_URL = os.environ.get('DJANGO_FRONTEND_URL', 'http://localhost:5173')
 

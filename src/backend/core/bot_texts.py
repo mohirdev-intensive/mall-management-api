@@ -187,6 +187,33 @@ TEXTS = {
     'status_ready': ('tayyor', 'тайёр', 'готов', 'ready'),
     'status_done': ('yakunlandi', 'якунланди', 'завершён', 'done'),
     'status_cancelled': ('bekor qilindi', 'бекор қилинди', 'отменён', 'cancelled'),
+    # staff and contact
+    'new_order': ('🆕 Yangi buyurtma {number}', '🆕 Янги буюртма {number}', '🆕 Новый заказ {number}', '🆕 New order {number}'),
+    'approval_request': (
+        'Aksiya kanalga chiqarilsinmi?',
+        'Акция каналга чиқарилсинми?',
+        'Опубликовать акцию в канале?',
+        'Post this promotion to the channel?',
+    ),
+    'approve': ('✅ Tasdiqlash', '✅ Тасдиқлаш', '✅ Одобрить', '✅ Approve'),
+    'reject': ('❌ Rad etish', '❌ Рад этиш', '❌ Отклонить', '❌ Reject'),
+    'approved': ('Tasdiqlandi. Kanalga yuborilmoqda.', 'Тасдиқланди. Каналга юборилмоқда.', 'Одобрено. Отправляется в канал.', 'Approved. It is being posted.'),
+    'rejected': ('Rad etildi. Saytda qoladi.', 'Рад этилди. Сайтда қолади.', 'Отклонено. На сайте остаётся.', 'Rejected. It stays on the website.'),
+    'already_decided': ('Bu aksiya bo‘yicha qaror qilingan.', 'Бу акция бўйича қарор қилинган.', 'По этой акции решение уже принято.', 'This promotion is already decided.'),
+    'promo_changed': ('Aksiya matni o‘zgargan. Qaytadan ko‘ring: /promos', 'Акция матни ўзгарган. Қайтадан кўринг: /promos', 'Текст акции изменился. Проверьте ещё раз: /promos', 'The promotion text has changed. Look again: /promos'),
+    'promo_ended': ('Aksiya muddati tugagan.', 'Акция муддати тугаган.', 'Срок акции истёк.', 'The promotion has ended.'),
+    'no_channel': ('Kanal sozlanmagan (TELEGRAM_CHANNEL_ID).', 'Канал созланмаган (TELEGRAM_CHANNEL_ID).', 'Канал не настроен (TELEGRAM_CHANNEL_ID).', 'The channel is not set up (TELEGRAM_CHANNEL_ID).'),
+    'no_pending': ('Tasdiq kutayotgan aksiya yo‘q.', 'Тасдиқ кутаётган акция йўқ.', 'Нет акций, ожидающих одобрения.', 'No promotions are waiting.'),
+    'promo_posted': ('📢 Aksiyangiz kanalga chiqdi.', '📢 Акциянгиз каналга чиқди.', '📢 Ваша акция опубликована в канале.', '📢 Your promotion is posted in the channel.'),
+    'promo_rejected': ('Aksiyangiz kanalga chiqarilmadi. Saytda ko‘rinadi.', 'Акциянгиз каналга чиқарилмади. Сайтда кўринади.', 'Ваша акция не опубликована в канале. На сайте она видна.', 'Your promotion was not posted to the channel. It is on the website.'),
+    'menu_contact': ('✉️ Admin bilan aloqa', '✉️ Админ билан алоқа', '✉️ Связь с админом', '✉️ Contact the admin'),
+    'contact_prompt': ('Xabaringizni yozing. U savdo markazi adminiga yetkaziladi.', 'Хабарингизни ёзинг. У савдо маркази админига етказилади.', 'Напишите сообщение. Оно будет передано администратору центра.', 'Write your message. It will go to the mall admin.'),
+    'contact_sent': ('Xabaringiz adminga yuborildi.', 'Хабарингиз админга юборилди.', 'Сообщение отправлено администратору.', 'Your message was sent to the admin.'),
+    'contact_limit': ('Juda ko‘p xabar. 10 daqiqadan keyin urinib ko‘ring.', 'Жуда кўп хабар. 10 дақиқадан кейин уриниб кўринг.', 'Слишком много сообщений. Попробуйте через 10 минут.', 'Too many messages. Try again in 10 minutes.'),
+    'contact_nobody': ('Hozir bot orqali admin yo‘q. Savdo markazi telefoni: {phone}', 'Ҳозир бот орқали админ йўқ. Савдо маркази телефони: {phone}', 'Сейчас администратор недоступен в боте. Телефон центра: {phone}', 'No admin is available in the bot now. Mall phone: {phone}'),
+    'admin_answer': ('✉️ Admin javobi:', '✉️ Админ жавоби:', '✉️ Ответ администратора:', '✉️ Answer from the admin:'),
+    'answer_sent': ('Javob yuborildi.', 'Жавоб юборилди.', 'Ответ отправлен.', 'The answer was sent.'),
+    'your_id': ('Telegram ID: {id}', 'Telegram ID: {id}', 'Telegram ID: {id}', 'Telegram ID: {id}'),
 }
 
 

@@ -19,13 +19,16 @@ class TelegramError(Exception):
         self.permanent = permanent  # True: trying again cannot help
 
 
-def send_message(chat_id, text):
+def send_message(chat_id, text, buttons=None):
     token = os.environ.get('TELEGRAM_BOT_TOKEN', '')
     if not token:
         raise TelegramError('TELEGRAM_BOT_TOKEN is not set.')
+    payload = {'chat_id': chat_id, 'text': text}
+    if buttons:
+        payload['reply_markup'] = {'inline_keyboard': buttons}
     request = urllib.request.Request(
         f'{API}/bot{token}/sendMessage',
-        data=json.dumps({'chat_id': chat_id, 'text': text}).encode(),
+        data=json.dumps(payload).encode(),
         headers={'Content-Type': 'application/json'},
     )
     try:

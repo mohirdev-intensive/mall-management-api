@@ -83,7 +83,8 @@ services:
         condition: service_healthy
 
   bot:
-    # Telegram bot, long polling (local). Only ONE process may poll a bot token at a time.
+    # Telegram bot. BOT_MODE=polling (local, default) or webhook (server; listens on 8080 inside the
+    # Docker network, the reverse proxy forwards /telegram/webhook to it). One environment per token.
     restart: unless-stopped
     build:
       context: .
@@ -92,10 +93,13 @@ services:
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      REDIS_HOST: redis  # the bot queues messages for the worker (orders, approvals, contact)
     entrypoint: ["python", "manage.py", "runbot"]
     command: []
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       web:
         condition: service_started

@@ -6,6 +6,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import Cart, Item, Order, OrderItem, Shop
+from .notifications import notify_new_order
 
 
 class CheckoutError(Exception):
@@ -89,6 +90,7 @@ def checkout(user):
                 total += item.price * line.quantity
         order.total = total
         order.save(update_fields=['total', 'has_unpriced_items'])
+        notify_new_order(order)
         orders.append(order)
 
     cart.lines.all().delete()

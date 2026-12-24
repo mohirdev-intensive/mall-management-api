@@ -17,6 +17,7 @@ from .models import (
     Promotion,
     Shop,
     ShopPhoto,
+    SupportMessage,
     User,
 )
 
@@ -108,7 +109,8 @@ class InstagramPostInline(admin.TabularInline):
 @admin.register(User, site=mall_admin_site)
 class UserAdmin(BaseUserAdmin):
     fieldsets = BaseUserAdmin.fieldsets + (
-        ('Mall', {'fields': ('role', 'phone')}),
+        # telegram_id: for tenants and admins, send /id to the bot and put the number here.
+        ('Mall', {'fields': ('role', 'phone', 'telegram_id')}),
     )
     # is_staff is calculated from role in User.save(), so it is shown but not edited.
     readonly_fields = ('is_staff',)
@@ -181,6 +183,7 @@ class PromotionAdmin(admin.ModelAdmin):
     list_filter = ('status', 'is_pinned', 'shop')
     search_fields = ['title_uz_lat', 'title_ru', 'title_uz_cyr', 'title_en']
     filter_horizontal = ('items',)
+    readonly_fields = ('channel_status', 'channel_sent_at')  # changed only by the bot approval
 
 
 @admin.register(InstagramPost, site=mall_admin_site)
@@ -195,7 +198,22 @@ class NotificationAdmin(admin.ModelAdmin):
     list_display = ('title', 'channel', 'status', 'attempts', 'last_error', 'user', 'created_at', 'sent_at')
     list_filter = ('status', 'channel')
     search_fields = ['title']
-    readonly_fields = ('order', 'attempts', 'last_error', 'created_at', 'sent_at')
+    readonly_fields = ('order', 'attempts', 'last_error', 'created_at', 'sent_at', 'chat_id', 'buttons')
+
+
+@admin.register(SupportMessage, site=mall_admin_site)
+class SupportMessageAdmin(admin.ModelAdmin):
+    list_display = ('ref', 'user', 'answered_by', 'text', 'created_at')
+    search_fields = ('ref', 'text')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False  # history of a conversation
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 # ---------- Tenant console (/tenant/): only their own shops ----------
@@ -234,7 +252,7 @@ class ItemTenantAdmin(TenantScopeMixin, ItemAdmin):
 @admin.register(Promotion, site=tenant_admin_site)
 class PromotionTenantAdmin(TenantScopeMixin, PromotionAdmin):
     form = PromotionAdminForm
-    readonly_fields = ('channel_sent_at', 'created_at')
+    readonly_fields = ('channel_status', 'channel_sent_at', 'created_at')
 
 
 @admin.register(InstagramPost, site=tenant_admin_site)
