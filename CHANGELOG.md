@@ -2,6 +2,15 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-25 — Tenants and admins link their own Telegram (0.12.0)
+Source: Ilyos, 2026-12-25
+
+### Added
+- Pages `/tenant/telegram/` and `/admin/telegram/`: link and unlink your own Telegram with a one-time link and a 6-digit code.
+
+### Changed
+- The `telegram id` field is no longer shown to the mall admin; only the superuser can edit it.
+
 ## 2026-12-25 — Mall admin and tenants have separate duties (0.11.0)
 Source: Ilyos, 2026-12-25 ("the mall admin must not interfere with the tenant's work")
 

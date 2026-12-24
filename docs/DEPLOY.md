@@ -43,7 +43,7 @@ Not run on a real server yet.
 
 ## Telegram accounts for staff
 
-A tenant or mall admin sends `/id` to the bot. A mall admin puts the number into that user's `telegram id` field in `/admin/`.
+Each tenant or mall admin links their own: log in, open `/tenant/telegram/` or `/admin/telegram/`, press the link button, press Start in the bot, type the 6-digit code into the page. Only the superuser can edit the `telegram id` field.
 
 ## Uploaded files
 Floor maps, photos, banners and videos are stored in the `media` Docker volume (`/app/src/backend/media` in `web`).

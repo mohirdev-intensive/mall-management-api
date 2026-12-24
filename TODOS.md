@@ -1,8 +1,8 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. 0.11.0: mall admin and tenant duties separated (213 tests). Next: try both roles by hand, then deploy.
+Phase 4 (Build), sprint to 27 December. 0.12.0: duties separated, staff link their own Telegram (218 tests). Next: try both roles by hand, then deploy.
 
 ## Open
-- [ ] Make a non-superuser mall admin and a tenant, try /admin/, /tenant/ and the bot with each
+- [ ] Make a non-superuser mall admin and a tenant, try /admin/, /tenant/ and the bot with each; link Telegram on /tenant/telegram/
 - [ ] Upload a real photo and video in /admin/ and check them on the API
 - [ ] Commentary: complaint button and bot notice to the tenant (later)
 - [ ] Instagram post cover and title (docs/BACKEND_BRIEF.md, not built)
@@ -10,7 +10,7 @@ Phase 4 (Build), sprint to 27 December. 0.11.0: mall admin and tenant duties sep
 - [ ] Production: reverse proxy serves media/ and accepts 60 MB uploads
 - [ ] Try the new bot in Telegram: all 4 languages, catalog, cart, order
 - [ ] Create the Telegram channel, make the bot its admin, set TELEGRAM_CHANNEL_ID
-- [ ] Link a tenant and an admin with /id, then try order notice, approval and contact in Telegram
+- [ ] Link a tenant and an admin on /tenant/telegram/ and /admin/telegram/, then try order notice, channel approval and contact
 - [ ] Independent review of the bot and code endpoints (/code-review) before deploy
 - [ ] Browser click-through of login, register, cart, orders, account (written 2026-12-22, API flow checked with curl)
 - [ ] Telegram link button: test with the real bot token (not set yet)

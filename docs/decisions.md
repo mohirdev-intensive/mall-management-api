@@ -11,6 +11,12 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-25 — Staff link their own Telegram; the mall admin cannot set anyone's Telegram id
+Why: With the field in the admin form, a mall admin could put their own id on a tenant and get the shop's order notices and bot buttons. 2FA would not stop that, because the bot trusts the id. The code typed back into the same session proves that the browser and the Telegram account belong to one person.
+Rejected: Keeping /id plus manual entry. Linking on Start alone (a sent link could bind the wrong account).
+Still open: an admin who resets a tenant's password can log in as them and link; 2FA (not built) closes this if the admin cannot reset it.
+Revisit when: 2FA is built, or tenants cannot get through the linking page on their own.
+
 ## 2026-12-25 — The mall admin works for the mall only; shops are run by their tenants. Supersedes the channel approval by an admin (2026-12-22) and admin moderation of shop commentaries (2026-12-25)
 Why: The developer decided it and accepted the plan. Each role now has an explicit permission list (before, admin meant everything). The admin only opens a shop, places it, assigns the tenant and ends the rent. Tenants send their own promotions to the channel and get their own daily report. A tenant cannot hide a commentary, only reply and complain; the superuser hides. Pinning is removed: the home page is the mall's, promotions show newest first. Failure alerts to admins carry only a count.
 Rejected: Letting tenants hide commentaries (negative ones would vanish). Removing admin pages from the site (the superuser still needs them).
