@@ -1,5 +1,5 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. Demo data (10 shops, 200 items) and API docs are ready (140 tests, 53/53 live API cases OK). Waiting for approval: read-only shop pages and bot menu with deep links; then new-order message to the tenant.
+Phase 4 (Build), sprint to 27 December. OpenAPI and Swagger added for all 25 operations (143 tests OK), committed, not pushed. Waiting for approval: read-only shop pages and bot menu with deep links; then new-order message to the tenant.
 
 ## Open
 - [ ] Browser click-through of login, register, cart, orders, account (written 2026-12-22, API flow checked with curl)

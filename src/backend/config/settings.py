@@ -73,6 +73,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'rest_framework',
     'rest_framework_simplejwt.token_blacklist',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
     'core',
 ]
 
@@ -204,6 +206,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Public API: paginated lists, JSON only.
 REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
@@ -213,6 +216,28 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'anon': '300/min',  # every public call by one visitor
         'auth': '10/min',   # login, register, password reset (AGENTS.md §7)
+    },
+}
+
+# OpenAPI: /api/v1/docs/ (Swagger UI), /api/v1/schema/ (the file). Public while developing,
+# on a real server only for a logged-in Django staff user.
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Savdo markazi API',
+    'DESCRIPTION': (
+        'Savdo markazi portali: katalog, hisob, savat va buyurtma. Narxlar butun so‘mda.\n\n'
+        'Kirish: `Authorization: Bearer <access>`; refresh token httpOnly cookie’da.'
+    ),
+    'VERSION': APP_VERSION,
+    'SERVE_INCLUDE_SCHEMA': False,
+    'SCHEMA_PATH_PREFIX': '/api/v1',
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny' if DEBUG else 'rest_framework.permissions.IsAdminUser'],
+    'SERVE_AUTHENTICATION': ['rest_framework.authentication.SessionAuthentication'],
+    'SWAGGER_UI_DIST': 'SIDECAR',
+    'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
+    'ENUM_NAME_OVERRIDES': {
+        'ItemKindEnum': 'core.models.Item.Kind',
+        'PostKindEnum': 'core.models.InstagramPost.Kind',
     },
 }
 

@@ -36,6 +36,11 @@ Rejected: Checkout in the bot (the site handles purchases). Search with free tex
 Priority for 27 December: must-have first (verification, order status, tenant order notice, channel approval, channel post), then shopper catalog buttons, cart view, /orders and notification switch, then contact, daily report and channel news.
 Revisit when: The stakeholder answers OPEN #27, or the 27 December scope changes.
 
+## 2026-12-24 — OpenAPI with drf-spectacular 0.30.0; descriptions live in core/api_schema.py
+Why: The developer asked for it and for the docs to stay current. The schema comes from the code, supports Django 5.2, and tests fail on a missing description, a stale docs/openapi.yaml, or answer keys that differ from the schema. Swagger UI files come from the sidecar package, not a CDN. Docs pages are staff only when DEBUG is off. This supersedes "drf-spectacular after the sprint" in the entry below.
+Rejected: Decorators inside each view (makes the views long). Hand-written YAML (drifts).
+Revisit when: api_docs.py and the schema repeat too much: then build API.md and the Postman collection from the schema.
+
 ## 2026-12-24 — docs/API.md and the Postman collection are generated from a live local run
 Why: The developer asked for professional API documentation in Uzbek (this adds a new doc file, an override of AGENTS.md §6). Examples taken from real answers cannot drift from the code silently, and the same run checks 53 cases.
 Rejected: Writing the examples by hand (they go stale). drf-spectacular/OpenAPI (a new dependency; worth it after the sprint).

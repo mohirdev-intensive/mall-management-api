@@ -11,3 +11,5 @@ aiogram==3.34.0
 djangorestframework-simplejwt==5.5.1
 celery[redis]==5.7.0
 redis==8.2.1
+drf-spectacular==0.30.0
+drf-spectacular-sidecar==2026.10.1

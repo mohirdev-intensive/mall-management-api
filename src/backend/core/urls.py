@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import api_schema  # noqa: F401 - adds the OpenAPI descriptions to the views
 from . import auth_views, catalog_views, order_views, views
 
 urlpatterns = [
