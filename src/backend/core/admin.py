@@ -3,9 +3,11 @@ from django.contrib import admin
 from django.contrib.admin import AdminSite
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 
 from .models import (
     Category,
+    Commentary,
     Floor,
     FloorPhoto,
     InstagramPost,
@@ -19,6 +21,7 @@ from .models import (
     ShopPhoto,
     SupportMessage,
     User,
+    Video,
 )
 
 
@@ -104,6 +107,14 @@ class InstagramPostInline(admin.TabularInline):
     extra = 0
 
 
+class VideoInline(admin.StackedInline):
+    """An MP4 file or a YouTube / Instagram link per row."""
+
+    model = Video
+    extra = 0
+    fields = ('file', 'url', 'title_uz_lat', 'title_uz_cyr', 'title_ru', 'title_en', 'order', 'is_published')
+
+
 # ---------- Mall admin site (/admin/): everything ----------
 
 @admin.register(User, site=mall_admin_site)
@@ -123,6 +134,7 @@ class UserAdmin(BaseUserAdmin):
 class MallAdmin(admin.ModelAdmin):
     list_display = ('name_uz_lat', 'phone', 'opens_at', 'closes_at')
     search_fields = LANGUAGE_SEARCH
+    inlines = [VideoInline]
 
 
 @admin.register(Floor, site=mall_admin_site)
@@ -146,7 +158,7 @@ class ShopAdmin(admin.ModelAdmin):
     list_filter = ('floor', 'category', 'status', 'is_active')
     search_fields = LANGUAGE_SEARCH + ['phone', 'telegram']
     filter_horizontal = ('tenants',)
-    inlines = [ShopPhotoInline, InstagramPostInline]
+    inlines = [ShopPhotoInline, InstagramPostInline, VideoInline]
 
 
 @admin.register(Item, site=mall_admin_site)
@@ -154,6 +166,7 @@ class ItemAdmin(admin.ModelAdmin):
     list_display = ('name_uz_lat', 'shop', 'kind', 'price_type', 'price', 'is_available')
     list_filter = ('shop', 'kind', 'is_available')
     search_fields = ['name_uz_lat', 'name_ru', 'name_uz_cyr', 'name_en']
+    inlines = [VideoInline]
 
 
 class PromotionAdminForm(forms.ModelForm):
@@ -216,6 +229,31 @@ class SupportMessageAdmin(admin.ModelAdmin):
         return False
 
 
+class CommentaryAdminBase(admin.ModelAdmin):
+    """Nobody writes or deletes other people's words in an admin site."""
+
+    list_display = ('__str__', 'shop', 'item', 'rating', 'is_hidden', 'created_at')
+    list_filter = ('is_hidden', 'rating')
+    search_fields = ['text', 'reply']
+    fields = ('author_name', 'mall', 'shop', 'item', 'text', 'rating', 'reply', 'replied_at', 'is_hidden', 'created_at')
+
+    @admin.display(description='Author')
+    def author_name(self, obj):
+        return obj.author.first_name or 'Customer'
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Commentary, site=mall_admin_site)
+class CommentaryAdmin(CommentaryAdminBase):
+    # A mall admin hides (and shows) a commentary and may answer it.
+    readonly_fields = ('author_name', 'mall', 'shop', 'item', 'text', 'rating', 'replied_at', 'created_at')
+
+
 # ---------- Tenant console (/tenant/): only their own shops ----------
 
 @admin.register(Shop, site=tenant_admin_site)
@@ -229,7 +267,7 @@ class ShopTenantAdmin(TenantScopeMixin, admin.ModelAdmin):
     list_display = ('name_uz_lat', 'floor', 'category', 'status')
     search_fields = LANGUAGE_SEARCH
     readonly_fields = ('slug', 'floor', 'zone_id', 'category', 'status', 'is_active', 'tenants', 'created_at')
-    inlines = [ShopPhotoInline, InstagramPostInline]
+    inlines = [ShopPhotoInline, InstagramPostInline, VideoInline]
 
     def get_queryset(self, request):
         qs = admin.ModelAdmin.get_queryset(self, request)
@@ -298,3 +336,16 @@ class OrderTenantAdmin(TenantScopeMixin, OrderReadOnlyMixin, admin.ModelAdmin):
     readonly_fields = ('number', 'shop', 'buyer_phone', 'buyer_email', 'total', 'has_unpriced_items', 'created_at')
     exclude = ('user',)
 
+
+
+@admin.register(Commentary, site=tenant_admin_site)
+class CommentaryTenantAdmin(CommentaryAdminBase):
+    """A tenant reads what was said about their shops and items and answers. They cannot hide it."""
+
+    readonly_fields = ('author_name', 'mall', 'shop', 'item', 'text', 'rating', 'replied_at', 'is_hidden', 'created_at')
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        if request.user.role == User.Role.TENANT:
+            qs = qs.filter(Q(shop__tenants=request.user) | Q(item__shop__tenants=request.user)).distinct()
+        return qs

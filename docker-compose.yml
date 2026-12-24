@@ -55,6 +55,9 @@ services:
       REDIS_HOST: redis
     ports:
       - "8000:8000"
+    volumes:
+      # Uploaded photos and videos. Without this they are lost when the container is rebuilt.
+      - media:/app/src/backend/media
     depends_on:
       db:
         condition: service_healthy
@@ -107,3 +110,4 @@ services:
 volumes:
   pgdata:
   redisdata:
+  media:

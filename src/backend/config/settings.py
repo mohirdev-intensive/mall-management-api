@@ -219,6 +219,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'anon': '300/min',  # every public call by one visitor
         'auth': '10/min',   # login, register, password reset (AGENTS.md §7)
+        'comment': '5/min',  # writing, changing and deleting commentaries
     },
 }
 

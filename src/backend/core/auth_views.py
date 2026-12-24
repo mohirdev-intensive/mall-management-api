@@ -34,6 +34,7 @@ WRONG_CODE = 'The code is wrong or expired.'
 def user_summary(user):
     return {
         'id': user.pk,
+        'name': user.first_name,
         'phone': user.phone,
         'email': user.email,
         'role': user.role,
@@ -85,6 +86,7 @@ class RegisterSerializer(serializers.Serializer):
     phone = serializers.CharField(max_length=20)
     password = serializers.CharField(write_only=True, min_length=8, max_length=128)
     email = serializers.EmailField(required=False, allow_blank=True, default='')
+    name = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
 
     def validate_phone(self, value):
         normalized = normalize_phone(value)
@@ -122,6 +124,7 @@ class RegisterView(AuthThrottleMixin, APIView):
             username=data['phone'],  # unique, and a readable login name for the admin
             phone=data['phone'],
             email=data.get('email', ''),
+            first_name=data['name'],
             role=User.Role.CUSTOMER,  # never taken from the request
         )
         user.set_password(data['password'])
@@ -192,12 +195,24 @@ class LogoutView(APIView):
         return response
 
 
+class NameSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=50, allow_blank=True)
+
+
 class MeView(APIView):
     """GET /api/v1/auth/me/ — who is logged in and what is verified."""
 
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        return Response(user_summary(request.user))
+
+    def patch(self, request):
+        """Change the name shown next to the user's commentaries. Nothing else can be changed here."""
+        data = NameSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        request.user.first_name = data.validated_data['name']
+        request.user.save(update_fields=['first_name'])
         return Response(user_summary(request.user))
 
 

@@ -8,7 +8,7 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, extend_schema_field, extend_schema_view
 from rest_framework import serializers
 
-from . import auth_views, catalog_views, order_views, views
+from . import auth_views, catalog_views, comment_views, order_views, views
 from . import serializers as catalog
 from .models import Item, Order, User
 
@@ -27,6 +27,7 @@ class DetailSerializer(serializers.Serializer):
 
 class UserSerializer(serializers.Serializer):
     id = serializers.UUIDField()
+    name = serializers.CharField(allow_blank=True, help_text='Fikr yonida ko‘rinadigan ism')
     phone = serializers.CharField(allow_null=True)
     email = serializers.CharField(allow_blank=True)
     role = serializers.ChoiceField(choices=User.Role.choices)
@@ -144,6 +145,22 @@ class OrderSerializer(serializers.Serializer):
     lines = OrderLineSerializer(many=True)
 
 
+class VideoSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = serializers.CharField(allow_blank=True)
+    file = serializers.URLField(allow_null=True, help_text='Yuklangan MP4 manzili yoki null')
+    url = serializers.URLField(allow_null=True, help_text='YouTube / Instagram havolasi yoki null')
+
+
+class RatingSerializer(serializers.Serializer):
+    average = serializers.FloatField(allow_null=True, help_text='1–5, yulduz qo‘yilmagan bo‘lsa null')
+    count = serializers.IntegerField(help_text='Ko‘rinadigan fikrlar soni')
+
+
+class NameRequestSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=50, allow_blank=True)
+
+
 # ---------- Types of the computed fields in the catalog serializers ----------
 
 _URL = {'type': 'string', 'format': 'uri', 'nullable': True}
@@ -163,6 +180,9 @@ for _method in (catalog.FloorPhotoSerializer.get_image, catalog.FloorSerializer.
     extend_schema_field(_URL)(_method)
 extend_schema_field(FloorRefSerializer)(catalog.ShopListSerializer.get_floor)
 extend_schema_field(NamedShopSerializer)(catalog.PromotionSerializer.get_shop)
+extend_schema_field(NamedShopSerializer)(catalog.ItemDetailSerializer.get_shop)
+extend_schema_field(VideoSerializer(many=True))(catalog.FeedbackMixin.get_videos)
+extend_schema_field(RatingSerializer)(catalog.FeedbackMixin.get_rating)
 extend_schema_field({'type': 'array', 'items': {'type': 'string', 'format': 'uri'}})(catalog.ShopDetailSerializer.get_photos)
 extend_schema_field(catalog.ItemSerializer(many=True))(catalog.ShopDetailSerializer.get_items)
 extend_schema_field(catalog.PromotionSerializer(many=True))(catalog.ShopDetailSerializer.get_promotions)
@@ -280,3 +300,31 @@ doc(order_views.OrderListView, 'get', 'Buyurtma', 'Buyurtmalarim', BUYER + 'Faqa
     errors=[401, 403], parameters=[LANG])
 doc(order_views.OrderDetailView, 'get', 'Buyurtma', 'Bitta buyurtma', BUYER + 'Birovniki 404.', OrderSerializer,
     errors=[401, 403, 404], parameters=[LANG])
+
+doc(auth_views.MeView, 'patch', 'Hisob', 'Ismni o‘zgartirish', 'Fikr yonida ko‘rinadigan ism. Bo‘sh bo‘lsa «Xaridor».',
+    UserSerializer, request=NameRequestSerializer, errors=[400, 401])
+
+doc(comment_views.ItemDetailView, 'get', 'Katalog', 'Bitta mahsulot', 'Do‘koni, videolari va reytingi bilan.',
+    catalog.ItemDetailSerializer, errors=[404], parameters=[LANG])
+
+WRITE = ' Yozish: tasdiqlangan foydalanuvchi, 5 so‘rov/daqiqa.'
+STARS = ' Yulduz (rating) ixtiyoriy, 1–5; do‘kon va mahsulotga faqat buyurtmasi yakunlangan xaridor, bir marta.'
+for _view, _name, _rule in (
+    (comment_views.MallCommentaryView, 'Savdo markazi', ' Yulduz ixtiyoriy, 1–5, bir marta.'),
+    (comment_views.ShopCommentaryView, 'Do‘kon', STARS),
+    (comment_views.ItemCommentaryView, 'Mahsulot', STARS),
+):
+    doc(_view, 'get', 'Fikrlar', f'{_name} haqidagi fikrlar', 'Yangisi birinchi, sahifada 20 tadan.',
+        comment_views.CommentarySerializer(many=True), errors=[404], parameters=[LANG])
+    doc(_view, 'post', 'Fikrlar', f'{_name} haqida fikr yozish', 'Matn 1000 belgigacha.' + _rule + WRITE,
+        comment_views.CommentarySerializer, code=201, request=comment_views.CommentaryWriteSerializer,
+        errors=[400, 401, 403, 404, 429], parameters=[LANG])
+doc(comment_views.CommentaryDetailView, 'patch', 'Fikrlar', 'O‘z fikrini o‘zgartirish',
+    'Matn o‘zgarsa do‘kon javobi o‘chadi. Yashirilgan fikr o‘zgartirilmaydi.' + WRITE,
+    comment_views.CommentarySerializer, request=comment_views.CommentaryWriteSerializer,
+    errors=[400, 401, 403, 404, 429], parameters=[LANG])
+extend_schema_view(delete=extend_schema(
+    tags=['Fikrlar'], summary='O‘z fikrini o‘chirish', description='Yashirilgan fikr o‘chirilmaydi.' + WRITE,
+    request=None, responses={204: OpenApiResponse(description='O‘chirildi'), **{
+        code: OpenApiResponse(OpenApiTypes.OBJECT, description=ERRORS[code]) for code in (401, 403, 404, 429)}},
+))(comment_views.CommentaryDetailView)

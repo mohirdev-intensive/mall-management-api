@@ -8,6 +8,7 @@ from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
+from .media_validation import validate_video_file, validate_video_url
 from .svg_validation import validate_svg
 
 
@@ -81,6 +82,8 @@ TENANT_PERMISSIONS = {
     'core.view_promotion', 'core.add_promotion', 'core.change_promotion', 'core.delete_promotion',
     'core.view_instagrampost', 'core.add_instagrampost', 'core.change_instagrampost', 'core.delete_instagrampost',
     'core.view_order', 'core.change_order',
+    'core.view_video', 'core.add_video', 'core.change_video', 'core.delete_video',
+    'core.view_commentary', 'core.change_commentary',  # read and reply; no hiding, no deleting
 }
 
 
@@ -609,3 +612,86 @@ class VerificationCode(UUIDModel):
     def __str__(self):
         return f'{self.purpose} code for {self.user}'
 
+
+
+def exactly_one(*fields):
+    """A database rule: exactly one of these foreign keys is filled."""
+    condition = models.Q()
+    for chosen in fields:
+        condition |= models.Q(**{f'{name}__isnull': name != chosen for name in fields})
+    return condition
+
+
+TARGETS = ('mall', 'shop', 'item')
+
+
+class Video(UUIDModel):
+    """A video of the mall, a shop or an item: an uploaded MP4 or a YouTube / Instagram link."""
+
+    mall = models.ForeignKey(Mall, on_delete=models.CASCADE, null=True, blank=True, related_name='videos')
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, null=True, blank=True, related_name='videos')
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, null=True, blank=True, related_name='videos')
+    file = models.FileField(upload_to='videos/', blank=True, validators=[validate_video_file])
+    url = models.URLField(blank=True, validators=[validate_video_url])
+    title_uz_lat = models.CharField(max_length=120, blank=True)
+    title_uz_cyr = models.CharField(max_length=120, blank=True)
+    title_ru = models.CharField(max_length=120, blank=True)
+    title_en = models.CharField(max_length=120, blank=True)
+    order = models.PositiveSmallIntegerField(default=0)
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'created_at']
+        constraints = [models.CheckConstraint(condition=exactly_one(*TARGETS), name='video_one_target')]
+
+    def clean(self):
+        if bool(self.file) == bool(self.url):
+            raise ValidationError('Upload a file or give a link: exactly one of them.')
+
+    def __str__(self):
+        return self.title_uz_lat or self.url or str(self.file)
+
+
+class Commentary(UUIDModel):
+    """What a verified user says about the mall, a shop or an item. The rating is optional."""
+
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='commentaries')
+    mall = models.ForeignKey(Mall, on_delete=models.CASCADE, null=True, blank=True, related_name='commentaries')
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, null=True, blank=True, related_name='commentaries')
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, null=True, blank=True, related_name='commentaries')
+    text = models.TextField(max_length=1000)
+    rating = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)])
+    reply = models.TextField(max_length=1000, blank=True)  # the shop's answer
+    replied_at = models.DateTimeField(null=True, blank=True)
+    is_hidden = models.BooleanField(default=False)  # hidden by a mall admin; the row is kept
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name_plural = 'commentaries'
+        constraints = [
+            models.CheckConstraint(condition=exactly_one(*TARGETS), name='commentary_one_target'),
+            models.CheckConstraint(
+                condition=models.Q(rating__isnull=True) | models.Q(rating__gte=1, rating__lte=5),
+                name='commentary_rating_range'),
+        ] + [
+            # One rated commentary per person and target.
+            models.UniqueConstraint(
+                fields=['author', target], condition=models.Q(rating__isnull=False),
+                name=f'one_rating_per_author_and_{target}')
+            for target in TARGETS
+        ]
+
+    def save(self, *args, **kwargs):
+        # The time of the shop's answer, wherever the answer was written.
+        if self.reply and self.replied_at is None:
+            self.replied_at = timezone.now()
+        elif not self.reply:
+            self.replied_at = None
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.text[:50]

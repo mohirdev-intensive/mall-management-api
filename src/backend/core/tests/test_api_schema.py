@@ -28,7 +28,7 @@ class SchemaCompletenessTests(TestCase):
         schema = build_schema()
 
         self.assertFalse(GENERATOR_STATS, 'drf-spectacular reported warnings; see the output above')
-        self.assertEqual(sum(len(operations) for operations in schema['paths'].values()), 29)  # endpoints
+        self.assertEqual(sum(len(operations) for operations in schema['paths'].values()), 39)  # endpoints
         for path, operations in schema['paths'].items():
             for method, operation in operations.items():
                 for key in ('summary', 'description', 'tags'):
@@ -99,6 +99,13 @@ class SchemaMatchesAnswersTests(TestCase):
         self.check('get', '/shops/', '/shops/', 200)
         self.check('get', f'/shops/{self.shop.slug}/', '/shops/{slug}/', 200)
         self.check('get', '/auth/me/', '/auth/me/', 200)
+        self.check('get', f'/items/{self.item.pk}/', '/items/{id}/', 200)
+        self.shop.videos.create(url='https://youtu.be/abc')
+        self.check('get', f'/shops/{self.shop.slug}/', '/shops/{slug}/', 200)
+        written = self.check('post', '/mall/comments/', '/mall/comments/', 201, {'text': 'Good', 'rating': 5})
+        self.check('get', '/mall/comments/', '/mall/comments/', 200)
+        self.check('patch', f'/comments/{written["id"]}/', '/comments/{id}/', 200, {'text': 'Better'})
+        self.check('patch', '/auth/me/', '/auth/me/', 200, {'name': 'Ali'})
         self.check('post', '/auth/login/', '/auth/login/', 200,
                    {'phone': '+998901000001', 'password': 'Sinov-parol-1'})
         self.check('post', '/cart/items/', '/cart/items/', 201, {'item': str(self.item.pk), 'quantity': 2})
