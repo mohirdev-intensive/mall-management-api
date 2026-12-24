@@ -70,10 +70,10 @@ class PromotionApprovalTests(StaffTestCase):
     def status(self):
         return Promotion.objects.get(pk=self.promo.pk).channel_status
 
-    def test_publishing_asks_the_admin_once_with_buttons(self):
+    def test_publishing_asks_the_shops_tenant_once_with_buttons(self):
         self.promo.save()
         request = Notification.objects.get()
-        self.assertEqual((request.user, self.status()), (self.admin, 'pending'))
+        self.assertEqual((request.user, self.status()), (self.tenant, 'pending'))
         self.assertEqual([b['callback_data'][:3] for b in request.buttons[0]], ['pa:', 'pr:'])
 
     def test_draft_asks_only_when_it_is_published(self):
@@ -85,8 +85,8 @@ class PromotionApprovalTests(StaffTestCase):
         self.assertEqual(Notification.objects.count(), 1)
 
     def test_approve_posts_once_and_tells_the_tenant_after_sending(self):
-        self.press(ADMIN)
-        self.assertIn('already decided', self.press(ADMIN)[1])
+        self.press(TENANT)
+        self.assertIn('already decided', self.press(TENANT)[1])
         post = Notification.objects.get(chat_id='@mall_channel')
         self.assertIn('Sale uz_lat (-20%)', post.body)
         self.assertIn('Sale ru', post.body)
@@ -97,31 +97,34 @@ class PromotionApprovalTests(StaffTestCase):
 
         self.assertEqual(send.call_args.args[0], '@mall_channel')
         self.assertEqual(self.status(), 'posted')
-        self.assertEqual(len(self.rows(self.tenant)), 1)
+        self.assertEqual(len(self.rows(self.tenant)), 2)  # the question and the result
 
     def test_reject_posts_nothing(self):
-        self.press(ADMIN, 'pr')
+        self.press(TENANT, 'pr')
         self.assertEqual(self.status(), 'rejected')
         self.assertFalse(Notification.objects.filter(chat_id='@mall_channel').exists())
         self.assertEqual(len(self.rows(self.tenant)), 1)
 
-    def test_only_a_mall_admin_can_decide(self):
-        for user_id in (TENANT, BUYER, 999):
+    def test_only_the_shops_tenant_can_decide(self):
+        stranger = person(9, User.Role.TENANT)
+        make_shop(2).tenants.add(stranger)
+        for user_id in (ADMIN, BUYER, 9, 999):
             self.press(user_id)
         self.assertEqual(self.status(), 'pending')
-        self.assertEqual(len(bot_staff.pending_promotions(ADMIN, 'en')), 1)
-        self.assertIn('Not found', bot_staff.pending_promotions(TENANT, 'en')[0].text)
+        self.assertEqual(len(bot_staff.pending_promotions(TENANT, 'en')), 1)
+        self.assertIn('No promotions', bot_staff.pending_promotions(9, 'en')[0].text)
+        self.assertIn('Not found', bot_staff.pending_promotions(ADMIN, 'en')[0].text)
 
     def test_changed_text_must_be_looked_at_again(self):
         old = f'pa:{self.promo.pk.hex}:{notifications.promotion_fingerprint(self.promo)}'
         self.promo.discount_percent = 90
         self.promo.save()
-        self.assertIn('has changed', bot.build_screen(old, 'en', ADMIN)[1])
+        self.assertIn('has changed', bot.build_screen(old, 'en', TENANT)[1])
         self.assertEqual(self.status(), 'pending')
 
     def test_without_a_channel_it_stays_waiting(self):
         with override_settings(TELEGRAM_CHANNEL_ID=''):
-            self.assertIn('not set up', self.press(ADMIN)[1])
+            self.assertIn('not set up', self.press(TENANT)[1])
         self.assertEqual(self.status(), 'pending')
 
 

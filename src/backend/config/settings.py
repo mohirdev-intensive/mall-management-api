@@ -13,6 +13,7 @@ Docs: https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 from config.redis_url import redis_url
@@ -218,6 +219,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'anon': '300/min',  # every public call by one visitor
         'auth': '10/min',   # login, register, password reset (AGENTS.md §7)
+        'comment': '5/min',  # writing, changing and deleting commentaries
     },
 }
 
@@ -279,6 +281,8 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {'socket_connect_timeout': 3}
 # The sweeper: queues pending bot messages again (runs in the worker, see docker-compose.yml).
 CELERY_BEAT_SCHEDULE = {
     'requeue-pending-notifications': {'task': 'core.tasks.requeue_pending', 'schedule': 60.0},
+    'alert-failed-messages': {'task': 'core.tasks.alert_failed_messages', 'schedule': 600.0},
+    'daily-report': {'task': 'core.tasks.daily_report', 'schedule': crontab(hour=9, minute=0)},  # Tashkent
 }
 CELERY_TIMEZONE = TIME_ZONE
 

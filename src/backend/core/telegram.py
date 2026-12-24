@@ -81,3 +81,37 @@ def verify_phone(user, code):
     user.telegram_id = row.telegram_id
     user.save(update_fields=['phone_verified', 'telegram_id'])
     return True
+
+
+STAFF_ROLES = (User.Role.TENANT, User.Role.ADMIN)
+
+
+def staff_link_code(start_code, telegram_id):
+    """/start <code> from a tenant's or admin's own link. None = not a staff link.
+
+    Returns (message_key, code): the 6-digit code is typed into the admin page that made the link,
+    so no phone contact is needed.
+    """
+    link = _valid_code(start_code)
+    if link is None or link.user.role not in STAFF_ROLES:
+        return None
+    if User.objects.filter(telegram_id=telegram_id).exclude(pk=link.user.pk).exists():
+        return 'telegram_already_used', None
+    link.used_at = timezone.now()
+    link.save(update_fields=['used_at'])
+    return 'code_sent', create_code(link.user, VerificationCode.Purpose.LINK_STAFF, telegram_id=telegram_id)
+
+
+def link_staff(user, code):
+    """The code typed into the admin page. The phone is not marked as verified. True on success."""
+    row = use_code(user, VerificationCode.Purpose.LINK_STAFF, code)
+    if row is None or User.objects.filter(telegram_id=row.telegram_id).exclude(pk=user.pk).exists():
+        return False
+    user.telegram_id = row.telegram_id
+    user.save(update_fields=['telegram_id'])
+    return True
+
+
+def unlink(user):
+    user.telegram_id = None
+    user.save(update_fields=['telegram_id'])

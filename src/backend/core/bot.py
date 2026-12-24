@@ -31,10 +31,10 @@ from django.db import close_old_connections
 from . import bot_catalog as catalog
 from . import bot_shopping as shopping
 from . import bot_staff as staff
-from .bot_lang import language_for, set_language
+from .bot_lang import language_for, set_language, toggle_order_updates
 from .bot_screen import Button, Screen
 from .bot_texts import LANGUAGE_NAMES, LANGUAGES, TEXTS, t
-from .telegram import confirm_contact, receive_start_code
+from .telegram import confirm_contact, receive_start_code, staff_link_code
 
 MENU_KEYS = ('menu_catalog', 'menu_search', 'menu_cart', 'menu_orders', 'menu_contact', 'menu_language')
 # The text of a menu button in any language -> the menu key. The keyboard may be older than the language choice.
@@ -134,6 +134,11 @@ def language_screen(lang):
 
 async def start_with_code(message: Message, command) -> None:
     lang = await lang_of(message)
+    staff_answer = await db_call(staff_link_code)(command.args, message.from_user.id)
+    if staff_answer is not None:
+        key, code = staff_answer
+        await message.answer(t(key, lang, code=code), reply_markup=menu_keyboard(lang))
+        return
     ok = await db_call(receive_start_code)(command.args, message.from_user.id)
     if not ok:
         await message.answer(t('code_bad', lang), reply_markup=menu_keyboard(lang))
@@ -225,6 +230,30 @@ async def promotions_waiting(message: Message) -> None:
         await send(message, screen)
 
 
+async def news(message: Message, command) -> None:
+    lang = await lang_of(message)
+    await send(message, await db_call(staff.news_preview)(message.from_user.id, command.args, lang))
+
+
+async def report(message: Message) -> None:
+    lang = await lang_of(message)
+    await send(message, await db_call(staff.today_report)(message.from_user.id, lang))
+
+
+async def news_button(callback: CallbackQuery) -> None:
+    lang = await lang_of(callback)
+    if callback.data == 'nn':
+        await show(callback, Screen(t('news_dropped', lang)))
+        return
+    # The posted text is the text of the preview message itself (without a time limit on old messages).
+    text = getattr(callback.message, 'text', None)
+    screen, notice = await db_call(staff.publish_news)(callback.from_user.id, text, lang)
+    if screen is None:
+        await callback.answer(notice, show_alert=True)
+        return
+    await show(callback, screen, notice)
+
+
 async def free_text(message: Message) -> None:
     """Any other text is a search."""
     lang = await lang_of(message)
@@ -278,6 +307,15 @@ def build_screen(data, lang, user_id=None):
         if name == 'add':
             notice = shopping.add_one(user_id, UUID(args[0]), lang)
             return (None, notice) if notice else (shopping.need_link(lang), None)
+        if name in ('oa', 'ocy'):
+            return staff.set_order_status(user_id, UUID(args[0]), 'accepted' if name == 'oa' else 'cancelled', lang)
+        if name == 'oc':
+            return staff.ask_cancel(user_id, UUID(args[0]), lang)
+        if name == 'ob':
+            return staff.show_order(user_id, UUID(args[0]), lang)
+        if name == 'mute':
+            on = toggle_order_updates(user_id, lang)
+            return shopping.orders(user_id, lang), t('updates_on' if on else 'updates_off', lang)
         if name in ('pa', 'pr'):
             return staff.decide(user_id, UUID(args[0]), args[1], name == 'pa', lang)
         if name in CART_STEPS:
@@ -312,10 +350,13 @@ def build_router():
     router.message.register(search_command, Command('search'))
     router.message.register(my_id, Command('id'))
     router.message.register(promotions_waiting, Command('promos'))
+    router.message.register(news, Command('news'))
+    router.message.register(report, Command('report'))
     router.message.register(menu, F.text.in_(MENU_LABELS))
     router.message.register(replied, F.text, ~F.text.startswith('/'), reply_to_bot)
     router.message.register(free_text, F.text, ~F.text.startswith('/'))
     router.callback_query.register(language_chosen, F.data.startswith('lang:'))
+    router.callback_query.register(news_button, F.data.in_({'ny', 'nn'}))
     router.callback_query.register(pressed, F.data)
     return router
 

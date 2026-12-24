@@ -7,7 +7,7 @@ class AdminSiteAccessTests(TestCase):
     """Who may open /admin/ (mall admin) and /tenant/ (tenant console).
 
     A customer must never reach either site. A tenant reaches only /tenant/.
-    An admin reaches both.
+    A mall admin reaches only /admin/: shops are run by their tenants.
     """
 
     PASSWORD = 'x-test-pass-123'
@@ -34,15 +34,15 @@ class AdminSiteAccessTests(TestCase):
         self.assertEqual(self.client.get('/tenant/').status_code, 200)
         self.assertEqual(self.client.get('/admin/').status_code, 302)
 
-    def test_admin_opens_both_sites(self):
+    def test_mall_admin_opens_mall_admin_only(self):
         self.client.force_login(self.admin)
 
         self.assertEqual(self.client.get('/admin/').status_code, 200)
-        self.assertEqual(self.client.get('/tenant/').status_code, 200)
+        self.assertEqual(self.client.get('/tenant/').status_code, 302)
 
     def test_user_list_is_only_on_mall_admin_site(self):
         self.client.force_login(self.admin)
-
         self.assertEqual(self.client.get('/admin/core/user/').status_code, 200)
-        # The tenant console registers no models yet, so its user list does not exist.
+
+        self.client.force_login(self.tenant)
         self.assertEqual(self.client.get('/tenant/core/user/').status_code, 404)

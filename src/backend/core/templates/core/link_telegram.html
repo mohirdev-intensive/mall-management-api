@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="max-width: 36em">
+  {% if linked %}
+    <p>✅ Telegram bog‘langan.</p>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="action" value="unlink">
+      <input type="submit" value="Bog‘lanishni uzish">
+    </form>
+  {% else %}
+    <p>Telegram hali bog‘lanmagan. Buyurtma xabarlari va bot tugmalari bog‘langandan keyin ishlaydi.</p>
+
+    <h2>1. Havola oling</h2>
+    {% if link_url %}
+      <p><a href="{{ link_url }}" target="_blank" rel="noopener">Botni ochish</a> va <b>Start</b> bosing. Havola 15 daqiqa amal qiladi.</p>
+    {% endif %}
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="action" value="link">
+      <input type="submit" value="Yangi havola olish">
+    </form>
+
+    <h2>2. Botdan kelgan kodni kiriting</h2>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="action" value="verify">
+      <input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+      <input type="submit" value="Tasdiqlash">
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

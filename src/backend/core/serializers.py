@@ -1,3 +1,4 @@
+from django.db.models import Avg, Count
 from rest_framework import serializers
 
 from .models import (
@@ -7,6 +8,7 @@ from .models import (
     InstagramPost,
     Item,
     Mall,
+    News,
     Promotion,
     Shop,
 )
@@ -44,6 +46,39 @@ class LanguageMixin:
         return request.query_params.get('lang', DEFAULT_LANGUAGE) if request else DEFAULT_LANGUAGE
 
 
+def videos_of(obj, context, lang):
+    """Published videos of a mall, shop or item."""
+    result = []
+    for video in obj.videos.filter(is_published=True):
+        result.append({
+            'id': video.pk,
+            'title': localized(video, 'title', lang),
+            'file': absolute_url(context['request'], video.file),
+            'url': video.url or None,
+        })
+    return result
+
+
+def rating_of(obj):
+    """Average stars and number of visible commentaries."""
+    data = obj.commentaries.filter(is_hidden=False).aggregate(average=Avg('rating'), count=Count('pk'))
+    average = data['average']
+    return {'average': None if average is None else round(float(average), 1), 'count': data['count']}
+
+
+class FeedbackMixin(LanguageMixin, serializers.Serializer):
+    """`videos` and `rating` of a detail answer."""
+
+    videos = serializers.SerializerMethodField()
+    rating = serializers.SerializerMethodField()
+
+    def get_videos(self, obj):
+        return videos_of(obj, self.context, self.lang)
+
+    def get_rating(self, obj):
+        return rating_of(obj)
+
+
 class CategorySerializer(LanguageMixin, serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
 
@@ -55,7 +90,8 @@ class CategorySerializer(LanguageMixin, serializers.ModelSerializer):
         return localized(obj, 'name', self.lang)
 
 
-class MallSerializer(LanguageMixin, serializers.ModelSerializer):
+class MallSerializer(FeedbackMixin, serializers.ModelSerializer):
+    photos = serializers.SerializerMethodField()
     name = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
 
@@ -63,11 +99,14 @@ class MallSerializer(LanguageMixin, serializers.ModelSerializer):
         model = Mall
         fields = [
             'name', 'address', 'phone', 'opens_at', 'closes_at',
-            'latitude', 'longitude', 'website', 'instagram',
+            'latitude', 'longitude', 'website', 'instagram', 'photos', 'videos', 'rating',
         ]
 
     def get_name(self, obj):
         return localized(obj, 'name', self.lang)
+
+    def get_photos(self, obj):
+        return [absolute_url(self.context['request'], p.image) for p in obj.photos.all()]
 
     def get_address(self, obj):
         return localized(obj, 'address', self.lang)
@@ -154,7 +193,7 @@ class PromotionSerializer(LanguageMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Promotion
-        fields = ['id', 'title', 'discount_percent', 'banner', 'starts_at', 'ends_at', 'is_pinned', 'shop']
+        fields = ['id', 'title', 'discount_percent', 'banner', 'starts_at', 'ends_at', 'shop']
 
     def get_title(self, obj):
         return localized(obj, 'title', self.lang)
@@ -166,7 +205,7 @@ class PromotionSerializer(LanguageMixin, serializers.ModelSerializer):
         return {'id': obj.shop_id, 'slug': obj.shop.slug, 'name': localized(obj.shop, 'name', self.lang)}
 
 
-class ShopDetailSerializer(ShopListSerializer):
+class ShopDetailSerializer(FeedbackMixin, ShopListSerializer):
     """The full shop page: texts, all photos, products, running promotions, Instagram posts."""
 
     description = serializers.SerializerMethodField()
@@ -177,7 +216,7 @@ class ShopDetailSerializer(ShopListSerializer):
 
     class Meta(ShopListSerializer.Meta):
         fields = ShopListSerializer.Meta.fields + [
-            'description', 'photos', 'items', 'promotions', 'instagram_posts',
+            'description', 'photos', 'items', 'promotions', 'instagram_posts', 'videos', 'rating',
         ]
 
     def get_description(self, obj):
@@ -192,3 +231,34 @@ class ShopDetailSerializer(ShopListSerializer):
     def get_promotions(self, obj):
         active = Promotion.objects.active().filter(shop=obj)
         return PromotionSerializer(active, many=True, context=self.context).data
+
+
+class ItemDetailSerializer(FeedbackMixin, ItemSerializer):
+    """One product or service."""
+
+    shop = serializers.SerializerMethodField()
+
+    class Meta(ItemSerializer.Meta):
+        fields = ItemSerializer.Meta.fields + ['shop', 'videos', 'rating']
+
+    def get_shop(self, obj):
+        return {'id': obj.shop_id, 'slug': obj.shop.slug, 'name': localized(obj.shop, 'name', self.lang)}
+
+
+class NewsSerializer(LanguageMixin, serializers.ModelSerializer):
+    title = serializers.SerializerMethodField()
+    text = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
+
+    class Meta:
+        model = News
+        fields = ['id', 'title', 'text', 'image', 'published_at']
+
+    def get_title(self, obj):
+        return localized(obj, 'title', self.lang)
+
+    def get_text(self, obj):
+        return localized(obj, 'text', self.lang)
+
+    def get_image(self, obj):
+        return absolute_url(self.context['request'], obj.image)

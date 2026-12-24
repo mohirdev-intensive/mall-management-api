@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import api_schema  # noqa: F401 - adds the OpenAPI descriptions to the views
-from . import auth_views, catalog_views, order_views, views
+from . import auth_views, catalog_views, comment_views, order_views, views
 
 urlpatterns = [
     path('health/', views.health, name='health'),
@@ -10,6 +10,12 @@ urlpatterns = [
     path('floors/', catalog_views.FloorListView.as_view(), name='floors'),
     path('shops/', catalog_views.ShopListView.as_view(), name='shops'),
     path('shops/<slug:slug>/', catalog_views.ShopDetailView.as_view(), name='shop-detail'),
+    path('mall/comments/', comment_views.MallCommentaryView.as_view(), name='mall-comments'),
+    path('shops/<slug:slug>/comments/', comment_views.ShopCommentaryView.as_view(), name='shop-comments'),
+    path('items/<uuid:pk>/', comment_views.ItemDetailView.as_view(), name='item-detail'),
+    path('items/<uuid:pk>/comments/', comment_views.ItemCommentaryView.as_view(), name='item-comments'),
+    path('comments/<uuid:pk>/', comment_views.CommentaryDetailView.as_view(), name='comment-detail'),
+    path('news/', catalog_views.NewsListView.as_view(), name='news'),
     path('promotions/', catalog_views.PromotionListView.as_view(), name='promotions'),
     path('instagram/', catalog_views.InstagramPostListView.as_view(), name='instagram'),
     path('auth/register/', auth_views.RegisterView.as_view(), name='auth-register'),

@@ -2,6 +2,55 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-25 — Tenants and admins link their own Telegram (0.12.0)
+Source: Ilyos, 2026-12-25
+
+### Added
+- Pages `/tenant/telegram/` and `/admin/telegram/`: link and unlink your own Telegram with a one-time link and a 6-digit code.
+
+### Changed
+- The `telegram id` field is no longer shown to the mall admin; only the superuser can edit it.
+
+## 2026-12-25 — Mall admin and tenants have separate duties (0.11.0)
+Source: Ilyos, 2026-12-25 ("the mall admin must not interfere with the tenant's work")
+
+### Added
+- Mall photos and mall news: managed in `/admin/`, returned by `mall/` and `GET /api/v1/news/`.
+- Tenants can complain about a commentary; the superuser sees complaints and decides.
+
+### Changed
+- The mall admin role can no longer see or change items, promotions, orders or a shop's content. It opens shops (as drafts), places them, assigns tenants and creates tenant accounts. Only the superuser can do everything.
+- Tenants publish their own shop; publishing needs the description in 4 languages.
+- `/tenant/` is for tenants only.
+- The channel question for a promotion, `/promos` and the daily report go to the shop's tenant, about their own shops only.
+- Failed-message alerts to mall admins show only the count.
+
+### Removed
+- Pinned promotions (`is_pinned`, `?pinned=true`).
+
+## 2026-12-25 — Videos, product page and commentaries (0.10.0)
+Source: Ilyos, 2026-12-25
+
+### Added
+- Videos for the mall, shops and items: MP4 up to 50 MB or a YouTube / Instagram link. Uploaded in `/admin/` (all) and `/tenant/` (own shops and items).
+- `GET /api/v1/items/{id}/`: one product with its shop, videos and rating.
+- Commentaries about the mall, a shop or an item, with optional 1–5 stars and an "is buyer" mark. Stars for shops and items need a finished order. Admins can hide; tenants can reply.
+- `videos` and `rating` in the mall and shop answers.
+- Optional customer name (`name` at registration, `PATCH /api/v1/auth/me/`), shown next to commentaries.
+
+### Fixed
+- Uploaded files are kept in the `media` Docker volume. Before, a rebuild of the container deleted them.
+
+## 2026-12-25 — Bot: order actions, mute, news, daily report, failure alerts (0.9.0)
+Source: Ilyos, 2026-12-25
+
+### Added
+- Tenants accept or cancel a new order from the bot (cancel asks twice; own shops only).
+- Buyers switch order status messages off or on in "My orders". Codes and admin answers are still sent.
+- `/news <text>`: a mall admin previews a news item and posts it to the channel.
+- Daily report to mall admins at 09:00 Tashkent time for the day before; `/report` shows today.
+- Mall admins are told about messages that could not be delivered (checked every 10 minutes).
+
 ## 2026-12-25 — Telegram bot for staff, contact and webhook (0.8.0)
 Source: Ilyos, 2026-12-25 (add what the bot was missing)
 

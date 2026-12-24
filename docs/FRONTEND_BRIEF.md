@@ -40,7 +40,7 @@ Bot shu manzillarni ochadi (deep link), ularni o'zgartirmang. Hammasi `?lang=uz-
 
 | Manzil | Nima | API |
 |---|---|---|
-| `/` | bosh sahifa: aksiyalar, kategoriyalar, postlar | `promotions/?pinned=true`, `categories/`, `instagram/`, `mall/` |
+| `/` | bosh sahifa: aksiyalar, kategoriyalar, postlar | `promotions/`, `news/`, `categories/`, `instagram/`, `mall/` |
 | `/shops` | ro'yxat, qidiruv, filtr (`?q=&category=&floor=`) | `shops/`, `floors/`, `categories/` |
 | `/shops/:slug` | do'kon, mahsulotlar, savatga qo'shish | `shops/{slug}/`, `cart/items/` |
 | `/register` | ro'yxatdan o'tish va Telegram bilan tasdiqlash | quyida |
@@ -74,3 +74,15 @@ Javob telefon bor-yo'qligini oshkor qilmaydi, sayt ham oshkor qilmasin.
 - Savat do'konlar bo'yicha guruhlangan; qatordagi `problem` ni ko'rsating.
 - Auth so'rovlari daqiqasiga 10 ta: 429 da foydalanuvchiga kutishni ayting.
 - Xato matnlari hozircha inglizcha: saytda o'zingiz tarjima qiling.
+
+## Video va fikrlar (backend 0.10.0, 2026-12-25)
+
+- `GET items/{id}/` mahsulot sahifasi; `mall/`, `shops/{slug}/` javobida `videos` va `rating` bor. `videos[]`: `file` (MP4, `<video>`) yoki `url` (tashqi havola).
+- Fikrlar: `GET/POST mall/comments/`, `shops/{slug}/comments/`, `items/{id}/comments/`; `PATCH/DELETE comments/{id}/`. To'liq shakl: `docs/openapi.yaml`.
+- Yozish faqat tasdiqlangan foydalanuvchiga; yulduz 400 qaytarsa, `rating` xabarini ko'rsating. Matnni HTML sifatida chiqarmang.
+- Ism: ro'yxatdan o'tishda `name` (ixtiyoriy) yoki `PATCH auth/me/`.
+
+## Markaz va do'kon ajratildi (backend 0.11.0, 2026-12-25)
+
+- `is_pinned` va `?pinned=true` olib tashlandi: bosh sahifada `promotions/` ning birinchilarini oling (yangisi birinchi).
+- Yangi: `GET news/` (markaz yangiliklari), `mall/` javobida `photos[]`.

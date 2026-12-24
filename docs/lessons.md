@@ -3,6 +3,7 @@
 One line per mistake that was corrected or gotcha that was found, plus the rule
 that prevents it next time. Newest first.
 
+- 2026-12-25 — A doc script replaced every `| ochiq | |` and closed another session's open question; both sessions had used #28 → Rule: parallel sessions edit a shared table by exact row (not by a status pattern), re-read it first and check `git diff` after.
 - 2026-12-25 — A local variable `orders` hid the function `orders()` and a chain of commands committed although a test failed → Rule: join test and commit with `&&` and `set -o pipefail`, never `;`.
 - 2026-12-22 — The editor swap file `..env.swp` was baked into the Docker image, because `**/.env.*` does not match that name → Rule: ignore `*.swp` and `*.swo` in .dockerignore and .gitignore, and after a build look inside the image for .env and swap files.
 - 2026-12-22 — The old Docker volume held only the default `auth_user` tables from before the custom User model → Rule: a volume created before AUTH_USER_MODEL must have its schema reset (check it is empty first).

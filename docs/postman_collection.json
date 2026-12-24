@@ -25,6 +25,10 @@
       "value": ""
     },
     {
+      "key": "comment_id",
+      "value": ""
+    },
+    {
       "key": "item_id",
       "value": ""
     },
@@ -138,11 +142,35 @@
           ]
         },
         {
+          "name": "Bitta mahsulot",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/items/{{item_id}}/",
+            "description": "Narxi, do‘koni, videolari va reytingi.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Savdo markazi yangiliklari",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/news/",
+            "description": "Yangisi birinchi, 20 tadan.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
           "name": "Aksiyalar",
           "request": {
             "method": "GET",
             "url": "{{base_url}}/promotions/",
-            "description": "Faqat hozir amal qilayotgan aksiyalar.",
+            "description": "Faqat hozir amal qilayotgan aksiyalar, yangisi birinchi.",
             "header": [],
             "auth": {
               "type": "noauth"
@@ -164,8 +192,241 @@
       ]
     },
     {
+      "name": "Fikrlar",
+      "item": [
+        {
+          "name": "Markaz haqidagi fikrlar",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/mall/comments/",
+            "description": "Yangisi birinchi, 20 tadan.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Markaz haqida fikr yozish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/mall/comments/",
+            "description": "`text` (1000 belgigacha), `rating` 1–5 ixtiyoriy (bir marta). 5 so‘rov/daqiqa.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Toza va qulay\",\n  \"rating\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('comment_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Do‘kon haqidagi fikrlar",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/shops/demo-moda/comments/",
+            "description": "Yangisi birinchi, 20 tadan.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Do‘kon haqida fikr yozish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/shops/demo-moda/comments/",
+            "description": "`text`; `rating` faqat buyurtmasi yakunlangan xaridorga, bir marta.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Tanlov katta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('comment_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mahsulot haqidagi fikrlar",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/items/{{item_id}}/comments/",
+            "description": "Yangisi birinchi, 20 tadan.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Mahsulot haqida fikr yozish",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/items/{{item_id}}/comments/",
+            "description": "`text`; `rating` faqat shu mahsulotni olgan xaridorga, bir marta.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Sifati yaxshi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('comment_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "O‘z fikrini o‘zgartirish",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/comments/{{comment_id}}/",
+            "description": "Matn o‘zgarsa do‘kon javobi o‘chadi. Yashirilgan fikr o‘zgartirilmaydi.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Juda qulay\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "O‘z fikrini o‘chirish",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/comments/{{comment_id}}/",
+            "description": "Javob tanasi yo‘q (204).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Hisob",
       "item": [
+        {
+          "name": "Ismni o‘zgartirish",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/auth/me/",
+            "description": "`name` (50 belgigacha): fikr yonida ko‘rinadi.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ali\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
         {
           "name": "Ro‘yxatdan o‘tish",
           "request": {

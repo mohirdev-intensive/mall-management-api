@@ -238,7 +238,6 @@ class DecisionRulesTests(TestCase):
             'starts_at': (now - timedelta(days=1)).strftime('%Y-%m-%d %H:%M'),
             'ends_at': (now + timedelta(days=1)).strftime('%Y-%m-%d %H:%M'),
             'status': 'published',
-            'is_pinned': False,
         })
 
         self.assertFalse(form.is_valid())

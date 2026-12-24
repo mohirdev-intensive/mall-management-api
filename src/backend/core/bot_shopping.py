@@ -10,6 +10,7 @@ import hashlib
 from django.db import transaction
 
 from .bot_catalog import money, price_text, visible_items
+from .bot_lang import toggle_order_updates, wants_order_updates
 from .bot_screen import PAGE_SIZE, Button, Screen, pager, site_row
 from .bot_texts import t
 from .models import CartItem, Order, User
@@ -176,6 +177,11 @@ def place_order(telegram_id, fingerprint, lang):
     return Screen(t('ordered', lang, numbers=numbers), [[Button(t('menu_orders', lang), 'orders:0')]])
 
 
+def _updates_button(telegram_id, lang):
+    key = 'updates_on' if wants_order_updates(telegram_id) else 'updates_off'
+    return Button(t(key, lang), 'mute')
+
+
 def orders(telegram_id, lang, page=0):
     user = buyer_for(telegram_id)
     if user is None:
@@ -183,12 +189,13 @@ def orders(telegram_id, lang, page=0):
     query = Order.objects.filter(user=user).order_by('-created_at', 'pk')
     total = query.count()
     if not total:
-        return Screen(t('no_orders', lang))
+        return Screen(t('no_orders', lang), [[_updates_button(telegram_id, lang)]])
     rows = [
         [Button(f"{o.number} — {t(f'status_{o.status}', lang)}", f'order:{o.pk.hex}')]
         for o in query[page * PAGE_SIZE:(page + 1) * PAGE_SIZE]
     ]
     rows += pager('orders', page, total)
+    rows.append([_updates_button(telegram_id, lang)])
     rows += site_row('/orders', lang)
     return Screen(t('orders_title', lang), rows)
 

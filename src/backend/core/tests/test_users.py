@@ -34,12 +34,16 @@ class UserRoleTests(TestCase):
         self.assertEqual(admin.role, User.Role.ADMIN)
         self.assertTrue(admin.is_staff)
 
-    def test_admin_role_has_all_permissions_and_customer_has_none(self):
+    def test_roles_get_listed_permissions_and_only_the_superuser_gets_everything(self):
         admin = User.objects.create_user(username='adm', password='x-test-pass-123', role=User.Role.ADMIN)
+        boss = User.objects.create_superuser(username='root', email='', password='x-test-pass-123')
         customer = User.objects.create_user(username='cst', password='x-test-pass-123')
 
-        self.assertTrue(admin.has_perm('core.delete_user'))
-        self.assertFalse(customer.has_perm('core.delete_user'))
+        self.assertTrue(admin.has_perm('core.change_mall'))
+        for permission in ('core.change_item', 'core.change_promotion', 'core.view_order', 'core.delete_shop'):
+            self.assertFalse(admin.has_perm(permission), permission)
+            self.assertTrue(boss.has_perm(permission), permission)
+        self.assertFalse(customer.has_perm('core.change_mall'))
 
     def test_phone_must_be_unique_when_set(self):
         User.objects.create_user(username='a', password='x-test-pass-123', phone='+998901112233')

@@ -7,10 +7,11 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.session.base import BaseSession
 from aiogram.types import CallbackQuery, Chat, Message, Update, User
 from asgiref.sync import async_to_sync
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 
 from core import bot
-from core.models import SupportMessage, User as Account
+from core.telegram import create_link_code
+from core.models import Notification, SupportMessage, User as Account
 
 from .bot_data import make_shop
 
@@ -82,6 +83,23 @@ class DispatchTests(TransactionTestCase):
             Account.objects.filter(telegram_id=8).update(telegram_id=7)  # the same test chat is now the admin
             ref = SupportMessage.objects.get().ref
             self.assertIn('The answer was sent.', self.texts(self.reply('Yes.', to=f'✉️ #{ref}\nParking?')))
+
+    @override_settings(TELEGRAM_CHANNEL_ID='@mall_channel')
+    def test_news_command_and_its_button(self):
+        Account.objects.create(username='admin', telegram_id=7, role=Account.Role.ADMIN)
+        self.assertIn('Big news', self.texts(message('/news Big news')))
+        preview = message('Big news').message
+        update = Update(update_id=4, callback_query=CallbackQuery(
+            id='2', chat_instance='1', data='ny', message=preview, from_user=preview.from_user))
+        with patch('core.tasks.deliver_notification.apply_async'):
+            self.assertIn('Big news\n\n✅ Sent to the channel.', self.texts(update))
+        self.assertEqual(Notification.objects.get().body, 'Big news')
+
+    def test_staff_start_link_answers_with_a_code_and_asks_no_phone(self):
+        tenant = Account.objects.create(username='ten', role=Account.Role.TENANT)
+        answer = self.texts(message(f'/start {create_link_code(tenant).code}'))
+        self.assertIn('Your confirmation code:', answer[0])
+        self.assertEqual(len(answer), 1)
 
     def test_group_chats_get_no_answer(self):
         self.assertEqual(self.feed(message('🛒 Cart', chat_type='group')), [])

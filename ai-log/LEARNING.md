@@ -126,3 +126,27 @@
 - **Muqobil:** Serverda ham polling (soddaroq, lekin qarorda webhook tanlangan).
 - **Tekshiruv savoli:** Webhook'da maxfiy kalit bo'lmasa, hujumchi nima qila oladi?
 - **Holat:** needs review
+
+## 2026-12-25 — Scheduled jobs and alerts must be safe to run twice
+- **Stage / faza:** Stage 6 (bot), Phase 4
+- **Qaror / vaziyat:** Kunlik hisobot bir admin va bir kun uchun bir marta yoziladi. Yuborilmagan xabar `alerted_at` bilan belgilanadi; ogohlantirishning o'zi boshidan belgilangan.
+- **Nega:** Vazifa qayta ishga tushishi mumkin. Belgisiz admin bir xil xabarni qayta-qayta oladi, yuborilmagan ogohlantirish esa yangi ogohlantirish tug'diradi (cheksiz aylanish).
+- **Muqobil:** Redis'da bayroq saqlash (qayta ishga tushsa yo'qolishi mumkin, baza ishonchliroq).
+- **Tekshiruv savoli:** Ogohlantirish xabarining o'zi yuborilmasa, nega yangi ogohlantirish chiqmaydi?
+- **Holat:** needs review
+
+## 2026-12-25 — Docker volume and uploaded files
+- **Stage / faza:** Stage 4, Phase 4
+- **Qaror / vaziyat:** Yuklangan fayllar `media` volume'da saqlanadi. Oldin ular konteyner ichida edi.
+- **Nega:** Konteyner qayta qurilganda ichidagi fayllar o'chadi; volume konteynerdan tashqarida yashaydi. Baza uchun `pgdata` ham shu sababdan bor.
+- **Muqobil:** Object storage (S3, DigitalOcean Spaces): bir nechta server va katta videolar uchun.
+- **Tekshiruv savoli:** Nega baza saqlanib qolar, rasmlar esa yo'qolar edi?
+- **Holat:** needs review
+
+## 2026-12-25 — Least privilege: list what a role may do
+- **Stage / faza:** Stage 4, Phase 4
+- **Qaror / vaziyat:** `admin` roli oldin hamma narsaga `True` qaytarardi. Endi har rolning ruxsatlar ro'yxati bor, hamma narsa faqat superuserda.
+- **Nega:** «Hammasi mumkin, keraklisini yopamiz» usulida yangi model qo'shilsa, u ham avtomatik ochiq qoladi. Ro'yxat usulida yangi narsa yopiq tug'iladi.
+- **Muqobil:** Django Group va permissionlarni bazada berish (moslashuvchan, lekin har muhitda sozlash kerak).
+- **Tekshiruv savoli:** Ertaga yangi `Coupon` modeli qo'shilsa, markaz admini uni ko'ra oladimi? Nega?
+- **Holat:** needs review

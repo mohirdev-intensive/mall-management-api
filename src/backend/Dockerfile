@@ -22,8 +22,9 @@ COPY --chown=app:app src/backend /app/src/backend
 
 # COPY --chown sets the owner of the copied files only, not of the folder they are copied into.
 # collectstatic writes into staticfiles/, so the app user must own that folder too.
-RUN mkdir -p /app/src/backend/staticfiles \
-    && chown app:app /app/src/backend /app/src/backend/staticfiles
+# media/ gets a named volume (docker-compose.yml): a new volume copies this folder and its owner.
+RUN mkdir -p /app/src/backend/staticfiles /app/src/backend/media \
+    && chown app:app /app/src/backend /app/src/backend/staticfiles /app/src/backend/media
 
 WORKDIR /app/src/backend
 USER app

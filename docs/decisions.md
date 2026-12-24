@@ -11,6 +11,38 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-25 — Staff link their own Telegram; the mall admin cannot set anyone's Telegram id
+Why: With the field in the admin form, a mall admin could put their own id on a tenant and get the shop's order notices and bot buttons. 2FA would not stop that, because the bot trusts the id. The code typed back into the same session proves that the browser and the Telegram account belong to one person.
+Rejected: Keeping /id plus manual entry. Linking on Start alone (a sent link could bind the wrong account).
+Still open: an admin who resets a tenant's password can log in as them and link; 2FA (not built) closes this if the admin cannot reset it.
+Revisit when: 2FA is built, or tenants cannot get through the linking page on their own.
+
+## 2026-12-25 — The mall admin works for the mall only; shops are run by their tenants. Supersedes the channel approval by an admin (2026-12-22) and admin moderation of shop commentaries (2026-12-25)
+Why: The developer decided it and accepted the plan. Each role now has an explicit permission list (before, admin meant everything). The admin only opens a shop, places it, assigns the tenant and ends the rent. Tenants send their own promotions to the channel and get their own daily report. A tenant cannot hide a commentary, only reply and complain; the superuser hides. Pinning is removed: the home page is the mall's, promotions show newest first. Failure alerts to admins carry only a count.
+Rejected: Letting tenants hide commentaries (negative ones would vanish). Removing admin pages from the site (the superuser still needs them).
+Revisit when: The mall wants to moderate shop content, or a second technical person needs superuser access.
+Known limits: The admin creates tenant accounts, so they could reset a tenant's password or set its Telegram id. A tenant who deletes an item also deletes its commentaries.
+
+## 2026-12-25 — Videos and commentaries are two tables with three nullable foreign keys; one commentary model with an optional rating
+Why: The developer accepted the proposals on 2026-12-25. One field cannot hold several videos. A check constraint makes exactly one of mall, shop or item set, so the database stays correct without generic relations. Stars for shops and items need a finished order, to limit fake ratings. Changing the text removes the shop's reply, because it answered other words. A hidden commentary cannot be edited or deleted by its author, so hiding cannot be undone by reposting a rating.
+Rejected: Separate Review and Commentary models (double API and moderation). GenericForeignKey (no database checks). Complaint button and bot notice for new commentaries (left for later).
+Revisit when: Spam appears, or videos grow beyond what one server disk holds (then object storage).
+
+## 2026-12-25 — Instagram videos get an uploaded cover and title; the site never autoplays them
+Why: The API returns only the link and the kind, so the design cannot show calm video cards. The developer asked for a backend brief (docs/BACKEND_BRIEF.md) and will build it in a separate session.
+Rejected: Instagram embeds (third-party scripts, slower page, no control over the look).
+Revisit when: The mall wants covers taken from Instagram automatically (needs the Instagram API).
+
+## 2026-12-25 — Commit messages are written in Uzbek from now on; overrides AGENTS.md section 0
+Why: The developer asked on 2026-12-25. The Conventional Commit prefix (feat, fix, docs) stays in English. Already pushed commits were not rewritten (that needs a force push).
+Rejected: Rewriting the pushed history.
+Revisit when: The repository is shown to readers who do not know Uzbek.
+
+## 2026-12-25 — Daily report at 09:00 for the previous day; only order status messages can be muted
+Why: A report sent in the evening would miss later orders. Codes and admin answers are needed to finish an action the person started, so they cannot be muted. Both are assumptions the developer may change.
+Rejected: A report at 21:00; muting every message.
+Revisit when: The mall admins want another hour, or buyers ask to mute more.
+
 ## 2026-12-25 — Contact, approval and webhook are built before 27 December; supersedes the "after 27 December" priority of contact (2026-12-22)
 Why: The developer asked for them on 2026-12-25. Staff are recognised by the Telegram id a mall admin saves in /admin/ (they send /id to the bot), and the role is checked again on every press or reply. The approval button carries a hash of the post text. Channel posts go through the Notification table, so they are retried like other messages. The webhook needs a secret of 32+ characters and refuses requests without it.
 Rejected: Linking staff through the website flow (there is no frontend yet). Posting to the channel directly from the bot handler (no retry, no record).
