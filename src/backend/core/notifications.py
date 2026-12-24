@@ -11,7 +11,10 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from .bot_lang import language_for
+from .bot_texts import t
 from .models import Notification
+from .serializers import localized
 from .telegram_api import TelegramError, send_message
 
 logger = logging.getLogger(__name__)
@@ -22,26 +25,18 @@ RETRY_DELAYS = [timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=15
 SWEEP_GRACE = timedelta(seconds=60)
 SWEEP_BATCH = 100
 
-# Uzbek (Latin) only: the buyer's bot language is not stored yet.
-ORDER_STATUS_TEXT = {
-    'new': 'yangi',
-    'accepted': 'do‘kon qabul qildi',
-    'ready': 'tayyor',
-    'done': 'yakunlandi',
-    'cancelled': 'bekor qilindi',
-}
-
-
 def notify_order_status(order):
     """Write the buyer's message for the new status. Buyers without Telegram get nothing (email: later)."""
     if order.user.telegram_id is None:
         return None
+    lang = language_for(order.user.telegram_id)
     notification = Notification.objects.create(
         user=order.user,
         order=order,
         channel=Notification.Channel.TELEGRAM,
-        title=f'Buyurtma {order.number}',
-        body=f'Holat: {ORDER_STATUS_TEXT.get(order.status, order.status)}\nDo‘kon: {order.shop.name_uz_lat}',
+        title=t('order', lang, number=order.number),
+        body=(f"{t('status', lang)}: {t(f'status_{order.status}', lang)}\n"
+              f"{t('shop', lang)}: {localized(order.shop, 'name', lang)}"),
     )
     transaction.on_commit(lambda: enqueue(notification.pk))
     return notification

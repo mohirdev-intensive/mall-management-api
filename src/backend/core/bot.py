@@ -10,6 +10,8 @@ from aiogram.types import KeyboardButton, Message, ReplyKeyboardMarkup
 from asgiref.sync import sync_to_async
 from django.db import close_old_connections
 
+from .bot_lang import language_for
+from .bot_texts import t
 from .telegram import confirm_contact, receive_start_code
 
 router = Router()
@@ -31,42 +33,33 @@ def db_call(func):
 
     return sync_to_async(run)
 
-MESSAGES = {
-    'no_code': "Saytdagi «Telegram bilan bog‘lash» tugmasini bosing, shunda sizga maxsus havola beriladi.",
-    'code_ok': "Tasdiqlash uchun pastdagi tugma orqali telefon raqamingizni yuboring.",
-    'code_bad': "Havola yaroqsiz yoki muddati o‘tgan. Saytdan qaytadan oling.",
-    'code_sent': "Tasdiqlash kodingiz: {code}\nUni saytga kiriting. 5 daqiqa amal qiladi.\nKodni hech kimga bermang.",
-    'contact_not_yours': "Iltimos, faqat o‘zingizning kontaktingizni yuboring.",
-    'no_pending_link': "Avval saytdan havola oling.",
-    'phone_mismatch': "Bu raqam saytdagi hisobingiz raqamiga mos kelmadi.",
-    'telegram_already_used': "Bu Telegram akkaunt boshqa hisobga bog‘langan.",
-}
-
-
 @router.message(CommandStart(deep_link=True))
 async def start_with_code(message: Message, command) -> None:
+    lang = await db_call(language_for)(message.from_user.id, message.from_user.language_code)
     ok = await db_call(receive_start_code)(command.args, message.from_user.id)
     if not ok:
-        await message.answer(MESSAGES['code_bad'])
+        await message.answer(t('code_bad', lang))
         return
     keyboard = ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text='📱 Telefonni yuborish', request_contact=True)]],
+        keyboard=[[KeyboardButton(text=t('send_phone', lang), request_contact=True)]],
         resize_keyboard=True,
         one_time_keyboard=True,
     )
-    await message.answer(MESSAGES['code_ok'], reply_markup=keyboard)
+    await message.answer(t('code_ok', lang), reply_markup=keyboard)
 
 
 @router.message(CommandStart())
 async def start_plain(message: Message) -> None:
-    await message.answer(MESSAGES['no_code'])
+    lang = await db_call(language_for)(message.from_user.id, message.from_user.language_code)
+    await message.answer(t('no_code', lang))
 
 
 @router.message(F.contact)
 async def got_contact(message: Message) -> None:
     contact = message.contact
     _, key, code = await db_call(confirm_contact)(message.from_user.id, contact.user_id, contact.phone_number)
-    await message.answer(MESSAGES[key].format(code=code))
+    lang = await db_call(language_for)(message.from_user.id, message.from_user.language_code)
+    await message.answer(t(key, lang, code=code))
 
 
 async def run_bot(token: str) -> None:

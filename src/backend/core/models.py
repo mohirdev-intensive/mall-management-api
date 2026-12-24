@@ -513,6 +513,21 @@ class TelegramLinkCode(UUIDModel):
         return f'Link code for {self.user}'
 
 
+class BotProfile(UUIDModel):
+    """Bot settings of one Telegram user. Not tied to User: the language is chosen before linking."""
+
+    telegram_id = models.BigIntegerField(unique=True)
+    language = models.CharField(
+        max_length=6,
+        choices=[('uz-lat', 'O‘zbekcha'), ('uz-cyr', 'Ўзбекча'), ('ru', 'Русский'), ('en', 'English')],
+        default='uz-lat',
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.telegram_id}: {self.language}'
+
+
 class VerificationCode(UUIDModel):
     """A 6-digit code the user types on the website (rules in core/codes.py). Only its hash is kept."""
 
