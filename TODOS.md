@@ -1,5 +1,6 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. 0.14.0: admin 2FA, Instagram cover and title, admin guide. Next: B1-B4 in docs/BACKEND_BRIEF.md, media/ and SMTP for production, review, deploy.
+Phase 4 (Build), sprint to 27 December. 0.15.0: new website in src/frontend (branch feat/frontend, not merged yet).
+Next: merge feat/stage-2-users, then feat/frontend; B1-B4 in docs/BACKEND_BRIEF.md; media/ and SMTP for production; review; deploy.
 
 ## Open
 - [ ] Enrol your own admin account in 2FA and try /admin/ and /tenant/ in the browser
@@ -12,7 +13,9 @@ Phase 4 (Build), sprint to 27 December. 0.14.0: admin 2FA, Instagram cover and t
 - [ ] Create the Telegram channel, make the bot its admin, set TELEGRAM_CHANNEL_ID
 - [ ] Link a tenant and an admin on /tenant/telegram/ and /admin/telegram/, then try order notice, channel approval and contact
 - [ ] Independent review of the bot and code endpoints (/code-review) before deploy
-- [ ] Browser click-through of login, register, cart, orders, account (written 2026-12-22, API flow checked with curl)
+- [ ] Developer: click through the new website yourself (checked so far by an automated browser)
+- [ ] Website: try Telegram verification and password reset with a real bot; check Instagram and video blocks with real data
+- [ ] Replace demo data before the server: promotion banner shows a phone number, floor 2 name and description, duplicate category
 - [ ] Telegram link button: test with the real bot token (not set yet)
 - [ ] Mobile check of the whole site on a real phone (360 px)
 - [ ] Stage 7: deploy to DigitalOcean and Netlify, then tag v1.0.0 (docs/DEPLOY.md not executed)
@@ -30,6 +33,7 @@ Phase 4 (Build), sprint to 27 December. 0.14.0: admin 2FA, Instagram cover and t
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] New website in design D: all public and buyer pages, 4 languages (0.15.0)
 - [x] Admin 2FA, Instagram cover and title, admin guide (0.14.0)
 - [x] Demo floor maps and upload script; unpublished Instagram posts hidden (0.13.0)
 - [x] Mall admin and tenant duties separated; mall photos and news (0.11.0)

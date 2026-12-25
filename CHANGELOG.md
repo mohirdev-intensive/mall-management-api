@@ -2,6 +2,15 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-26 — New website in design D (0.15.0)
+Source: Ilyos, 2026-12-26 ("frontend_brief.md ... shu yo'riqnoma asosida frontend qismini tayyorla")
+
+### Added
+- Website in `src/frontend/` (React, TypeScript, Vite): home, shops with search and filters, shop, product, floor map with clickable zones, promotions.
+- Register, verify, log in, reset password, profile, cart, checkout with a code, orders.
+- Ratings and comments, Instagram and video blocks.
+- 4 languages (Uzbek Latin and Cyrillic, Russian, English); layout for phones from 360 px.
+
 ## 2026-12-25 — Two-factor admin login and Instagram covers (0.14.0)
 Source: Ilyos, 2026-12-25
 

@@ -2,10 +2,10 @@
 
 <p align="center">
   Onlayn portal: xaridor savdo markazidagi do'konni topadi, ijarachi o'z do'konini o'zi yuritadi.<br>
-  <sub>Versiya 0.1.0 (Stage 1: poydevor) · Django · React · PostgreSQL · aiogram (rejada)</sub>
+  <sub>Versiya 0.15.0 · Django · React · PostgreSQL · aiogram</sub>
 </p>
 
-<p align="center"><b>Holat:</b> Stage 1 (0.1.0): backend va frontend ulanishi tayyor. Do'konlar va xarita hali yo'q. Jonli havola 1.0.0 dan keyin.</p>
+<p align="center"><b>Holat:</b> 0.15.0: backend API, Telegram bot va sayt lokal kompyuterda ishlaydi. Hali serverga chiqarilmagan, jonli havola 1.0.0 dan keyin.</p>
 
 ---
 
@@ -15,12 +15,13 @@
 
 Savdo markazida yuzlab do'kon bor, lekin xaridor kerakli do'konni topish uchun qavatlarda aylanadi. Ijarachi o'z do'koni haqida onlayn ma'lumotni yangilay olmaydi, markaz esa ma'lumotni qo'lda tarqatadi.
 
-## Nima qiladi (rejalashtirilgan)
+## Nima qiladi
 
 - **Do'konni topish:** nom, kategoriya (kiyim, poyabzal, kosmetika...) yoki qavat bo'yicha qidiruv. O'zbek (lotin va kirill), rus va ingliz tillarida.
 - **Qavat xaritasi:** do'konni tanlasangiz, u qaysi qavatda ekanini xaritada ko'rasiz (telefonda ham).
 - **Ijarachi kabineti:** ijarachi o'z mahsulot, xizmat va akciyasini kiritadi.
-- **Video va fikrlar:** markaz, do‘kon va mahsulot videolari; foydalanuvchi fikri va 1–5 yulduz; alohida mahsulot sahifasi (API tayyor).
+- **Video va fikrlar:** markaz, do‘kon va mahsulot videolari; foydalanuvchi fikri va 1–5 yulduz; alohida mahsulot sahifasi (saytda ko'rinadi).
+- **Sayt:** do'konlar, mahsulot, qavat xaritasi, aksiyalar, ro'yxatdan o'tish, savat va buyurtma; 4 tilda, telefonga moslashgan.
 - **Rollar:** markaz admini faqat markaz uchun ishlaydi; do'konni faqat o'z ijarachisi yuritadi.
 - **Telegram bot:** 4 tilda katalog, qidiruv, savat, buyurtma va buyurtma holati haqida xabar; admin bilan aloqa; ijarachiga yangi buyurtma xabari; ijarachi aksiyani kanalga yuboradi, buyurtmani qabul/bekor qiladi va kunlik hisobot oladi; admin uchun yangilik va ogohlantirish.
 
@@ -32,7 +33,7 @@ Analitika va to'lov keyingi bosqichda.
 
 ## Holat
 
-Hozir: rejalashtirish. Hujjatlar:
+Hozir: 4-bosqich (Build). Hujjatlar:
 - `docs/PRD.md`: nima va nega
 - `docs/RESEARCH.md`: manbalar va tanlovlar
 - `docs/ARCHITECTURE.md`: arxitektura
@@ -62,11 +63,11 @@ docker compose up --build
 
 # 3. Frontend (boshqa terminalda)
 cd src/frontend
-npm install
+npm ci
 npm run dev                                      # http://localhost:5173
 ```
 
-Tekshirish: `http://localhost:5173` sahifasida `Status: ok` va versiya ko'rinishi kerak.
+Tekshirish: `http://localhost:5173` da bosh sahifa ochiladi (`127.0.0.1` emas, `localhost`). Do'konlar ko'rinishi uchun pastdagi demo ma'lumotni yuklang. Sayt haqida: [src/frontend/README.md](src/frontend/README.md).
 
 Backend faqat Docker orqali ishlatiladi. Sabab: `docs/decisions.md` (2026-12-21).
 
