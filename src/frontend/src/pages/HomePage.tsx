@@ -4,6 +4,7 @@ import { dateText, safeUrl } from '../lib/format'
 import { useLang } from '../lib/lang'
 import { useAsync } from '../lib/useAsync'
 import { PromoCard, ShopCard, ShopRow } from '../components/cards'
+import { Carousel } from '../components/Carousel'
 import { Comments } from '../components/Comments'
 import { InstagramGrid, VideoList } from '../components/media'
 import { ErrorBox, Loading, SectionHead } from '../components/ui'
@@ -103,7 +104,7 @@ export function HomePage() {
       {Boolean(mall.data?.photos.length) && (
         <section>
           <SectionHead title={t('aboutMall')} />
-          <div className="grid grid-3">{mall.data!.photos.slice(0, 6).map((src) => <img key={src} className="picture" src={src} alt="" loading="lazy" />)}</div>
+          <Carousel>{mall.data!.photos.map((src) => <img key={src} className="picture" src={src} alt="" loading="lazy" />)}</Carousel>
         </section>
       )}
       {mall.data && <Comments path="mall/comments/" rating={mall.data.rating} />}
