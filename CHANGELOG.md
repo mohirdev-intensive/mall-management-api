@@ -2,6 +2,14 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-26 — Empty shop places on the floor map (0.16.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- The mall admin marks empty places on a floor in `/admin/`: for rent, opening soon or repair, with area and phone.
+- `GET /api/v1/floors/` returns `spaces` for every floor: `zone_id`, `status`, `area_m2`, `phone` (the mall's phone when empty). A zone held by a published shop is left out.
+- Website map: marked places look different, have a legend and show status, area and a phone to call. A shop place with no shop and no mark answers "no information yet" with the mall's phone.
+
 ## 2026-12-26 — New website in design D (0.15.0)
 Source: Ilyos, 2026-12-26 ("frontend_brief.md ... shu yo'riqnoma asosida frontend qismini tayyorla")
 

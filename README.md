@@ -2,10 +2,10 @@
 
 <p align="center">
   Onlayn portal: xaridor savdo markazidagi do'konni topadi, ijarachi o'z do'konini o'zi yuritadi.<br>
-  <sub>Versiya 0.15.0 · Django · React · PostgreSQL · aiogram</sub>
+  <sub>Versiya 0.16.0 · Django · React · PostgreSQL · aiogram</sub>
 </p>
 
-<p align="center"><b>Holat:</b> 0.15.0: backend API, Telegram bot va sayt lokal kompyuterda ishlaydi. Hali serverga chiqarilmagan, jonli havola 1.0.0 dan keyin.</p>
+<p align="center"><b>Holat:</b> 0.16.0: backend API, Telegram bot va sayt lokal kompyuterda ishlaydi. Hali serverga chiqarilmagan, jonli havola 1.0.0 dan keyin.</p>
 
 ---
 
@@ -19,6 +19,7 @@ Savdo markazida yuzlab do'kon bor, lekin xaridor kerakli do'konni topish uchun q
 
 - **Do'konni topish:** nom, kategoriya (kiyim, poyabzal, kosmetika...) yoki qavat bo'yicha qidiruv. O'zbek (lotin va kirill), rus va ingliz tillarida.
 - **Qavat xaritasi:** do'konni tanlasangiz, u qaysi qavatda ekanini xaritada ko'rasiz (telefonda ham).
+- **Bo‘sh joylar:** markaz admini ijaraga beriladigan, tez orada ochiladigan va ta’mirdagi joylarni belgilaydi; API ularni qavat bilan birga qaytaradi.
 - **Ijarachi kabineti:** ijarachi o'z mahsulot, xizmat va akciyasini kiritadi.
 - **Video va fikrlar:** markaz, do‘kon va mahsulot videolari; foydalanuvchi fikri va 1–5 yulduz; alohida mahsulot sahifasi (saytda ko'rinadi).
 - **Sayt:** do'konlar, mahsulot, qavat xaritasi, aksiyalar, ro'yxatdan o'tish, savat va buyurtma; 4 tilda, telefonga moslashgan.

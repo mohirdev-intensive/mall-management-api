@@ -154,6 +154,25 @@ button.shop-row { cursor: pointer; }
 .floor-map svg .is-shop { pointer-events: auto; cursor: pointer; }
 .floor-map svg .is-shop:hover, .floor-map svg .is-shop:focus-visible { filter: brightness(.9); outline: none; stroke: var(--gold) !important; stroke-width: 3px !important; }
 .floor-map svg .is-selected, .floor-map svg .is-selected * { fill: var(--green) !important; fill-opacity: .55 !important; }
+.floor-map svg .is-space { pointer-events: auto; cursor: pointer; }
+.floor-map svg .space-for_rent { fill: url(#space-hatch) !important; }
+.floor-map svg .space-opening_soon { fill: #efd9a7 !important; stroke-dasharray: 10 6; }
+.floor-map svg .space-repair { fill: #c9c9c4 !important; stroke-dasharray: 3 5; }
+.floor-map svg .space-unknown { fill: #ececea !important; }
+.floor-map svg .is-space:hover, .floor-map svg .is-space:focus-visible { filter: brightness(.9); outline: none; stroke: var(--gold) !important; stroke-width: 3px !important; }
+.floor-map svg .is-space.is-selected { fill: var(--green) !important; fill-opacity: .55 !important; }
+.hatch-bg { fill: #fff; }
+.hatch-line { fill: var(--gold); }
+.space-card { display: flex; flex-direction: column; gap: .4rem; padding: .9rem; }
+.map-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; margin: .75rem 0 0; padding: 0; font-size: .85rem; color: var(--muted); }
+.map-legend li { display: flex; align-items: center; gap: .35rem; }
+.map-legend i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #475569; }
+.legend-shop { background: #cfe8c9; }
+.legend-for_rent { background: repeating-linear-gradient(45deg, var(--gold) 0 3px, #fff 3px 7px); }
+.legend-opening_soon { background: #efd9a7; }
+.legend-repair { background: #c9c9c4; }
+.legend-unknown { background: #ececea; }
+.legend-selected { background: var(--green); opacity: .55; }
 .map-controls { display: flex; justify-content: flex-end; gap: .4rem; margin-top: .5rem; }
 .map-controls button, .qty button { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); font-size: 1.1rem; cursor: pointer; color: var(--ink); }
 .floor-photos { margin-top: 1.25rem; }

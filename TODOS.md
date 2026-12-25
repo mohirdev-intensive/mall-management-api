@@ -1,8 +1,10 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. 0.15.0: new website in src/frontend (branch feat/frontend, not merged yet).
+Phase 4 (Build), sprint to 27 December. 0.16.0: empty places on the map (API and website); 0.15.0: new website (branch feat/frontend, not merged yet).
 Next: merge feat/stage-2-users, then feat/frontend; B1-B4 in docs/BACKEND_BRIEF.md; media/ and SMTP for production; review; deploy.
 
 ## Open
+- [ ] Mall phone in /admin/ is saved without +998; floors 2, 4 and 5 have no demo shops
+- [ ] Independent review of `spaces` in the public `floors/` answer before deploy (/code-review)
 - [ ] Enrol your own admin account in 2FA and try /admin/ and /tenant/ in the browser
 - [ ] settings.py does not read SMTP host, user and password: production mail needs it
 - [ ] Make a non-superuser mall admin and a tenant, try /admin/, /tenant/ and the bot with each; link Telegram on /tenant/telegram/
@@ -46,3 +48,4 @@ Next: merge feat/stage-2-users, then feat/frontend; B1-B4 in docs/BACKEND_BRIEF.
 - [x] 2. Research: docs/RESEARCH.md with sources, stack decided Django + aiogram (branch phase/2-research)
 - [x] 3. Planning: ARCHITECTURE, STAGES rewritten for DRF + React + PostgreSQL (2026-12-21), decisions and open questions (branch phase/3-planning)
 - [x] Stage 1 (0.1.0): src/backend/ (Docker), src/frontend/ (Netlify), health check, CORS, tag v0.1.0 (branch phase/4-build, 2026-12-21)
+- [x] Empty shop places: admin, `floors/` → `spaces` and the website map (0.16.0)

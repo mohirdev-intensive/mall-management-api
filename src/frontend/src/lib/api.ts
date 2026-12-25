@@ -33,12 +33,18 @@ export type InstagramPost = {
   shop: ShopRef | null
 }
 
+export type SpaceStatus = 'for_rent' | 'opening_soon' | 'repair'
+// A place on the floor without a shop, marked by the mall admin.
+export type Space = { zone_id: string; status: SpaceStatus; area_m2: number | null; phone: string }
+
 export type Floor = {
   id: string
   number: number
   name: string
   description: string
   map_svg: string | null
+  // Missing on a backend without spaces.
+  spaces?: Space[]
   photos: { id: string; image: string }[]
 }
 
