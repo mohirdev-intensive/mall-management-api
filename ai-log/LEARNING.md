@@ -174,3 +174,19 @@
 - **Muqobil:** Telegram orqali kod (bot ishlamasa admin kira olmay qoladi).
 - **Tekshiruv savoli:** Nega telefon vaqti noto'g'ri bo'lsa kod o'tmaydi?
 - **Holat:** needs review
+
+## 2026-12-26 — Prefetch with a subquery (N+1)
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** `floors/` javobidagi bo'sh joylar `Prefetch('spaces', queryset=...filter(~Exists(do'kon)))` bilan olinadi.
+- **Nega:** Qavatlar soni qancha bo'lsa ham so'rovlar soni 3 ta qoladi; band joylar bazaning o'zida chiqarib tashlanadi.
+- **Muqobil:** Har bir qavat uchun alohida so'rov (N+1) yoki hammasini olib Python'da saralash.
+- **Tekshiruv savoli:** N+1 muammosi nima va uni qaysi test ushlaydi?
+- **Holat:** needs review
+
+## 2026-12-26 — "Ma'lumot yo'q" degani "bo'sh" degani emas
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** Do'koni ham, holati ham yo'q joy saytda "ma'lumot yo'q" deb ko'rsatiladi; "ijaraga beriladi" faqat admin belgilaganda.
+- **Nega:** Do'kon draft bo'lishi yoki zone_id xato yozilishi mumkin; sayt taxmin qilsa band joyni ijaraga e'lon qiladi.
+- **Muqobil:** Frontend do'konsiz har qanday joyni bo'sh deb hisoblashi.
+- **Tekshiruv savoli:** Nega joy holatini frontend o'zi hisoblamaydi?
+- **Holat:** needs review
