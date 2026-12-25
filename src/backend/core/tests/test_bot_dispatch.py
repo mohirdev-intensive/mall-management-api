@@ -11,7 +11,7 @@ from django.test import TransactionTestCase, override_settings
 
 from core import bot
 from core.telegram import create_link_code
-from core.models import Notification, SupportMessage, User as Account
+from core.models import Commentary, Notification, Shop, SupportMessage, User as Account
 
 from .bot_data import make_shop
 
@@ -100,6 +100,17 @@ class DispatchTests(TransactionTestCase):
         answer = self.texts(message(f'/start {create_link_code(tenant).code}'))
         self.assertIn('Your confirmation code:', answer[0])
         self.assertEqual(len(answer), 1)
+
+    def test_complaint_button_asks_for_a_reason_and_saves_the_reply(self):
+        tenant = Account.objects.create(username='ten', telegram_id=7, role=Account.Role.TENANT)
+        shop = Shop.objects.get()
+        shop.tenants.add(tenant)
+        comment = Commentary.objects.create(author=Account.objects.create(username='c'), shop=shop, text='Bad')
+        prompt = self.feed(press(f'cm:{comment.pk.hex}'))[-1].text
+        self.assertTrue(prompt.startswith(f'⚠️ #{comment.pk.hex}\n'))
+        self.assertIn('Complaint sent.', self.texts(self.reply('Not true', to=prompt))[0])
+        comment.refresh_from_db()
+        self.assertEqual(comment.complaint, 'Not true')
 
     def test_group_chats_get_no_answer(self):
         self.assertEqual(self.feed(message('🛒 Cart', chat_type='group')), [])

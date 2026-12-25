@@ -91,6 +91,24 @@ def notify_new_order(order):
               buttons=order_buttons(order, lang))
 
 
+def notify_new_commentary(commentary):
+    """Tell the shop's tenants who linked Telegram, with a button to complain. The author stays unnamed."""
+    item = commentary.item
+    shop = commentary.shop or (item.shop if item else None)
+    if shop is None:
+        return  # about the mall
+    for tenant in shop_tenants(shop):
+        lang = language_for(tenant.telegram_id)
+        lines = [f"{t('shop', lang)}: {localized(shop, 'name', lang)}"]
+        if item:
+            lines.append(f"• {localized(item, 'name', lang)}")
+        if commentary.rating:
+            lines.append('⭐' * commentary.rating)
+        lines.append(commentary.text)
+        queue(t('new_comment', lang), '\n'.join(lines), user=tenant,
+              buttons=[[{'text': t('complain', lang), 'callback_data': f'cm:{commentary.pk.hex}'}]])
+
+
 def promotion_text(promotion, lang):
     start, end = (timezone.localtime(d) for d in (promotion.starts_at, promotion.ends_at))
     title = localized(promotion, 'title', lang)

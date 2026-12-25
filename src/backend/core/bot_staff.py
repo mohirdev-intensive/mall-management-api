@@ -10,13 +10,14 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from .bot_lang import language_for
 from .bot_screen import Button, Screen
 from .bot_shopping import buyer_for
 from .bot_texts import t
-from .models import Mall, Notification, Order, Promotion, Shop, SupportMessage, User
+from .models import Commentary, Mall, Notification, Order, Promotion, Shop, SupportMessage, User
 from .notifications import (
     approval_buttons,
     mall_admins,
@@ -32,6 +33,7 @@ CONTACT_LIMIT, CONTACT_WINDOW = 5, timedelta(minutes=10)
 MAX_MESSAGE = 1000
 PENDING_SHOWN = 10
 MAX_NEWS = 3000
+MAX_COMPLAINT = 300
 
 
 def admin_for(telegram_id):
@@ -145,6 +147,23 @@ def today_report(telegram_id, lang):
         return Screen(t('not_found', lang))
     day = timezone.localdate()
     return Screen(f'{report_title(day, lang)}\n{report_text(day, lang, shops)}')
+
+
+def tenant_commentary(telegram_id, commentary_id):
+    """The commentary, only if it is about a shop (or its item) this person runs."""
+    shops = shops_of(telegram_id)
+    return Commentary.objects.filter(
+        Q(shop__in=shops) | Q(item__shop__in=shops), pk=commentary_id, is_hidden=False).first()
+
+
+def complain(telegram_id, commentary_id, text, lang):
+    """A tenant's reason. The superuser reads it and decides; nothing is hidden here."""
+    commentary = tenant_commentary(telegram_id, commentary_id)
+    text = (text or '').strip()
+    if commentary is None or not text:
+        return t('not_found', lang)
+    Commentary.objects.filter(pk=commentary.pk).update(complaint=text[:MAX_COMPLAINT])  # keeps updated_at
+    return t('complaint_sent', lang)
 
 
 def news_preview(telegram_id, text, lang):

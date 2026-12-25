@@ -26,7 +26,7 @@ class RoleBoundaryTests(TestCase):
     def test_mall_admin_changes_only_what_the_mall_decides_about_a_shop(self):
         url = reverse('mall_admin:core_shop_change', args=[self.shop.pk])
         page = self.client.get(url)
-        self.assertEqual(set(page.context['adminform'].form.fields), {'floor', 'zone_id', 'category', 'tenants', 'is_active'})
+        self.assertEqual(set(page.context['adminform'].form.fields), {'floor', 'zone_id', 'category', 'tenants', 'is_active', 'is_featured'})
         self.assertEqual(page.context['inline_admin_formsets'], [])
 
         self.client.post(url, {'floor': self.shop.floor_id, 'category': self.shop.category_id,

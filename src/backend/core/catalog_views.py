@@ -1,6 +1,7 @@
 from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 from rest_framework import generics, filters
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -62,6 +63,13 @@ class FloorListView(generics.ListAPIView):
         )
 
 
+class ShopPagination(PageNumberPagination):
+    """20 by default; the map asks for a whole floor at once."""
+
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+
 class ShopListView(generics.ListAPIView):
     """GET /api/v1/shops/ — search and filters.
 
@@ -69,10 +77,12 @@ class ShopListView(generics.ListAPIView):
     - q: text to search in shop names and product names (all 4 languages).
     - lang: uz-lat, uz-cyr, ru or en. Used for the displayed text.
     - lang_only=true: search only in the field of the chosen language (the checkbox).
-    - category: category slug. floor: floor number.
+    - category: category slug. floor: floor number. featured=true: the mall's chosen shops.
+    - page_size: 20 by default, at most 100.
     """
 
     serializer_class = ShopListSerializer
+    pagination_class = ShopPagination
     filter_backends = [filters.OrderingFilter]
     ordering = ['name_uz_lat']
 
@@ -99,6 +109,9 @@ class ShopListView(generics.ListAPIView):
         category = params.get('category')
         if category:
             qs = qs.filter(category__slug=category)
+
+        if params.get('featured') == 'true':
+            qs = qs.filter(is_featured=True)
 
         floor = params.get('floor')
         if floor:

@@ -40,6 +40,14 @@ def validate_cover_size(file):
         raise ValidationError(f'The cover is larger than {MAX_COVER_MB} MB.')
 
 
+MAX_IMAGE_MB = 5
+
+
+def validate_image_size(file):
+    if not getattr(file, '_committed', False) and file.size > MAX_IMAGE_MB * 1024 * 1024:
+        raise ValidationError(f'The image is larger than {MAX_IMAGE_MB} MB.')
+
+
 def validate_instagram_url(value):
     """The shop owner types the link and visitors open it, so only https Instagram passes."""
     parts = urlsplit(value)

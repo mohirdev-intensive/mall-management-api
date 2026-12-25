@@ -104,6 +104,7 @@ class CartLineSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     item_id = serializers.UUIDField()
     name = serializers.CharField()
+    image = serializers.URLField(allow_null=True)
     kind = serializers.ChoiceField(choices=Item.Kind.choices)
     price_type = serializers.ChoiceField(choices=Item.PriceType.choices)
     unit_price = serializers.IntegerField(allow_null=True)
@@ -132,10 +133,15 @@ class QuantitySerializer(serializers.Serializer):
 class OrderShopSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
+    slug = serializers.SlugField(allow_null=True, help_text='Do‘kon saytda ko‘rinmasa null')
+    floor = FloorRefSerializer(allow_null=True)
+    zone_id = serializers.CharField(allow_null=True, allow_blank=True)
 
 
 class OrderLineSerializer(serializers.Serializer):
+    item_id = serializers.UUIDField(allow_null=True, help_text='Mahsulot o‘chirilgan bo‘lsa null')
     name = serializers.CharField()
+    image = serializers.URLField(allow_null=True, help_text='Mahsulotning hozirgi rasmi')
     quantity = serializers.IntegerField()
     unit_price = serializers.IntegerField(allow_null=True)
     price_type = serializers.ChoiceField(choices=Item.PriceType.choices)
@@ -186,7 +192,8 @@ for _serializer, _fields in {
         extend_schema_field(str)(getattr(_serializer, f'get_{_field}'))
 for _method in (catalog.FloorPhotoSerializer.get_image, catalog.FloorSerializer.get_map_svg,
                 catalog.ShopListSerializer.get_photo, catalog.PromotionSerializer.get_banner,
-                catalog.NewsSerializer.get_image, catalog.InstagramPostSerializer.get_cover):
+                catalog.NewsSerializer.get_image, catalog.InstagramPostSerializer.get_cover,
+                catalog.ItemSerializer.get_image):
     extend_schema_field(_URL)(_method)
 extend_schema_field(FloorRefSerializer)(catalog.ShopListSerializer.get_floor)
 extend_schema_field(SpaceRefSerializer(many=True))(catalog.FloorSerializer.get_spaces)
@@ -248,6 +255,8 @@ doc(catalog_views.ShopListView, 'get', 'Katalog', 'Do‘konlar va qidiruv', 'Sah
         query('lang_only', 'Faqat tanlangan tilda qidirish', OpenApiTypes.BOOL),
         query('category', 'Kategoriya slug’i'),
         query('floor', 'Qavat raqami', OpenApiTypes.INT),
+        query('featured', 'true: faqat tanlangan do‘konlar', OpenApiTypes.BOOL),
+        query('page_size', 'Sahifadagi do‘konlar soni: sukut 20, ko‘pi bilan 100', OpenApiTypes.INT),
     ])
 doc(catalog_views.ShopDetailView, 'get', 'Katalog', 'Do‘kon sahifasi', 'Mahsulotlar, aksiyalar va postlar bilan.',
     catalog.ShopDetailSerializer, errors=[404], parameters=[LANG])

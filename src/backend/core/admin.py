@@ -2,7 +2,7 @@ from functools import partial
 
 from django import forms
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.admin import AdminSite
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.core.exceptions import ValidationError
@@ -38,6 +38,7 @@ from .models import (
     User,
     Video,
 )
+from .svg_validation import element_ids
 
 
 class TelegramLinkSite(AdminSite):
@@ -210,6 +211,21 @@ class FloorAdmin(admin.ModelAdmin):
     search_fields = LANGUAGE_SEARCH
     inlines = [FloorPhotoInline]
 
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if 'map_svg' in form.changed_data and obj.map_svg:
+            self._warn_missing_zones(request, obj)
+
+    def _warn_missing_zones(self, request, floor):
+        """A warning, not an error: the map is saved and the zone ids are fixed afterwards."""
+        with floor.map_svg.open('rb') as file:
+            ids = element_ids(file)
+        zones = set(floor.shops.exclude(zone_id='').values_list('zone_id', flat=True))
+        zones |= set(floor.spaces.values_list('zone_id', flat=True))
+        missing = sorted(zones - ids)
+        if missing:
+            self.message_user(request, f"These zone ids are not in the map: {', '.join(missing)}", messages.WARNING)
+
 
 @admin.register(Space, site=mall_admin_site)
 class SpaceAdmin(admin.ModelAdmin):
@@ -229,14 +245,14 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Shop, site=mall_admin_site)
 class ShopAdmin(admin.ModelAdmin):
-    list_display = ('name_uz_lat', 'floor', 'category', 'status', 'is_active')
-    list_filter = ('floor', 'category', 'status', 'is_active')
+    list_display = ('name_uz_lat', 'floor', 'category', 'status', 'is_active', 'is_featured')
+    list_filter = ('floor', 'category', 'status', 'is_active', 'is_featured')
     search_fields = LANGUAGE_SEARCH + ['phone', 'telegram']
     filter_horizontal = ('tenants',)
     inlines = [ShopPhotoInline, InstagramPostInline, VideoInline]
     # What the mall decides: which shop, where, which category, who rents it, and whether the rent goes on.
     MALL_FIELDS = ('name_uz_lat', 'name_uz_cyr', 'name_ru', 'name_en', 'floor', 'zone_id', 'category',
-                   'tenants', 'is_active')
+                   'tenants', 'is_active', 'is_featured')
 
     def get_fields(self, request, obj=None):
         return super().get_fields(request, obj) if request.user.is_superuser else self.MALL_FIELDS
@@ -383,6 +399,7 @@ class ShopTenantAdmin(TenantScopeMixin, admin.ModelAdmin):
     shop_path = None  # the shop is the row itself
     list_display = ('name_uz_lat', 'floor', 'category', 'status')
     search_fields = LANGUAGE_SEARCH
+    exclude = ('is_featured',)  # the mall's choice
     readonly_fields = ('slug', 'floor', 'zone_id', 'category', 'is_active', 'tenants', 'created_at')
     inlines = [ShopPhotoInline, InstagramPostInline, VideoInline]
 

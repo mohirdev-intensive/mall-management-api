@@ -10,7 +10,7 @@ from . import codes
 from .code_delivery import DeliveryError, send_code
 from .models import CartItem, Item, Order
 from .orders import CheckoutError, checkout, get_cart, line_problem, cart_totals, shop_is_visible
-from .serializers import DEFAULT_LANGUAGE, localized
+from .serializers import DEFAULT_LANGUAGE, absolute_url, localized
 
 
 class IsVerifiedBuyer(BasePermission):
@@ -27,12 +27,17 @@ def _lang(request):
     return request.query_params.get('lang', DEFAULT_LANGUAGE)
 
 
-def _line_json(line, lang):
-    item = line.item
+def _image_url(request, item):
+    return absolute_url(request, item.image) if item else None
+
+
+def _line_json(line, request):
+    item, lang = line.item, _lang(request)
     return {
         'id': line.pk,
         'item_id': item.pk,
         'name': localized(item, 'name', lang),
+        'image': _image_url(request, item),
         'kind': item.kind,
         'price_type': item.price_type,
         'unit_price': item.price,
@@ -42,7 +47,8 @@ def _line_json(line, lang):
     }
 
 
-def _cart_json(cart, lang):
+def _cart_json(cart, request):
+    lang = _lang(request)
     groups = []
     total = 0
     has_unpriced = False
@@ -52,7 +58,7 @@ def _cart_json(cart, lang):
         has_unpriced = has_unpriced or group['has_unpriced']
         groups.append({
             'shop': {'id': shop.pk, 'slug': shop.slug, 'name': localized(shop, 'name', lang)},
-            'lines': [_line_json(line, lang) for line in group['lines']],
+            'lines': [_line_json(line, request) for line in group['lines']],
             'subtotal': group['subtotal'],
             'has_unpriced': group['has_unpriced'],
         })
@@ -65,7 +71,7 @@ class CartView(APIView):
     permission_classes = [IsVerifiedBuyer]
 
     def get(self, request):
-        return Response(_cart_json(get_cart(request.user), _lang(request)))
+        return Response(_cart_json(get_cart(request.user), request))
 
 
 class AddToCartSerializer(serializers.Serializer):
@@ -95,7 +101,7 @@ class CartItemsView(APIView):
 
         cart = get_cart(request.user)
         CartItem.objects.update_or_create(cart=cart, item=item, defaults={'quantity': data['quantity']})
-        return Response(_cart_json(cart, _lang(request)), status=status.HTTP_201_CREATED)
+        return Response(_cart_json(cart, request), status=status.HTTP_201_CREATED)
 
 
 class CartItemDetailView(APIView):
@@ -126,12 +132,12 @@ class CartItemDetailView(APIView):
                 return Response({'detail': problem}, status=status.HTTP_400_BAD_REQUEST)
             line.quantity = quantity
             line.save(update_fields=['quantity'])
-        return Response(_cart_json(cart, _lang(request)))
+        return Response(_cart_json(cart, request))
 
     def delete(self, request, item_id):
         cart, line = self._line(request, item_id)
         line.delete()
-        return Response(_cart_json(cart, _lang(request)))
+        return Response(_cart_json(cart, request))
 
 
 class CheckoutCodeView(APIView):
@@ -170,20 +176,36 @@ class CheckoutView(APIView):
             except CheckoutError as error:
                 transaction.set_rollback(True)  # the code stays usable after the cart is fixed
                 return Response({'detail': error.problems}, status=status.HTTP_400_BAD_REQUEST)
-        return Response([_order_json(o, _lang(request)) for o in orders], status=status.HTTP_201_CREATED)
+        return Response([_order_json(o, request) for o in orders], status=status.HTTP_201_CREATED)
 
 
-def _order_json(order, lang=DEFAULT_LANGUAGE):
+def _order_shop_json(shop, lang):
+    """Where to find the shop. A shop the site does not show has no page, so only its name stays."""
+    visible = shop_is_visible(shop)
+    floor = shop.floor
+    return {
+        'id': shop.pk,
+        'name': localized(shop, 'name', lang),
+        'slug': shop.slug if visible else None,
+        'floor': {'id': floor.pk, 'number': floor.number, 'name': localized(floor, 'name', lang)} if visible else None,
+        'zone_id': shop.zone_id if visible else None,
+    }
+
+
+def _order_json(order, request):
+    lang = _lang(request)
     return {
         'id': order.pk,
         'number': order.number,
-        'shop': {'id': order.shop_id, 'name': localized(order.shop, 'name', lang)},
+        'shop': _order_shop_json(order.shop, lang),
         'status': order.status,
         'total': order.total,
         'has_unpriced_items': order.has_unpriced_items,
         'created_at': order.created_at,
         'lines': [
-            {'name': localized(line, 'name', lang), 'quantity': line.quantity, 'unit_price': line.unit_price, 'price_type': line.price_type}
+            # Name and price are as bought; the picture is the item's current one.
+            {'item_id': line.item_id, 'name': localized(line, 'name', lang), 'image': _image_url(request, line.item),
+             'quantity': line.quantity, 'unit_price': line.unit_price, 'price_type': line.price_type}
             for line in order.lines.all()
         ],
     }
@@ -195,15 +217,15 @@ class OrderListView(APIView):
     permission_classes = [IsVerifiedBuyer]
 
     def get(self, request):
-        orders = Order.objects.filter(user=request.user).select_related('shop').prefetch_related('lines')
-        return Response([_order_json(o, _lang(request)) for o in orders])
+        orders = Order.objects.filter(user=request.user).select_related('shop__floor').prefetch_related('lines__item')
+        return Response([_order_json(o, request) for o in orders])
 
 
 class OrderDetailView(APIView):
     permission_classes = [IsVerifiedBuyer]
 
     def get(self, request, pk):
-        order = Order.objects.select_related('shop').prefetch_related('lines').filter(pk=pk, user=request.user).first()
+        order = Order.objects.select_related('shop__floor').prefetch_related('lines__item').filter(pk=pk, user=request.user).first()
         if order is None:
             raise NotFound('Order not found.')
-        return Response(_order_json(order, _lang(request)))
+        return Response(_order_json(order, request))

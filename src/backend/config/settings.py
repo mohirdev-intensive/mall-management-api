@@ -203,6 +203,14 @@ CSRF_COOKIE_SAMESITE = 'None' if not DEBUG else 'Lax'
 # Email (verification and password reset). The console backend prints mails in development.
 EMAIL_BACKEND = os.environ.get('DJANGO_EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'no-reply@localhost')
+# Used when EMAIL_BACKEND is django.core.mail.backends.smtp.EmailBackend. The password lives in .env only.
+EMAIL_HOST = os.environ.get('DJANGO_EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('DJANGO_EMAIL_PORT') or 587)
+EMAIL_HOST_USER = os.environ.get('DJANGO_EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('DJANGO_EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_SSL = env_bool('DJANGO_EMAIL_USE_SSL', default=False)  # port 465
+EMAIL_USE_TLS = env_bool('DJANGO_EMAIL_USE_TLS', default=not EMAIL_USE_SSL)  # STARTTLS, port 587
+EMAIL_TIMEOUT = 10  # seconds: a dead mail server must not hang a request
 # Telegram bot. The token itself is secret (TELEGRAM_BOT_TOKEN in .env, never in code).
 # Used in https://t.me/<name> links, so a leading @ is removed.
 TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '').lstrip('@')

@@ -184,7 +184,7 @@ class ShopListSerializer(LanguageMixin, serializers.ModelSerializer):
         model = Shop
         fields = [
             'id', 'slug', 'name', 'category', 'floor', 'photo',
-            'phone', 'telegram', 'instagram', 'website', 'opens_at', 'closes_at', 'zone_id',
+            'phone', 'telegram', 'instagram', 'website', 'opens_at', 'closes_at', 'zone_id', 'is_featured',
         ]
 
     def get_name(self, obj):
@@ -200,10 +200,14 @@ class ShopListSerializer(LanguageMixin, serializers.ModelSerializer):
 
 class ItemSerializer(LanguageMixin, serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
 
     class Meta:
         model = Item
-        fields = ['id', 'kind', 'name', 'price_type', 'price', 'is_available', 'sellable_quantity']
+        fields = ['id', 'kind', 'name', 'price_type', 'price', 'is_available', 'sellable_quantity', 'image']
+
+    def get_image(self, obj):
+        return absolute_url(self.context['request'], obj.image)
 
     def get_name(self, obj):
         return localized(obj, 'name', self.lang)

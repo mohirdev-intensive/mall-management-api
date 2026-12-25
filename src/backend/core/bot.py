@@ -199,6 +199,38 @@ async def menu(message: Message) -> None:
 SUPPORT_REF = re.compile(r'^✉️ #([0-9a-f]{10})\n')
 
 
+# The first line of the question "why do you complain?".
+COMPLAINT_REF = re.compile(r'^⚠️ #([0-9a-f]{32})\n')
+
+
+def complaint_reply(message: Message, bot: Bot):
+    original = message.reply_to_message
+    if original is None or original.from_user is None or original.from_user.id != bot.id or not original.text:
+        return False
+    match = COMPLAINT_REF.match(original.text)
+    return {'commentary_id': match.group(1)} if match else False
+
+
+async def complain_pressed(callback: CallbackQuery) -> None:
+    lang = await lang_of(callback)
+    commentary_id = callback.data.partition(':')[2]
+    try:
+        found = await db_call(staff.tenant_commentary)(callback.from_user.id, UUID(commentary_id))
+    except ValueError:
+        found = None
+    if found is None:
+        await callback.answer(t('not_found', lang))
+        return
+    await callback.answer()
+    await callback.message.answer(f"⚠️ #{found.pk.hex}\n{t('complaint_prompt', lang)}", reply_markup=ForceReply())
+
+
+async def complaint_written(message: Message, commentary_id) -> None:
+    lang = await lang_of(message)
+    answer = await db_call(staff.complain)(message.from_user.id, UUID(commentary_id), message.text, lang)
+    await message.answer(answer, reply_markup=menu_keyboard(lang))
+
+
 def reply_to_bot(message: Message, bot: Bot):
     """Filter: a reply to our contact prompt, or an admin's reply to a forwarded message."""
     original = message.reply_to_message
@@ -353,10 +385,12 @@ def build_router():
     router.message.register(news, Command('news'))
     router.message.register(report, Command('report'))
     router.message.register(menu, F.text.in_(MENU_LABELS))
+    router.message.register(complaint_written, F.text, ~F.text.startswith('/'), complaint_reply)
     router.message.register(replied, F.text, ~F.text.startswith('/'), reply_to_bot)
     router.message.register(free_text, F.text, ~F.text.startswith('/'))
     router.callback_query.register(language_chosen, F.data.startswith('lang:'))
     router.callback_query.register(news_button, F.data.in_({'ny', 'nn'}))
+    router.callback_query.register(complain_pressed, F.data.startswith('cm:'))
     router.callback_query.register(pressed, F.data)
     return router
 

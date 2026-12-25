@@ -1,3 +1,4 @@
+import tempfile
 from io import StringIO
 
 from django.core.management import CommandError, call_command
@@ -7,6 +8,7 @@ from core.models import Item, Shop
 from core.tests.test_catalog import make_floor, make_mall
 
 
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
 class SeedDemoTests(TestCase):
     @override_settings(DEBUG=True)
     def test_ten_shops_with_twenty_valid_items_and_no_duplicates_on_rerun(self):
@@ -17,6 +19,7 @@ class SeedDemoTests(TestCase):
         self.assertEqual(Item.objects.count(), 200)
         for item in Item.objects.all():
             item.full_clean()
+        self.assertEqual(Item.objects.exclude(image='').count(), 50)
 
     @override_settings(DEBUG=True)
     def test_no_shop_is_put_on_a_hidden_floor(self):

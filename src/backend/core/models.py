@@ -8,7 +8,7 @@ from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from .media_validation import validate_cover_size, validate_instagram_url, validate_video_file, validate_video_url
+from .media_validation import validate_cover_size, validate_image_size, validate_instagram_url, validate_video_file, validate_video_url
 from .svg_validation import validate_svg
 
 
@@ -229,6 +229,8 @@ class Shop(UUIDModel):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PUBLISHED)
     # Soft delete: an inactive shop is hidden but its data (and history) stays.
     is_active = models.BooleanField(default=True)
+    # Chosen by the mall for the home page. A tenant cannot set it.
+    is_featured = models.BooleanField('featured', default=False)
     tenants = models.ManyToManyField(
         User,
         blank=True,
@@ -321,6 +323,7 @@ class Item(UUIDModel):
     name_uz_cyr = models.CharField(max_length=200, blank=True)
     name_ru = models.CharField(max_length=200)
     name_en = models.CharField(max_length=200, blank=True)
+    image = models.ImageField(upload_to='items/', blank=True, validators=[validate_image_size])
     price_type = models.CharField(max_length=10, choices=PriceType.choices, default=PriceType.FIXED)
     # Whole sums only (no decimals), so no rounding errors.
     price = models.PositiveIntegerField(null=True, blank=True)
