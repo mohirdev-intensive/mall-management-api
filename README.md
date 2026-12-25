@@ -2,10 +2,10 @@
 
 <p align="center">
   Onlayn portal: xaridor savdo markazidagi do'konni topadi, ijarachi o'z do'konini o'zi yuritadi.<br>
-  <sub>Versiya 0.19.0 · Django · React · PostgreSQL · aiogram</sub>
+  <sub>Versiya 0.20.0 · Django · React · PostgreSQL · aiogram</sub>
 </p>
 
-<p align="center"><b>Holat:</b> 0.19.0: backend API, Telegram bot va sayt lokal kompyuterda ishlaydi. Hali serverga chiqarilmagan, jonli havola 1.0.0 dan keyin.</p>
+<p align="center"><b>Holat:</b> 0.20.0: backend API, Telegram bot va sayt lokal kompyuterda ishlaydi. Hali serverga chiqarilmagan, jonli havola 1.0.0 dan keyin.</p>
 
 ---
 
@@ -25,6 +25,7 @@ Savdo markazida yuzlab do'kon bor, lekin xaridor kerakli do'konni topish uchun q
 - **Sayt:** do'konlar, mahsulot, qavat xaritasi, aksiyalar, ro'yxatdan o'tish, savat va buyurtma; 4 tilda, telefonga moslashgan.
 - **Rollar:** markaz admini faqat markaz uchun ishlaydi; do'konni faqat o'z ijarachisi yuritadi.
 - **Telegram bot:** 4 tilda katalog, qidiruv, savat, buyurtma va buyurtma holati haqida xabar; admin bilan aloqa; ijarachiga yangi buyurtma xabari; ijarachi aksiyani kanalga yuboradi, buyurtmani qabul/bekor qiladi va kunlik hisobot oladi; admin uchun yangilik va ogohlantirish.
+- **Parolni tiklash:** xaridor botga o‘z raqamini yuborib kod oladi; tasdiqlangan email orqali ham tiklanadi.
 
 Analitika va to'lov keyingi bosqichda.
 

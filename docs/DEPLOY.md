@@ -10,6 +10,20 @@
   Services: `web` (gunicorn), `db` (PostgreSQL 18), `redis` (job queue, no published port), `worker` (Celery).
 - Telegram bot: compose service `bot` (long polling), started by `docker compose up -d` with the rest. Only one process may poll a token: do not run it locally and on the server with the same token at once. Check with `docker compose logs bot` for `Run polling for bot`. On the server use webhook mode, see "Telegram bot on the server" below.
 
+## Before the first deploy (state on 2026-12-26, version 0.20.0)
+
+- [ ] The code is on branch `feat/frontend` and **not pushed**. Push, merge into `main`, then tag.
+- [ ] `docker-compose.yml` publishes PostgreSQL (`5433`) and the API (`8000`) on every interface. Docker
+      bypasses `ufw`, so on a public server bind them to `127.0.0.1` (or remove the `db` port) first.
+- [ ] Set up the reverse proxy: HTTPS, API, `media/` from the volume, request bodies up to 60 MB, the webhook path.
+- [ ] Netlify: `VITE_API_BASE_URL` and `VITE_TELEGRAM_BOT_USERNAME` (username only, never the token).
+- [ ] Server `.env`: `DJANGO_FRONTEND_URL` with `https://` (the bot's site buttons appear only then), SMTP values,
+      `TELEGRAM_CHANNEL_ID`, a new `DJANGO_SECRET_KEY` and new database and Redis passwords.
+- [ ] Stop the local bot before the server's bot starts (one process per token).
+- [ ] Independent review (`/code-review`) of auth, bot and public endpoints.
+- [ ] Do not run `seed_demo` on a real site. Enter the mall's phone as `+998...`.
+- Migrations up to `0015` run by themselves when `web` starts.
+
 ## Secrets (never in git)
 Put these in `src/backend/.env` on the server, or in the server environment. Names only:
 `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`,

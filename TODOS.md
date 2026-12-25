@@ -1,12 +1,14 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. 0.19.0: bot password reset with a button to the site; website part in progress (branch feat/frontend).
-Next: review (/code-review), production media/ and mail values, deploy; website uses the new API fields.
+Phase 4 -> 5. 0.20.0 is committed on feat/frontend, not pushed; 258 backend tests pass, website builds.
+Next (new session): deploy, starting with "Before the first deploy" in docs/DEPLOY.md.
 
 ## Open
-- [ ] Website: bot link on the login and reset pages, code form at /reset?step=code (bot reset, 0.18.0)
+- [ ] Deploy: follow "Before the first deploy" in docs/DEPLOY.md
+- [ ] End other sessions after an e-mail password reset too
+- [ ] Two shops on one floor must not share a zone_id
 - [ ] Independent review of the bot password reset (auth code) before deploy (/code-review)
-- [ ] Website: item pictures, featured shops, shop address on the order page (fields are in the API since 0.17.0)
-- [ ] Put SMTP values into .env and send one real mail
+- [ ] Website: featured shops (`?featured=true`) and the shop floor on the order page
+- [ ] Send one real mail to your own address and check that it arrives (SMTP is set in .env)
 - [ ] Try the new-comment notice and the complaint button with a real bot
 - [ ] Website: check every page in 4 languages with its loading and error states
 - [ ] Website: unknown places rely on the `shop-` id prefix, against FRONTEND_BRIEF section 3 and 7; write the rule into chizma_talablari.md or drop the feature
@@ -28,11 +30,9 @@ Next: review (/code-review), production media/ and mail values, deploy; website 
 - [ ] Mobile check of the whole site on a real phone (360 px)
 - [ ] Stage 7: deploy to DigitalOcean and Netlify, then tag v1.0.0 (docs/DEPLOY.md not executed)
 - [ ] Telegram channel posting
-- [ ] Stage 2 (0.2.0): data models and Django admin (STAGES.md)
-- [ ] Map approach (OPEN_QUESTIONS #19): recommend react-zoom-pan-pinch, to decide before Stage 4
 - [ ] Stakeholder: confirm that all 4 languages are mandatory for content (#20; developer decided 2026-12-22)
 - [ ] Stakeholder: confirm in writing the answers of 2026-12-22 (#5–#9, #13, #20, #23); #24 answered: the mall does not hide promotions
-- [ ] Floor plans: check against docs/chizma_talablari.md before import; add zone_id check on upload (Stage 4)
+- [ ] Floor plans: check against docs/chizma_talablari.md before import
 - [ ] Developer: fit Stage 5b (marketplace: cart, orders) into the 6-day plan. Bot is minimal, 2FA after 27 December. Stage 5b still needs a cut or an extended date (#12)
 
 ## Phases
@@ -58,3 +58,6 @@ Next: review (/code-review), production media/ and mail values, deploy; website 
 - [x] BACKEND_BRIEF part B, SMTP settings, map zone check, complaint button and comment notice (0.17.0)
 - [x] Password reset through the Telegram bot, backend (0.18.0)
 - [x] Bot: button to the website after a code (0.19.0)
+- [x] Website: bot link on the login and reset pages, code form (0.20.0)
+- [x] Stage 2: data models and Django admin (0.2.0)
+- [x] Map approach chosen and built (react-zoom-pan-pinch)

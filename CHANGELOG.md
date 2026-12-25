@@ -2,6 +2,20 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-26 — Password reset through the bot on the website (0.20.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- Login and reset pages link to the bot; `/reset?step=code` takes phone, code and new password.
+- `/verify?step=code` opens the code field at once; the bot's button leads there.
+- `VITE_TELEGRAM_BOT_USERNAME` for the website (public value; empty hides the bot button).
+
+### Changed
+- The website no longer asks for a reset code itself: the bot gives it.
+
+### Fixed
+- The same error sentence is not shown twice.
+
 ## 2026-12-26 — Button to the website after the bot's code (0.19.0)
 Source: Ilyos, 2026-12-26
 
