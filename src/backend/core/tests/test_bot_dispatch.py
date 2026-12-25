@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from aiogram import Bot, Dispatcher
 from aiogram.client.session.base import BaseSession
-from aiogram.types import CallbackQuery, Chat, Message, Update, User
+from aiogram.types import CallbackQuery, Chat, Contact, Message, Update, User
 from asgiref.sync import async_to_sync
 from django.test import TransactionTestCase, override_settings
 
@@ -111,6 +111,14 @@ class DispatchTests(TransactionTestCase):
         self.assertIn('Complaint sent.', self.texts(self.reply('Not true', to=prompt))[0])
         comment.refresh_from_db()
         self.assertEqual(comment.complaint, 'Not true')
+
+    def test_start_reset_then_contact_sends_the_code(self):
+        Account.objects.create(username='+998901112233', phone='+998901112233')
+        self.assertIn('send your own phone number', self.texts(message('/start reset'))[0])
+        shared = message('x', update_id=5)
+        shared = Update(update_id=5, message=shared.message.model_copy(update={
+            'text': None, 'contact': Contact(phone_number='998901112233', first_name='A', user_id=7)}))
+        self.assertIn('Password reset code:', self.texts(shared)[0])
 
     def test_group_chats_get_no_answer(self):
         self.assertEqual(self.feed(message('🛒 Cart', chat_type='group')), [])

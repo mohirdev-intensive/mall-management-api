@@ -635,6 +635,8 @@ class BotProfile(UUIDModel):
     )
     # Order status messages. Codes and answers from the admin are always sent.
     order_updates = models.BooleanField(default=True)
+    # Set by /start reset: until then a shared contact asks for a password reset code.
+    reset_until = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

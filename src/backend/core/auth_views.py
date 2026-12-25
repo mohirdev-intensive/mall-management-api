@@ -9,6 +9,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -16,6 +17,7 @@ from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -25,6 +27,7 @@ from . import codes
 from .code_delivery import DeliveryError, send_code
 from .models import User
 from .phone import normalize_phone
+from .telegram import apply_bot_reset
 from .tokens import email_verification_token
 
 GENERIC_LOGIN_ERROR = 'Phone or password is wrong.'
@@ -370,14 +373,22 @@ class TelegramPasswordResetConfirmView(AuthThrottleMixin, APIView):
     def post(self, request):
         phone = normalize_phone(request.data.get('phone', ''))
         password = request.data.get('password', '')
-        user = User.objects.filter(phone=phone, phone_verified=True).first() if phone else None
-        if user is not None:
-            try:
-                validate_password(password, user=user)
-            except DjangoValidationError as error:
-                return Response({'password': list(error.messages)}, status=status.HTTP_400_BAD_REQUEST)
-        if user is None or codes.use_code(user, 'password_reset', request.data.get('code', '')) is None:
+        # Not only verified phones: a code from the bot proves the phone at this very moment.
+        user = User.objects.filter(phone=phone, is_active=True).first() if phone else None
+        # Checked for unknown phones too, so the answer does not tell which numbers are registered.
+        try:
+            validate_password(password, user=user)
+        except DjangoValidationError as error:
+            return Response({'password': list(error.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        row = codes.use_code(user, 'password_reset', request.data.get('code', '')) if user else None
+        if row is None:
             return Response({'detail': WRONG_CODE}, status=status.HTTP_400_BAD_REQUEST)
-        user.set_password(password)
-        user.save(update_fields=['password'])
+        with transaction.atomic():
+            user.set_password(password)
+            user.save(update_fields=['password'])
+            if row.telegram_id is not None:
+                apply_bot_reset(user, row.telegram_id)
+            # Sessions opened with the old password end (access tokens live 15 minutes at most).
+            for token in OutstandingToken.objects.filter(user=user, blacklistedtoken__isnull=True):
+                BlacklistedToken.objects.get_or_create(token=token)
         return Response({'detail': 'Password changed. Log in with the new password.'})

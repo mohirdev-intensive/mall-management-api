@@ -26,6 +26,7 @@ from aiogram.types import (
     ReplyKeyboardMarkup,
 )
 from asgiref.sync import sync_to_async
+from django.conf import settings
 from django.db import close_old_connections
 
 from . import bot_catalog as catalog
@@ -34,7 +35,14 @@ from . import bot_staff as staff
 from .bot_lang import language_for, set_language, toggle_order_updates
 from .bot_screen import Button, Screen
 from .bot_texts import LANGUAGE_NAMES, LANGUAGES, TEXTS, t
-from .telegram import confirm_contact, receive_start_code, staff_link_code
+from .telegram import (
+    RESET_START,
+    confirm_contact,
+    receive_start_code,
+    reset_contact,
+    staff_link_code,
+    start_reset,
+)
 
 MENU_KEYS = ('menu_catalog', 'menu_search', 'menu_cart', 'menu_orders', 'menu_contact', 'menu_language')
 # The text of a menu button in any language -> the menu key. The keyboard may be older than the language choice.
@@ -132,8 +140,20 @@ def language_screen(lang):
     return Screen(t('choose_language', lang), [[Button(LANGUAGE_NAMES[code], f'lang:{code}')] for code in LANGUAGES])
 
 
+def contact_keyboard(lang):
+    return ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text=t('send_phone', lang), request_contact=True)]],
+        resize_keyboard=True,
+        one_time_keyboard=True,
+    )
+
+
 async def start_with_code(message: Message, command) -> None:
     lang = await lang_of(message)
+    if command.args == RESET_START:
+        await db_call(start_reset)(message.from_user.id, lang)
+        await message.answer(t('reset_ask', lang), reply_markup=contact_keyboard(lang))
+        return
     staff_answer = await db_call(staff_link_code)(command.args, message.from_user.id)
     if staff_answer is not None:
         key, code = staff_answer
@@ -143,12 +163,7 @@ async def start_with_code(message: Message, command) -> None:
     if not ok:
         await message.answer(t('code_bad', lang), reply_markup=menu_keyboard(lang))
         return
-    keyboard = ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text=t('send_phone', lang), request_contact=True)]],
-        resize_keyboard=True,
-        one_time_keyboard=True,
-    )
-    await message.answer(t('code_ok', lang), reply_markup=keyboard)
+    await message.answer(t('code_ok', lang), reply_markup=contact_keyboard(lang))
 
 
 async def start_plain(message: Message) -> None:
@@ -159,9 +174,14 @@ async def start_plain(message: Message) -> None:
 
 async def got_contact(message: Message) -> None:
     contact = message.contact
-    _, key, code = await db_call(confirm_contact)(message.from_user.id, contact.user_id, contact.phone_number)
     lang = await lang_of(message)
-    await message.answer(t(key, lang, code=code), reply_markup=menu_keyboard(lang))
+    reset = await db_call(reset_contact)(message.from_user.id, contact.user_id, contact.phone_number)
+    if reset is None:
+        _, key, code = await db_call(confirm_contact)(message.from_user.id, contact.user_id, contact.phone_number)
+    else:
+        key, code = reset
+    url = f'{settings.FRONTEND_URL}/reset?step=code'
+    await message.answer(t(key, lang, code=code, url=url), reply_markup=menu_keyboard(lang))
 
 
 async def choose_language(message: Message) -> None:
