@@ -218,7 +218,7 @@ ENDPOINTS = [
     ('item', 'Katalog', 'GET', '/items/{id}/', ANY, 'Bitta mahsulot', 'Narxi, do‘koni, videolari va reytingi.', LANG),
     ('news', 'Katalog', 'GET', '/news/', ANY, 'Savdo markazi yangiliklari', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
     ('promotions', 'Katalog', 'GET', '/promotions/', ANY, 'Aksiyalar', 'Faqat hozir amal qilayotgan aksiyalar, yangisi birinchi.', LANG),
-    ('instagram', 'Katalog', 'GET', '/instagram/', ANY, 'Instagram postlari', 'Markazning o‘z postlari.', ''),
+    ('instagram', 'Katalog', 'GET', '/instagram/', ANY, 'Instagram postlari', 'Markazning o‘z postlari; `scope=all` da do‘konlarniki ham (ko‘pi bilan 12 ta). Har birida `title`, `cover`, `shop`.', '`scope=all`; `kind=video`; ' + LANG),
     ('mall_comments', 'Fikrlar', 'GET', '/mall/comments/', ANY, 'Markaz haqidagi fikrlar', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
     ('mall_comment_add', 'Fikrlar', 'POST', '/mall/comments/', BUYER, 'Markaz haqida fikr yozish', '`text` (1000 belgigacha), `rating` 1–5 ixtiyoriy (bir marta). 5 so‘rov/daqiqa.', LANG),
     ('shop_comments', 'Fikrlar', 'GET', '/shops/{slug}/comments/', ANY, 'Do‘kon haqidagi fikrlar', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),

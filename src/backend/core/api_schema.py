@@ -173,15 +173,17 @@ for _serializer, _fields in {
     catalog.ItemSerializer: ['name'],
     catalog.PromotionSerializer: ['title'],
     catalog.NewsSerializer: ['title', 'text'],
+    catalog.InstagramPostSerializer: ['title'],
 }.items():
     for _field in _fields:
         extend_schema_field(str)(getattr(_serializer, f'get_{_field}'))
 for _method in (catalog.FloorPhotoSerializer.get_image, catalog.FloorSerializer.get_map_svg,
                 catalog.ShopListSerializer.get_photo, catalog.PromotionSerializer.get_banner,
-                catalog.NewsSerializer.get_image):
+                catalog.NewsSerializer.get_image, catalog.InstagramPostSerializer.get_cover):
     extend_schema_field(_URL)(_method)
 extend_schema_field(FloorRefSerializer)(catalog.ShopListSerializer.get_floor)
 extend_schema_field(NamedShopSerializer)(catalog.PromotionSerializer.get_shop)
+extend_schema_field(NamedShopSerializer(allow_null=True))(catalog.InstagramPostSerializer.get_shop)
 extend_schema_field(NamedShopSerializer)(catalog.ItemDetailSerializer.get_shop)
 extend_schema_field(VideoSerializer(many=True))(catalog.FeedbackMixin.get_videos)
 extend_schema_field(RatingSerializer)(catalog.FeedbackMixin.get_rating)
@@ -243,8 +245,13 @@ doc(catalog_views.ShopDetailView, 'get', 'Katalog', 'Do‘kon sahifasi', 'Mahsul
     catalog.ShopDetailSerializer, errors=[404], parameters=[LANG])
 doc(catalog_views.PromotionListView, 'get', 'Katalog', 'Aksiyalar', 'Faqat hozir amal qilayotganlari, yangisi birinchi.',
     catalog.PromotionSerializer, parameters=[LANG])
-doc(catalog_views.InstagramPostListView, 'get', 'Katalog', 'Instagram postlari', 'Markazning o‘z postlari.',
-    catalog.InstagramPostSerializer(many=True))
+doc(catalog_views.InstagramPostListView, 'get', 'Katalog', 'Instagram postlari',
+    'Sukut bo‘yicha markazning o‘z postlari. `scope=all`: markaz va do‘konlar birga, ko‘pi bilan 12 ta.',
+    catalog.InstagramPostSerializer(many=True), parameters=[
+        LANG,
+        query('scope', '`all`: do‘kon postlari ham', enum=['all']),
+        query('kind', 'Faqat videolar', enum=['video']),
+    ])
 
 doc(auth_views.RegisterView, 'post', 'Hisob', 'Ro‘yxatdan o‘tish',
     'Xaridor hisobi yaratadi. Refresh token httpOnly cookie’da keladi.' + AUTH_LIMIT,

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Savdo markazi API
-  version: 0.12.0
+  version: 0.14.0
   description: |-
     Savdo markazi portali: katalog, hisob, savat va buyurtma. Narxlar butun so‘mda.
 
@@ -1112,8 +1112,35 @@ paths:
   /api/v1/instagram/:
     get:
       operationId: instagram_list
-      description: Markazning o‘z postlari.
+      description: 'Sukut bo‘yicha markazning o‘z postlari. `scope=all`: markaz va
+        do‘konlar birga, ko‘pi bilan 12 ta.'
       summary: Instagram postlari
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - video
+        description: Faqat videolar
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz-cyr
+          - uz-lat
+          default: uz-lat
+        description: Matn tili
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - all
+        description: '`all`: do‘kon postlari ham'
       tags:
       - Katalog
       security:
@@ -2156,6 +2183,7 @@ components:
       - version
     InstagramPost:
       type: object
+      description: Adds a `lang` value to the serializer context (from ?lang=...).
       properties:
         id:
           type: string
@@ -2167,8 +2195,24 @@ components:
           maxLength: 200
         kind:
           $ref: '#/components/schemas/PostKindEnum'
+        title:
+          type: string
+          readOnly: true
+        cover:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        shop:
+          allOf:
+          - $ref: '#/components/schemas/NamedShop'
+          nullable: true
+          readOnly: true
       required:
+      - cover
       - id
+      - shop
+      - title
       - url
     Item:
       type: object

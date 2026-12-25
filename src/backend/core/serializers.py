@@ -112,10 +112,25 @@ class MallSerializer(FeedbackMixin, serializers.ModelSerializer):
         return localized(obj, 'address', self.lang)
 
 
-class InstagramPostSerializer(serializers.ModelSerializer):
+class InstagramPostSerializer(LanguageMixin, serializers.ModelSerializer):
+    title = serializers.SerializerMethodField()
+    cover = serializers.SerializerMethodField()
+    shop = serializers.SerializerMethodField()
+
     class Meta:
         model = InstagramPost
-        fields = ['id', 'url', 'kind']
+        fields = ['id', 'url', 'kind', 'title', 'cover', 'shop']
+
+    def get_title(self, obj):
+        return localized(obj, 'title', self.lang)
+
+    def get_cover(self, obj):
+        return absolute_url(self.context['request'], obj.cover)
+
+    def get_shop(self, obj):
+        if not obj.shop_id:
+            return None  # the mall's own post
+        return {'id': obj.shop_id, 'slug': obj.shop.slug, 'name': localized(obj.shop, 'name', self.lang)}
 
 
 class FloorPhotoSerializer(serializers.ModelSerializer):

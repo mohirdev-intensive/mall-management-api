@@ -129,13 +129,24 @@ class PromotionListView(generics.ListAPIView):
 
 
 class InstagramPostListView(generics.ListAPIView):
-    """GET /api/v1/instagram/ — the mall's own posts and videos (shown on the home page)."""
+    """GET /api/v1/instagram/ — posts and videos for the home page.
+
+    Without parameters: the mall's own. ?scope=all: the mall's and the visible shops', at most 12.
+    ?kind=video: videos only.
+    """
 
     serializer_class = InstagramPostSerializer
     pagination_class = None
 
     def get_queryset(self):
-        return InstagramPost.objects.filter(mall__isnull=False, is_published=True)
+        params = self.request.query_params
+        qs = InstagramPost.objects.filter(is_published=True).select_related('shop')
+        if params.get('kind') == InstagramPost.Kind.VIDEO:
+            qs = qs.filter(kind=InstagramPost.Kind.VIDEO)
+        if params.get('scope') != 'all':
+            return qs.filter(mall__isnull=False)
+        visible_shop = Q(shop__is_active=True, shop__status=Shop.Status.PUBLISHED, shop__floor__is_published=True)
+        return qs.filter(Q(mall__isnull=False) | visible_shop)[:12]
 
 
 class NewsListView(generics.ListAPIView):

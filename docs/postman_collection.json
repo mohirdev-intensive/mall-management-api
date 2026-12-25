@@ -182,7 +182,7 @@
           "request": {
             "method": "GET",
             "url": "{{base_url}}/instagram/",
-            "description": "Markazning o‘z postlari.",
+            "description": "Markazning o‘z postlari; `scope=all` da do‘konlarniki ham (ko‘pi bilan 12 ta). Har birida `title`, `cover`, `shop`.",
             "header": [],
             "auth": {
               "type": "noauth"

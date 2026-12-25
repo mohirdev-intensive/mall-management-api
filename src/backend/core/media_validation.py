@@ -29,3 +29,19 @@ def validate_video_url(value):
     parts = urlsplit(value)
     if parts.scheme != 'https' or parts.netloc.lower() not in VIDEO_HOSTS:
         raise ValidationError('Give an https YouTube or Instagram link.')
+
+
+MAX_COVER_MB = 5
+INSTAGRAM_HOSTS = {'instagram.com', 'www.instagram.com'}
+
+
+def validate_cover_size(file):
+    if not getattr(file, '_committed', False) and file.size > MAX_COVER_MB * 1024 * 1024:
+        raise ValidationError(f'The cover is larger than {MAX_COVER_MB} MB.')
+
+
+def validate_instagram_url(value):
+    """The shop owner types the link and visitors open it, so only https Instagram passes."""
+    parts = urlsplit(value)
+    if parts.scheme != 'https' or parts.netloc.lower() not in INSTAGRAM_HOSTS:
+        raise ValidationError('Give an https Instagram link.')

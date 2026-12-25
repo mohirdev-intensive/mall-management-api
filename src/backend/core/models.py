@@ -8,7 +8,7 @@ from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from .media_validation import validate_video_file, validate_video_url
+from .media_validation import validate_cover_size, validate_instagram_url, validate_video_file, validate_video_url
 from .svg_validation import validate_svg
 
 
@@ -406,8 +406,13 @@ class InstagramPost(UUIDModel):
 
     mall = models.ForeignKey(Mall, on_delete=models.CASCADE, null=True, blank=True, related_name='instagram_posts')
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, null=True, blank=True, related_name='instagram_posts')
-    url = models.URLField()
+    url = models.URLField(validators=[validate_instagram_url])
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.POST)
+    cover = models.ImageField(upload_to='instagram/covers/', blank=True, validators=[validate_cover_size])
+    title_uz_lat = models.CharField(max_length=120, blank=True)
+    title_uz_cyr = models.CharField(max_length=120, blank=True)
+    title_ru = models.CharField(max_length=120, blank=True)
+    title_en = models.CharField(max_length=120, blank=True)
     order = models.PositiveSmallIntegerField(default=0)
     is_published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

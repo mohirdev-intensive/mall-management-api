@@ -11,7 +11,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from core.models import Category, Floor, Item, Mall, Shop
+from core.models import Category, Floor, InstagramPost, Item, Mall, Shop
 
 from ._demo_data import CATEGORIES, FLOORS, SHOPS
 
@@ -98,4 +98,13 @@ class Command(BaseCommand):
                     },
                 )
                 new_items += created
+        # Demo videos without a cover: covers are uploaded in the admin.
+        owners = [{'mall': mall}] + [{'shop': shop} for shop in Shop.objects.filter(slug__startswith='demo-')[:2]]
+        for position, owner in enumerate(owners):
+            uz, ru, en = 'Demo video', 'Демо видео', 'Demo video'
+            InstagramPost.objects.get_or_create(
+                url=f'https://www.instagram.com/reel/demo-{position + 1}/',
+                defaults={**owner, **four('title', uz, ru, en), 'kind': InstagramPost.Kind.VIDEO},
+            )
+
         self.stdout.write(f'Added {new_shops} shops and {new_items} items.')
