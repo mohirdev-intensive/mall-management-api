@@ -173,7 +173,7 @@ async def start_plain(message: Message) -> None:
 
 
 # Where the person types the code they have just received.
-CODE_PAGES = {'code_sent': '/verify', 'reset_code': '/reset?step=code'}
+CODE_PAGES = {'code_sent': '/verify?step=code', 'reset_code': '/reset?step=code'}
 
 
 async def got_contact(message: Message) -> None:

@@ -140,7 +140,7 @@ class DispatchTests(TransactionTestCase):
     def test_verifying_the_phone_leads_to_the_verify_page(self):
         user = Account.objects.create(username='+998901112233', phone='+998901112233')
         calls = self.share_contact_after(f'/start {create_link_code(user).code}')
-        self.assertEqual(calls[-1].reply_markup.inline_keyboard[0][0].url, 'https://mall.example/verify?lang=en')
+        self.assertEqual(calls[-1].reply_markup.inline_keyboard[0][0].url, 'https://mall.example/verify?step=code&lang=en')
 
     def test_group_chats_get_no_answer(self):
         self.assertEqual(self.feed(message('🛒 Cart', chat_type='group')), [])
