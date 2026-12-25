@@ -44,7 +44,7 @@ Ikkala joyda ham javob shakli:
 - `scope` siz javob avvalgidek faqat markaz postlari (eski mijozlar buzilmaydi).
 - `?kind=video`: faqat videolar.
 - Do'kon sahifasida faqat `is_published=True` postlar chiqishini tekshiring
-  (hozir `prefetch_related('instagram_posts')` filtrsiz, nashr qilinmagan post ham ko'rinadi).
+  (2026-12-25 da tuzatildi, 0.13.0; testi `test_catalog_api.py` da).
 
 ### 3. Admin va demo
 

@@ -1,12 +1,11 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. 0.12.0: duties separated, staff link their own Telegram (218 tests). Next: try both roles by hand, then deploy.
+Phase 4 (Build), sprint to 27 December. 0.13.0: demo floor maps, frontend brief, Instagram fix (219 tests). Next: frontend in a separate session (docs/FRONTEND_BRIEF.md), then deploy.
 
 ## Open
 - [ ] Make a non-superuser mall admin and a tenant, try /admin/, /tenant/ and the bot with each; link Telegram on /tenant/telegram/
 - [ ] Upload a real photo and video in /admin/ and check them on the API
 - [ ] Commentary: complaint button and bot notice to the tenant (later)
 - [ ] Instagram post cover and title (docs/BACKEND_BRIEF.md, not built)
-- [ ] Bug: unpublished Instagram posts show on the shop page (noted in BACKEND_BRIEF.md)
 - [ ] Production: reverse proxy serves media/ and accepts 60 MB uploads
 - [ ] Try the new bot in Telegram: all 4 languages, catalog, cart, order
 - [ ] Create the Telegram channel, make the bot its admin, set TELEGRAM_CHANNEL_ID
@@ -31,6 +30,7 @@ Phase 4 (Build), sprint to 27 December. 0.12.0: duties separated, staff link the
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Demo floor maps and upload script; unpublished Instagram posts hidden (0.13.0)
 - [x] Mall admin and tenant duties separated; mall photos and news (0.11.0)
 - [x] Media volume, videos, product endpoint, commentaries (0.10.0)
 - [x] Bot: order accept/cancel, mute, news, daily report, failure alerts (0.9.0)

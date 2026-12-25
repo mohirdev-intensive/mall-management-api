@@ -150,3 +150,19 @@
 - **Muqobil:** Django Group va permissionlarni bazada berish (moslashuvchan, lekin har muhitda sozlash kerak).
 - **Tekshiruv savoli:** Ertaga yangi `Coupon` modeli qo'shilsa, markaz admini uni ko'ra oladimi? Nega?
 - **Holat:** needs review
+
+## 2026-12-25 — Generating SVG maps from a script
+- **Stage / faza:** Stage 4, Phase 4
+- **Qaror / vaziyat:** 5 qavat chizmasi qo'lda emas, `scripts/make_floor_maps.py` bilan chiziladi. Har bosiladigan do'konda `id` bor, u admin'dagi "Zone ID" ga yoziladi. "3D" aslida izometrik proyeksiya (2D vektorlar).
+- **Nega:** Zina, lift va hojatxona hamma qavatda bir joyda turishi kerak; kod buni kafolatlaydi va o'zgartirish bir joyda qilinadi.
+- **Muqobil:** Figma yoki Inkscape'da qo'lda chizish (chiroyliroq detallar, lekin o'zgartirish qiyin).
+- **Tekshiruv savoli:** SVG'dagi `id` va bazadagi `zone_id` mos kelmasa, saytda nima bo'ladi?
+- **Holat:** needs review
+
+## 2026-12-25 — Driving the Django admin from a script
+- **Stage / faza:** Stage 4, Phase 4
+- **Qaror / vaziyat:** `scripts/upload_floor_maps.py` brauzerdek ishlaydi: login, formani o'qish, CSRF token bilan multipart POST.
+- **Nega:** Admin ruxsatlari va SVG tekshiruvi ham sinaladi. Parol kodga yozilmaydi (so'raladi yoki muhit o'zgaruvchisidan olinadi).
+- **Muqobil:** Django management command (qisqaroq va ishonchliroq, lekin admin panelni sinamaydi).
+- **Tekshiruv savoli:** CSRF token nima uchun kerak va script uni qayerdan oldi?
+- **Holat:** needs review

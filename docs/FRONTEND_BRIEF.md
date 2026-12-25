@@ -1,88 +1,195 @@
 # Frontend topshirig'i (alohida sessiya uchun)
 
-Sana: 2026-12-24. Muddat: 2026-12-27. Backend va bot boshqa sessiyada yoziladi.
+Yangilangan: 2026-12-25 (backend 0.13.0). Muddat: 2026-12-27.
+Bu hujjat frontend sessiyasi uchun **kirish nuqtasi**. Kod yozishdan oldin to'liq o'qing.
 
-## Chegara
+| Hujjat | Nima uchun |
+|---|---|
+| `docs/FRONTEND_BRIEF.md` (shu fayl) | qoidalar, sahifalar, oqimlar, xarita, tuzoqlar |
+| `docs/API.md` | har bir endpoint: haqiqiy so'rov va javob misollari |
+| `docs/openapi.yaml` | aniq sxema (TypeScript turlarini shundan oling) |
+| `docs/postman_collection.json` | qo'lda sinash |
+| `docs/PRD.md` | nima uchun va kim uchun |
+| `docs/maps/`, `docs/chizma_talablari.md` | qavat chizmalari va ularning qoidalari |
+
+Hujjat va kod farq qilsa, kod to'g'ri: dasturchiga ayting.
+
+## 1. Chegara
 
 - Faqat `src/frontend/` ichida ishlang. Backend, bot, `docker-compose.yml` ga tegmang.
 - Alohida worktree va branch: `git worktree add ../mall-frontend -b feat/frontend`.
 - `AGENTS.md` qoidalari amal qiladi (jurnal, o'rganish logi, tushuntirish).
 - API yetmasa yoki xato bo'lsa, o'zingiz o'zgartirmang: dasturchiga "backend uchun so'rov" deb yozing.
-- Umumiy fayllarda (`CHANGELOG.md`, `TODOS.md`, `ai-log/`) faqat o'zingizning qatorlaringizni qo'shing, mavjudini o'zgartirmang.
-- Kod yozishdan oldin tushunarsiz joylarni so'rang. Dizaynni boshlashdan oldin manbasini kelishing.
+- Umumiy fayllarda (`CHANGELOG.md`, `TODOS.md`, `ai-log/`) faqat o'zingizning qatorlaringizni qo'shing.
+- Sayt faqat mehmon va xaridor uchun. Markaz admini `/admin/`, ijarachi `/tenant/` (Django) ishlatadi.
 
-## Boshlang'ich nuqta
+## 2. Boshlang'ich nuqta va dizayn
 
-O'chirilgan eski frontend: `/home/ilyos/frontend-backup-2026-12-22.tar.gz` (React + Vite + TypeScript, `node_modules` siz).
-Undan tiklash mumkin, lekin u **eskirgan**: buyurtma kodsiz beriladi va Telegram kodi sahifasi yo'q.
+- Eski frontend: `/home/ilyos/frontend-backup-2026-12-22.tar.gz` (React 19, Vite, TypeScript, react-router,
+  react-zoom-pan-pinch; `node_modules` siz). Ichida `src/frontend/`: sahifalar, `lib/api.ts`, `i18n.ts`, `FloorMap.tsx`.
+- U **eskirgan**: buyurtma kodsiz beriladi, Telegram kodi sahifasi, parol tiklash, fikrlar, videolar, yangiliklar yo'q.
+  Uning `.env.example` faylida `VITE_API_BASE_URL=http://localhost:8000` (`/api/v1` siz): tiklasangiz, shu nomni saqlang.
+- Dizayn: yakuniy variant D, https://www.figma.com/design/pYO1gIj8yiKTB5j2qH5cH2 .
+  **Boshlashdan oldin dasturchidan shu dizayn tasdiqlanganini so'rang.**
+- Moslashuvchanlik majburiy: 360 px telefondan kompyutergacha (PRD F11).
 
-## Backendni ishga tushirish
+## 3. Ishga tushirish
 
-Asosiy loyiha papkasida: `docker compose up -d`, keyin `docker compose exec web python manage.py seed_demo`.
+Asosiy loyiha papkasida (`mall-management-api`):
+
+```bash
+docker compose up -d
+docker compose exec web python manage.py seed_demo
+python3 scripts/upload_floor_maps.py      # 5 ta chizma va Zone ID (mall admin login so'raydi)
+```
+
+Mall admin akkaunti yo'q bo'lsa: `docker compose exec web python manage.py createsuperuser`.
 
 - Swagger: http://localhost:8000/api/v1/docs/
-- Kelishuv hujjati: `docs/openapi.yaml` (29 operatsiya). Misollar: `docs/API.md`.
-- Sayt manzili `http://localhost:5173` (CORS shunga ochiq).
-- `VITE_API_URL=http://localhost:8000/api/v1`. **`127.0.0.1` emas, `localhost`** ishlating, aks holda refresh cookie yuborilmaydi.
-- `VITE_` o'zgaruvchilariga hech qanday kalit yoki parol yozmang.
+- Sayt manzili `http://localhost:5173`. CORS `.env` dagi `DJANGO_CORS_ALLOWED_ORIGINS` ga bog'liq.
+- API manzili: `http://localhost:8000`. **`127.0.0.1` emas, `localhost`**, aks holda refresh cookie yuborilmaydi.
+- `VITE_` o'zgaruvchilari brauzerga chiqadi: ularga kalit yoki parol yozmang.
 
-## Kirish (JWT)
+### Demo ma'lumot faqat test uchun
 
-- `register` va `login` javobida `access` keladi. Uni faqat xotirada saqlang (`localStorage` emas).
+Qaysi qavatda qanday do'kon borligi, qavatlar soni (5), nomlar, kategoriyalar, chizmalar va `zone_id` lar
+**faqat lokal test uchun**. Serverga boshqa ma'lumot kiritiladi. Shuning uchun:
+
+- Qavatlar, kategoriyalar va do'konlarni kodga yozmang: hammasini API'dan oling.
+- Qavat soni, do'kon soni va `zone_id` shakliga (`shop-oziq-01` kabi) tayanmang.
+- Bo'sh qavat, do'konsiz zona, `zone_id` siz do'kon va chizmasiz qavat (`map_svg: null`) holatlarini chizing.
+- API manzili faqat muhit o'zgaruvchisidan olinsin.
+
+## 4. Umumiy qoidalar
+
+- Hamma yo'l `/api/v1/` bilan boshlanadi va `/` bilan tugaydi.
+- Tillar: `?lang=uz-lat|uz-cyr|ru|en` (standart `uz-lat`). Interfeys matnlari 4 tilda saytning o'zida.
+- Xato matnlari inglizcha: saytda o'zingiz tarjima qiling. Shakl: `{"detail": "..."}` yoki `{"maydon": ["..."]}`;
+  checkout'da `detail` ro'yxat bo'lishi ham mumkin.
+- Sahifalangan (`{count, next, previous, results}`, 20 tadan, `?page=`): `shops/`, `promotions/`, `news/`, fikrlar.
+  Qolgan ro'yxatlar (`categories/`, `floors/`, `instagram/`, `orders/`) oddiy massiv.
+- Cheklov (429): auth 10/daqiqa, fikr yozish 5/daqiqa, mehmon jami 300/daqiqa.
+- Narx butun so'mda. `price_type`: `fixed`, `from` ("...dan"), `ask` ("do'kondan so'rang", narx `null`).
+- Rasm, video va chizma manzillari to'liq URL bo'lib keladi. `null` yoki bo'sh massivni ham chizing.
+
+## 5. Kirish (JWT)
+
+- `register` va `login` javobi: `{id, name, phone, email, role, phone_verified, email_verified,
+  telegram_linked, can_buy, access}`. `access` ni faqat xotirada saqlang (`localStorage` emas), 15 daqiqa amal qiladi.
 - So'rov: `Authorization: Bearer <access>`.
-- Refresh token `httpOnly` cookie'da. Auth so'rovlarida `credentials: 'include'`.
-- `POST /auth/refresh/` ga `X-Requested-With` sarlavhasi majburiy. 401 bo'lsa bir marta refresh qilib, so'rovni takrorlang.
-- `can_buy: false` bo'lsa savat yopiq (403): tasdiqlash sahifasiga yo'naltiring.
+- Refresh token `httpOnly` cookie'da (14 kun). `auth/` so'rovlarida `credentials: 'include'`.
+- `POST auth/refresh/` ga `X-Requested-With` sarlavhasi majburiy; javob `{access}`.
+  401 bo'lsa bir marta refresh qilib so'rovni takrorlang. Sahifa ochilganda ham bir marta refresh qiling.
+- Refresh har safar almashadi: bir vaqtda ikkita refresh yubormang (bittasi 401 oladi).
+- `POST auth/logout/`; `GET auth/me/`; `PATCH auth/me/` `{name}`.
+- `can_buy: false` bo'lsa savat, buyurtma va fikr yozish yopiq (403): tasdiqlash sahifasiga yo'naltiring.
 
-## Sahifalar
+## 6. Sahifalar
 
-Bot shu manzillarni ochadi (deep link), ularni o'zgartirmang. Hammasi `?lang=uz-lat|uz-cyr|ru|en` ni qabul qiladi.
+Bot va emaillar shu manzillarni ochadi, ularni o'zgartirmang. Hammasi `?lang=` ni qabul qiladi.
 
 | Manzil | Nima | API |
 |---|---|---|
-| `/` | bosh sahifa: aksiyalar, kategoriyalar, postlar | `promotions/`, `news/`, `categories/`, `instagram/`, `mall/` |
-| `/shops` | ro'yxat, qidiruv, filtr (`?q=&category=&floor=`) | `shops/`, `floors/`, `categories/` |
-| `/shops/:slug` | do'kon, mahsulotlar, savatga qo'shish | `shops/{slug}/`, `cart/items/` |
-| `/register` | ro'yxatdan o'tish va Telegram bilan tasdiqlash | quyida |
-| `/login` | telefon va parol | `auth/login/` |
-| `/reset` | parolni tiklash (Telegram yoki email) | `auth/password/reset/...` |
-| `/cart` | savat, miqdorni o'zgartirish, buyurtma | `cart/`, `cart/checkout/...` |
+| `/` | aksiyalar, yangiliklar, kategoriyalar, markaz ma'lumoti, rasm/video, Instagram | `promotions/`, `news/`, `categories/`, `mall/`, `instagram/` |
+| `/shops` | ro'yxat, qidiruv, filtr (`?q=&category=<slug>&floor=<number>`) | `shops/`, `floors/`, `categories/` |
+| `/shops/:slug` | do'kon, mahsulotlar, fikrlar, savatga qo'shish | `shops/{slug}/`, `shops/{slug}/comments/`, `cart/items/` |
+| `/items/:id` | bitta mahsulot | `items/{id}/`, `items/{id}/comments/` |
+| `/map` | qavat xaritasi (7-bo'lim) | `floors/`, `shops/?floor=` |
+| `/register`, `/login` | ro'yxatdan o'tish, kirish | `auth/...` |
+| `/verify-email?uid=&token=` | emailni tasdiqlash (email havolasi) | `auth/email/verify/confirm/` `{uid, token}` |
+| `/reset` | parolni tiklash: Telegram yoki email | `auth/password/reset/...` |
+| `/reset-password?uid=&token=` | yangi parol (email havolasi) | `auth/password/reset/confirm/` `{uid, token, password}` |
+| `/cart` | savatni tahrirlash va buyurtma | `cart/`, `cart/checkout/...` |
 | `/orders` | buyurtmalar | `orders/`, `orders/{id}/` |
 
-## Ro'yxatdan o'tish oqimi
+Email havolasi sahifasi ochilishi bilan tasdiqlamasin: foydalanuvchi tugmani bossin (AGENTS.md §7).
 
-1. `POST /auth/register/` `{phone, password, email?}`.
-2. `POST /auth/telegram/link/` → `url`. "Botni ochish" tugmasi shu havolani ochadi (15 daqiqa amal qiladi).
-3. Foydalanuvchi botda **Start** bosib, kontaktini yuboradi; bot 6 xonali kod beradi.
-4. Saytda kod kiritiladi: `POST /auth/telegram/verify/` `{code}` (5 daqiqa, 5 urinish).
-5. Telegram'i yo'qlar uchun: `auth/email/verify/request/` va `/verify-email?uid=&token=` sahifasi.
+## 7. Xarita
 
-## Buyurtma oqimi
+- `GET floors/` → `[{id, number, name, description, map_svg, photos}]`. 1-qavat `number: 0`, 5-qavat `number: 4`.
+  Ekranda `name` ni ko'rsating, `number` faqat filtr uchun.
+- `GET shops/?floor=<number>` → har do'konda `slug` va `zone_id` (20 tadan sahifalangan: `next` bo'yicha hammasini oling).
+- SVG'ni `fetch` qiling, DOMPurify bilan tozalab sahifaga qo'ying. `<img>` ichida do'konlar bosilmaydi.
+- `id == zone_id` bo'lgan shakl do'kon: ajratib ko'rsating, bosilganda `/shops/:slug`.
+  Do'koni yo'q `shop-...` shakllari bosilmasin. `zone_id` bo'sh bo'lishi mumkin.
+- **Tuzoq:** raqam yozuvi, eshik va jihozlar do'kon shaklining ustida turadi va bosishni to'sib qo'yadi.
+  Shuning uchun hamma narsani bosilmaydigan qiling, keyin `zone_id` ga mos shakllarga `is-shop` klassini qo'shing:
 
-1. `POST /cart/checkout/code/` → `{channel: "telegram" | "email"}`. Qayta so'rash 60 soniyadan keyin (429).
-2. `POST /cart/checkout/` `{code}`. 400 da `detail` yo matn (kod xato), yo ro'yxat (savatdagi muammolar).
+```css
+.floor-map svg * { pointer-events: none; }
+.floor-map svg .is-shop { pointer-events: auto; cursor: pointer; }
+```
 
-## Parolni Telegram orqali tiklash
+- Shakl va do'kon bog'lanishi faqat `zone_id` ro'yxati bo'yicha: `id` nomidan ma'no chiqarmang.
+- Telefonda zoom va surish: `react-zoom-pan-pinch`. Eski `FloorMap.tsx` ni asos qilib oling.
+- `docs/maps/izometriya.svg` faqat dizayn namunasi, unda bosiladigan `id` yo'q.
+- Yo'nalish (marshrut) ko'rsatish API'da yo'q.
 
-`auth/password/reset/telegram/` `{phone}`, keyin `.../confirm/` `{phone, code, password}`.
-Javob telefon bor-yo'qligini oshkor qilmaydi, sayt ham oshkor qilmasin.
+## 8. Ro'yxatdan o'tish
 
-## Tekshirib oling
+1. `POST auth/register/` `{phone, password, email?, name?}` (telefon `+998901234567`, parol kamida 8 belgi).
+2. `POST auth/telegram/link/` → `{url, expires_at}`. "Botni ochish" tugmasi (15 daqiqa). 503: bot sozlanmagan.
+3. Foydalanuvchi botda **Start** bosib kontaktini yuboradi; bot 6 xonali kod beradi.
+4. `POST auth/telegram/verify/` `{code}` (5 daqiqa, 5 urinish).
+5. Telegram'i yo'qlar: `POST auth/email/verify/request/`, keyin email havolasi. Lokalda xat
+   `docker compose logs web` da chiqadi.
 
-- Narx butun so'mda; `price_type`: `fixed`, `from` ("...dan"), `ask` ("do'kondan so'rang", narx `null`).
-- `shops/`, `promotions/` sahifalangan (`results`), qolgan ro'yxatlar oddiy massiv.
-- Savat do'konlar bo'yicha guruhlangan; qatordagi `problem` ni ko'rsating.
-- Auth so'rovlari daqiqasiga 10 ta: 429 da foydalanuvchiga kutishni ayting.
-- Xato matnlari hozircha inglizcha: saytda o'zingiz tarjima qiling.
+## 9. Savat va buyurtma
 
-## Video va fikrlar (backend 0.10.0, 2026-12-25)
+Faqat tasdiqlangan xaridor (`can_buy`). Foydalanuvchi savatni to'liq tahrirlay oladi.
 
-- `GET items/{id}/` mahsulot sahifasi; `mall/`, `shops/{slug}/` javobida `videos` va `rating` bor. `videos[]`: `file` (MP4, `<video>`) yoki `url` (tashqi havola).
-- Fikrlar: `GET/POST mall/comments/`, `shops/{slug}/comments/`, `items/{id}/comments/`; `PATCH/DELETE comments/{id}/`. To'liq shakl: `docs/openapi.yaml`.
-- Yozish faqat tasdiqlangan foydalanuvchiga; yulduz 400 qaytarsa, `rating` xabarini ko'rsating. Matnni HTML sifatida chiqarmang.
-- Ism: ro'yxatdan o'tishda `name` (ixtiyoriy) yoki `PATCH auth/me/`.
+| Amal | So'rov | Izoh |
+|---|---|---|
+| Ko'rish | `GET cart/` | `{shops: [{shop, lines, subtotal, has_unpriced}], total, has_unpriced}` |
+| Qo'shish | `POST cart/items/` `{item, quantity}` | 201. Miqdorni **qo'shmaydi, o'rniga yozadi** |
+| Miqdor | `PATCH cart/items/{item_id}/` `{quantity}` | 0 bo'lsa o'chadi, ko'pi 999 |
+| O'chirish | `DELETE cart/items/{item_id}/` | yangi savat qaytadi |
 
-## Markaz va do'kon ajratildi (backend 0.11.0, 2026-12-25)
+- Qator: `{id, item_id, name, kind, price_type, unit_price, quantity, line_total, problem}`.
+  `PATCH` va `DELETE` da **`item_id`** ishlatiladi, `id` emas.
+- "Savatga qo'shish" bosilganda mahsulot savatda bo'lsa, yangi miqdor = eski + 1.
+- `problem` bo'sh bo'lmasa (tugagan, do'kon yopilgan), qatorda ko'rsating va o'chirishni taklif qiling.
+- "Savatni tozalash" endpointi yo'q: qatorlar bittadan o'chiriladi.
+- `has_unpriced: true` bo'lsa jami summa to'liq emasligini yozing.
 
-- `is_pinned` va `?pinned=true` olib tashlandi: bosh sahifada `promotions/` ning birinchilarini oling (yangisi birinchi).
-- Yangi: `GET news/` (markaz yangiliklari), `mall/` javobida `photos[]`.
+Buyurtma:
+
+1. `POST cart/checkout/code/` → `{channel: "telegram" | "email"}`. Qayta so'rash 60 soniyadan keyin (429).
+2. `POST cart/checkout/` `{code}` → 201, do'konlar soniga qarab bir nechta buyurtma. Savat bo'shaydi.
+   Bitta qator yaroqsiz bo'lsa 400 va hech qaysi buyurtma yaratilmaydi. To'lov yo'q.
+- Holatlar: `new`, `accepted`, `ready`, `done`, `cancelled`. Xaridor buyurtmani o'zgartira olmaydi.
+
+## 10. Parolni tiklash
+
+- Telegram: `auth/password/reset/telegram/` `{phone}`, keyin `.../telegram/confirm/` `{phone, code, password}`.
+- Email: `auth/password/reset/` `{email}`, keyin `/reset-password` sahifasi.
+- Javob telefon yoki email bor-yo'qligini oshkor qilmaydi, sayt ham oshkor qilmasin.
+
+## 11. Videolar, fikrlar, yangiliklar
+
+- `mall/`, `shops/{slug}/`, `items/{id}/` javobida `videos[]` va `rating: {average, count}`.
+  Video: `file` (MP4, `<video>`) yoki `url` (tashqi havola).
+- Fikrlar: `GET/POST mall/comments/`, `shops/{slug}/comments/`, `items/{id}/comments/`
+  `{text, rating?}` (matn 1000 belgigacha, yulduz 1–5); `PATCH/DELETE comments/{id}/` faqat o'ziniki (`is_mine`).
+- Do'kon va mahsulotga yulduz faqat tugagan buyurtmasi borlarga: 400 dagi `rating` xabarini ko'rsating.
+- Do'kon javobi `reply`, xaridor belgisi `is_buyer`. Matnni hech qachon HTML sifatida chiqarmang.
+- `shops/{slug}/` dagi `instagram_posts` da faqat nashr qilingan postlar (0.13.0 da tuzatildi).
+- `instagram/`: faqat markaz postlari `{id, url, kind}`. Muqova va sarlavha backendda **hali yo'q**
+  (`docs/BACKEND_BRIEF.md`): havolali oddiy karta chizing.
+
+## 12. Ish tartibi (2 kun)
+
+1. Skelet, API klient, til, auth (register, Telegram, login, refresh).
+2. `/shops`, `/shops/:slug`, `/items/:id`.
+3. `/cart`, checkout, `/orders`.
+4. `/map`.
+5. `/` bosh sahifa, fikrlar, parol tiklash, email sahifalari.
+6. Netlify'ga deploy (`docs/DEPLOY.md`; dasturchi ruxsatisiz deploy qilmang).
+
+Har bosqich tayyor bo'lishi uchun: `npm run build` xatosiz, brauzerda lokal API bilan bosib ko'rilgan,
+360 px da buzilmagan, 4 tilda ochiladi, yuklanish va xato holati bor.
+
+## 13. Ma'lum kamchiliklar
+
+- Demo do'konlar qavat mazmuniga mos emas; 2-, 4- va 5-qavatda do'kon yo'q (test ma'lumoti, 3-bo'lim).
+- Production'da `media/` hali berilmaydi (`docs/DEPLOY.md`): chizma va rasmlar serverda ochilmaydi.

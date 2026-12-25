@@ -2,6 +2,19 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-25 — Demo floor maps and hidden Instagram posts (0.13.0)
+Source: Ilyos, 2026-12-25
+
+### Added
+- Five demo floor maps and an isometric view in `docs/maps/`, drawn by `scripts/make_floor_maps.py`. Test data only; the server gets its own.
+- `scripts/upload_floor_maps.py`: uploads the maps through `/admin/` of a local server and fills the shops' Zone ID.
+
+### Changed
+- `docs/FRONTEND_BRIEF.md` rewritten as the starting document for the frontend.
+
+### Fixed
+- Unpublished Instagram posts no longer show on the shop page.
+
 ## 2026-12-25 — Tenants and admins link their own Telegram (0.12.0)
 Source: Ilyos, 2026-12-25
 
