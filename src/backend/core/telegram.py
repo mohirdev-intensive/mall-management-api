@@ -69,7 +69,7 @@ def reset_contact(telegram_id, contact_user_id, contact_phone):
     if contact_user_id != telegram_id:
         return 'contact_not_yours', None
     waiting.update(reset_until=None)
-    phone = normalize_phone(contact_phone if contact_phone.startswith('+') else f'+{contact_phone}')
+    phone = contact_number(contact_phone)
     user = User.objects.filter(phone=phone, role=User.Role.CUSTOMER, is_active=True).first() if phone else None
     if user is None:
         return 'reset_no_account', None
@@ -90,6 +90,11 @@ def apply_bot_reset(user, telegram_id):
     user.save(update_fields=['email', 'email_verified', 'phone_verified', 'telegram_id'])
 
 
+def contact_number(raw):
+    """A shared contact's number. Telegram often sends it without the leading +."""
+    return normalize_phone(raw if raw.startswith(('+', '00')) else f'+{raw}')
+
+
 def confirm_contact(telegram_id, contact_user_id, contact_phone):
     """The user shared their contact. Returns (ok, message_key, code).
 
@@ -107,7 +112,7 @@ def confirm_contact(telegram_id, contact_user_id, contact_phone):
     if link is None:
         return False, 'no_pending_link', None
     user = link.user
-    if normalize_phone(contact_phone) != user.phone:
+    if contact_number(contact_phone) != user.phone:
         return False, 'phone_mismatch', None
     if User.objects.filter(telegram_id=telegram_id).exclude(pk=user.pk).exists():
         return False, 'telegram_already_used', None
