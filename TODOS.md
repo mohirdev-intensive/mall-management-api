@@ -1,11 +1,12 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. 0.13.0: demo floor maps, frontend brief, Instagram fix (219 tests). Next: frontend in a separate session (docs/FRONTEND_BRIEF.md), then deploy.
+Phase 4 (Build), sprint to 27 December. 0.14.0: admin 2FA, Instagram cover and title, admin guide. Next: B1-B4 in docs/BACKEND_BRIEF.md, media/ and SMTP for production, review, deploy.
 
 ## Open
+- [ ] Enrol your own admin account in 2FA and try /admin/ and /tenant/ in the browser
+- [ ] settings.py does not read SMTP host, user and password: production mail needs it
 - [ ] Make a non-superuser mall admin and a tenant, try /admin/, /tenant/ and the bot with each; link Telegram on /tenant/telegram/
 - [ ] Upload a real photo and video in /admin/ and check them on the API
 - [ ] Commentary: complaint button and bot notice to the tenant (later)
-- [ ] Instagram post cover and title (docs/BACKEND_BRIEF.md, not built)
 - [ ] Production: reverse proxy serves media/ and accepts 60 MB uploads
 - [ ] Try the new bot in Telegram: all 4 languages, catalog, cart, order
 - [ ] Create the Telegram channel, make the bot its admin, set TELEGRAM_CHANNEL_ID
@@ -21,7 +22,6 @@ Phase 4 (Build), sprint to 27 December. 0.13.0: demo floor maps, frontend brief,
 - [ ] Stakeholder: confirm that all 4 languages are mandatory for content (#20; developer decided 2026-12-22)
 - [ ] Stakeholder: confirm in writing the answers of 2026-12-22 (#5–#9, #13, #20, #23); #24 answered: the mall does not hide promotions
 - [ ] Floor plans: check against docs/chizma_talablari.md before import; add zone_id check on upload (Stage 4)
-- [ ] 2FA (TOTP) for the mall admin panel /admin/ (#22, decided 2026-12-22): build after the design, about 1 day
 - [ ] Developer: fit Stage 5b (marketplace: cart, orders) into the 6-day plan. Bot is minimal, 2FA after 27 December. Stage 5b still needs a cut or an extended date (#12)
 
 ## Phases
@@ -30,6 +30,7 @@ Phase 4 (Build), sprint to 27 December. 0.13.0: demo floor maps, frontend brief,
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Admin 2FA, Instagram cover and title, admin guide (0.14.0)
 - [x] Demo floor maps and upload script; unpublished Instagram posts hidden (0.13.0)
 - [x] Mall admin and tenant duties separated; mall photos and news (0.11.0)
 - [x] Media volume, videos, product endpoint, commentaries (0.10.0)

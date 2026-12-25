@@ -80,7 +80,7 @@ python3 scripts/api_docs.py                          # barcha endpoint'larni sin
 API hujjati: [docs/API.md](docs/API.md), Postman collection: `docs/postman_collection.json`.
 Swagger (interaktiv): http://localhost:8000/api/v1/docs/, OpenAPI fayli: `docs/openapi.yaml`.
 
-Admin foydalanuvchi: `docker compose exec web python manage.py createsuperuser`, keyin http://localhost:8000/admin/.
+Admin foydalanuvchi: `docker compose exec web python manage.py createsuperuser`, keyin http://localhost:8000/admin/. Birinchi kirishda authenticator ilovasi uchun QR kod chiqadi (2FA). Rollar va funksiyalar: [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md).
 
 ## Talab qilingan sirlar
 

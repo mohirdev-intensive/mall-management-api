@@ -45,6 +45,9 @@ Not run on a real server yet.
 
 Each tenant or mall admin links their own: log in, open `/tenant/telegram/` or `/admin/telegram/`, press the link button, press Start in the bot, type the 6-digit code into the page. Only the superuser can edit the `telegram id` field.
 
+## Admin two-factor login
+On unless `DJANGO_ADMIN_2FA=0`. Right after deploy the superuser signs in to `/admin/` and scans the QR code; each new staff account does the same at once. Lost phone: `docker compose exec web python manage.py reset_2fa <username>`. The server clock must be correct (NTP).
+
 ## Uploaded files
 Floor maps, photos, banners and videos are stored in the `media` Docker volume (`/app/src/backend/media` in `web`).
 - Back it up together with the database. `docker compose down -v` deletes it.

@@ -1,7 +1,14 @@
-# Backend topshirig'i: Instagram videolari (alohida sessiya uchun)
+# Backend topshirig'i: D dizayni uchun o'zgarishlar (alohida sessiya uchun)
 
-Sana: 2026-12-25. Sabab: yakuniy dizayn D dagi video bloklari uchun API yetarli emas.
+Sana: 2026-12-25. Sabab: yakuniy dizayn D uchun API yetarli emas.
 Dizayn: https://www.figma.com/design/pYO1gIj8yiKTB5j2qH5cH2 (dasturchi hali tasdiqlamagan).
+
+Ikki qism: A — Instagram videolari, B — dizayn uchun yana 4 ta o'zgarish (dasturchi 2026-12-25 da tasdiqladi).
+Tavsiya etilgan tartib: B1, B2, A, B3, B4.
+
+# A. Instagram videolari
+
+> **Bajarildi (0.14.0, 2026-12-25).** Frontend uchun tavsif: `docs/FRONTEND_BRIEF.md`, 11-bo'lim. B qismi hali qilinmagan.
 
 ## Hozir nima bor
 
@@ -66,3 +73,43 @@ Ikkala joyda ham javob shakli:
 
 Video o'zi boshlanmaydi: muqova va ▶ tugmasi, bosilganda Instagram ochiladi.
 `cover` `null` bo'lsa neytral fon ko'rsatiladi.
+
+# B. Dizayn uchun boshqa o'zgarishlar
+
+Har biri alohida kichik qadam: test, keyin hujjatlar (A qismidagi 5-band), keyin commit.
+Hammasi qo'shimcha: mavjud maydonlar o'zgarmaydi, eski mijozlar buzilmaydi.
+
+## B1. Mahsulot rasmi
+
+- `Item.image`: `ImageField(upload_to='items/', blank=True)`, hajmi cheklangan (taklif: 5 MB). Yangi migration.
+- `/admin/` va `/tenant/` mahsulot formasida yuklash. Do'kon egasi faqat o'z mahsulotiga.
+- Javoblarga `image` (to'liq manzil yoki `null`):
+  - `shops/{slug}/` → `items[]` va `items/{id}/` (ikkalasi `ItemSerializer` dan);
+  - savat qatori (`_line_json`);
+  - buyurtma qatori (`_order_json`), shu bilan birga `item_id`.
+- Buyurtma qatorida rasm mahsulotning **hozirgi** rasmi (nom va narxdan farqli, nusxalanmaydi).
+  Mahsulot o'chirilgan bo'lsa `item_id` va `image` `null`.
+- `seed_demo`: bir qismi rasmli, bir qismi rasmsiz.
+- Testlar: uch javobda ham `image`; rasmsiz va o'chirilgan mahsulot; katta yoki rasm bo'lmagan fayl rad etiladi.
+
+## B2. `shops/` uchun `page_size`
+
+- Faqat `GET /api/v1/shops/` ga: `?page_size=`, sukut 20, ko'pi bilan 100.
+- Xarita `?floor=…&page_size=100` bilan bitta so'rovda qavatni oladi. 100 dan ko'p bo'lsa `next` bo'yicha davom etadi.
+- Testlar: sukut 20 ta; `page_size` ishlaydi; 100 dan katta qiymat 100 ga tushadi.
+
+## B3. Tanlangan do'konlar
+
+- `Shop.is_featured`: `BooleanField(default=False)`. Yangi migration.
+- Faqat `/admin/` da o'zgaradi. Do'kon egasi `/tenant/` da o'zini tanlangan qila olmaydi.
+- `GET /api/v1/shops/?featured=true`; ro'yxat javobiga `is_featured`. Yopiq do'konlar baribir chiqmaydi.
+- Testlar: filtr; tenant formasida maydon yo'q.
+
+## B4. Buyurtmada do'kon manzili
+
+- `_order_json` dagi `shop`: `{id, name, slug, floor: {id, number, name}, zone_id}`.
+  `floor` shakli `shops/` javobidagi bilan bir xil, `?lang=` bo'yicha.
+- Do'kon saytda ko'rinmasa (nofaol, qoralama yoki qavati yopiq) `slug`, `floor`, `zone_id` `null`,
+  chunki havola 404 beradi. `id` va `name` qoladi.
+- `orders/` ro'yxatida ortiqcha so'rov bo'lmasin: `select_related('shop__floor')`.
+- Testlar: ko'rinadigan va yopiq do'kon; boshqa foydalanuvchi buyurtmani ko'rmaydi (mavjud test).

@@ -1,6 +1,6 @@
 # Frontend topshirig'i (alohida sessiya uchun)
 
-Yangilangan: 2026-12-25 (backend 0.13.0). Muddat: 2026-12-27.
+Yangilangan: 2026-12-25 (backend 0.14.0). Muddat: 2026-12-27.
 Bu hujjat frontend sessiyasi uchun **kirish nuqtasi**. Kod yozishdan oldin to'liq o'qing.
 
 | Hujjat | Nima uchun |
@@ -21,7 +21,8 @@ Hujjat va kod farq qilsa, kod to'g'ri: dasturchiga ayting.
 - `AGENTS.md` qoidalari amal qiladi (jurnal, o'rganish logi, tushuntirish).
 - API yetmasa yoki xato bo'lsa, o'zingiz o'zgartirmang: dasturchiga "backend uchun so'rov" deb yozing.
 - Umumiy fayllarda (`CHANGELOG.md`, `TODOS.md`, `ai-log/`) faqat o'zingizning qatorlaringizni qo'shing.
-- Sayt faqat mehmon va xaridor uchun. Markaz admini `/admin/`, ijarachi `/tenant/` (Django) ishlatadi.
+- Sayt faqat mehmon va xaridor uchun. Markaz admini `/admin/`, ijarachi `/tenant/` (Django) ishlatadi. Ularga kirishda 0.14.0 dan 2FA bor
+  (`docs/ADMIN_GUIDE.md`); saytdagi xaridor API'siga ta'sir qilmaydi, frontendda o'zgarish kerak emas.
 
 ## 2. Boshlang'ich nuqta va dizayn
 
@@ -90,7 +91,7 @@ Bot va emaillar shu manzillarni ochadi, ularni o'zgartirmang. Hammasi `?lang=` n
 
 | Manzil | Nima | API |
 |---|---|---|
-| `/` | aksiyalar, yangiliklar, kategoriyalar, markaz ma'lumoti, rasm/video, Instagram | `promotions/`, `news/`, `categories/`, `mall/`, `instagram/` |
+| `/` | aksiyalar, yangiliklar, kategoriyalar, markaz ma'lumoti, rasm/video, Instagram | `promotions/`, `news/`, `categories/`, `mall/`, `instagram/?scope=all` |
 | `/shops` | ro'yxat, qidiruv, filtr (`?q=&category=<slug>&floor=<number>`) | `shops/`, `floors/`, `categories/` |
 | `/shops/:slug` | do'kon, mahsulotlar, fikrlar, savatga qo'shish | `shops/{slug}/`, `shops/{slug}/comments/`, `cart/items/` |
 | `/items/:id` | bitta mahsulot | `items/{id}/`, `items/{id}/comments/` |
@@ -174,8 +175,17 @@ Buyurtma:
 - Do'kon va mahsulotga yulduz faqat tugagan buyurtmasi borlarga: 400 dagi `rating` xabarini ko'rsating.
 - Do'kon javobi `reply`, xaridor belgisi `is_buyer`. Matnni hech qachon HTML sifatida chiqarmang.
 - `shops/{slug}/` dagi `instagram_posts` da faqat nashr qilingan postlar (0.13.0 da tuzatildi).
-- `instagram/`: faqat markaz postlari `{id, url, kind}`. Muqova va sarlavha backendda **hali yo'q**
-  (`docs/BACKEND_BRIEF.md`): havolali oddiy karta chizing.
+
+### Instagram (0.14.0)
+
+- Post shakli (`instagram/` va `shops/{slug}/` dagi `instagram_posts`):
+  `{id, url, kind: "post"|"video", title, cover, shop}`.
+- `title` `?lang=` bo'yicha, bo'sh bo'lsa uz-lat, u ham yo'q bo'lsa `""`: bo'sh sarlavhani chizmang.
+- `cover`: to'liq manzil yoki `null` (`null` bo'lsa neytral fon). `shop`: `{id, slug, name}`, markaz posti uchun `null`.
+- `instagram/`: sukut bo'yicha markaz postlari. Bosh sahifa uchun `instagram/?scope=all&kind=video`
+  (markaz va do'konlar birga, ko'pi bilan 12 ta).
+- Video o'zi boshlanmaydi: muqova va ▶ tugmasi, bosilganda `url` yangi oynada (`rel="noopener"`).
+- Demo videolarda muqova yo'q va havolalar haqiqiy emas (`seed_demo`).
 
 ## 12. Ish tartibi (2 kun)
 

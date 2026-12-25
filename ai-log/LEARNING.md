@@ -166,3 +166,11 @@
 - **Muqobil:** Django management command (qisqaroq va ishonchliroq, lekin admin panelni sinamaydi).
 - **Tekshiruv savoli:** CSRF token nima uchun kerak va script uni qayerdan oldi?
 - **Holat:** needs review
+
+## 2026-12-25 — Two-factor login with TOTP (django-otp)
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** `/admin/` va `/tenant/` ga parol + authenticator ilovasi kodi.
+- **Nega:** Server va telefon bitta sirli kalitni biladi; kod shu kalit va joriy vaqtdan (30 soniya) hisoblanadi, shuning uchun internet yoki SMS kerak emas.
+- **Muqobil:** Telegram orqali kod (bot ishlamasa admin kira olmay qoladi).
+- **Tekshiruv savoli:** Nega telefon vaqti noto'g'ri bo'lsa kod o'tmaydi?
+- **Holat:** needs review

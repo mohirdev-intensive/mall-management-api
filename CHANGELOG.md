@@ -2,6 +2,19 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-25 — Two-factor admin login and Instagram covers (0.14.0)
+Source: Ilyos, 2026-12-25
+
+### Added
+- `/admin/` and `/tenant/` ask for a code from an authenticator app after the password (django-otp). On by default; `DJANGO_ADMIN_2FA=0` turns it off. `manage.py reset_2fa <username>` for a lost phone.
+- Instagram posts have a cover image and a title in 4 languages; the API also returns the shop.
+- `GET /api/v1/instagram/?scope=all` (mall and shop posts, at most 12) and `?kind=video`.
+- `docs/ADMIN_GUIDE.md`: what each admin role does and how.
+
+### Changed
+- Instagram links must be https Instagram addresses.
+- `scripts/upload_floor_maps.py` asks for the 2FA code.
+
 ## 2026-12-25 — Demo floor maps and hidden Instagram posts (0.13.0)
 Source: Ilyos, 2026-12-25
 
