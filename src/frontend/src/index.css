@@ -250,3 +250,6 @@ body:has(.player[open]) { overflow: hidden; }
   .carousel-btn.prev { left: -6px; }
   .carousel-btn.next { right: -6px; }
 }
+
+.bot-reset { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; margin-bottom: 1rem; }
+.bot-reset p { margin: 0; }

@@ -39,7 +39,8 @@ export function LangProvider({ children }: { children: ReactNode }) {
     (error: unknown) => {
       if (error instanceof ApiError) {
         if (!error.errors.length) return t('error')
-        return error.errors.map((e) => translateServer(t, e.message, e.field)).join(' ')
+        // Two server messages can translate to the same sentence, so repeats are dropped.
+        return [...new Set(error.errors.map((e) => translateServer(t, e.message, e.field)))].join(' ')
       }
       return error instanceof TypeError ? t('e_network') : t('error')
     },

@@ -6,6 +6,10 @@ import { useLang } from '../lib/lang'
 import { CodeField, Field, Form, PhoneField } from '../components/Form'
 import { Loading } from '../components/ui'
 
+// Opens the bot, which sends a password reset code after the visitor shares their contact.
+const BOT_NAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME
+const BOT_RESET_URL = BOT_NAME ? `https://t.me/${encodeURIComponent(BOT_NAME)}?start=reset` : null
+
 // Where to go back after login. Only a path inside this site is accepted.
 function useReturnPath() {
   const from = (useLocation().state as { from?: string } | null)?.from
@@ -27,6 +31,7 @@ export function LoginPage() {
         <Field label={t('password')} type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Form>
       <p><Link to="/reset">{t('forgot')}</Link></p>
+      {BOT_RESET_URL && <p><a href={BOT_RESET_URL} target="_blank" rel="noopener noreferrer">{t('resetViaBot')} ↗</a></p>}
       <p>{t('noAccount')} <Link to="/register" state={{ from: back }}>{t('register')}</Link></p>
     </div>
   )
@@ -59,12 +64,16 @@ export function VerifyPage() {
   const { user, ready, setUser, reloadUser } = useAuth()
   const back = useReturnPath()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [params] = useSearchParams()
+  // ?step=code: the visitor already has a code from the bot, so the field is open at once.
+  const hasCode = params.get('step') === 'code'
   const [bot, setBot] = useState<string | null>(null)
   const [code, setCode] = useState('')
   const [sent, setSent] = useState(false)
 
   if (!ready) return <Loading />
-  if (!user) return <Navigate to="/login" state={{ from: '/verify' }} replace />
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />
 
   if (user.can_buy && user.phone_verified) {
     return (
@@ -82,19 +91,22 @@ export function VerifyPage() {
       {user.can_buy && <p className="notice notice-ok">{t('verified')} <Link to={back}>OK →</Link></p>}
 
       <h2>{t('byTelegram')}</h2>
-      {!bot ? (
-        <Form submit={t('byTelegram')} onSubmit={async () => setBot((await api<{ url: string }>('auth/telegram/link/', { method: 'POST' })).url)} />
-      ) : (
+      {bot && (
         <>
           <p>{t('botSteps')}</p>
           {bot.startsWith('https://') && <a className="btn btn-ghost" href={bot} target="_blank" rel="noopener noreferrer">{t('openBot')} ↗</a>}
-          <Form submit={t('confirm')} onSubmit={async () => {
-            await api('auth/telegram/verify/', { method: 'POST', body: { code } })
-            await reloadUser()
-          }}>
-            <CodeField label={t('code')} value={code} onChange={setCode} />
-          </Form>
         </>
+      )}
+      {(bot || hasCode) && (
+        <Form key="code" submit={t('confirm')} onSubmit={async () => {
+          await api('auth/telegram/verify/', { method: 'POST', body: { code } })
+          await reloadUser()
+        }}>
+          <CodeField label={t('code')} value={code} onChange={setCode} />
+        </Form>
+      )}
+      {!bot && (
+        <Form key="link" submit={t('byTelegram')} onSubmit={async () => setBot((await api<{ url: string }>('auth/telegram/link/', { method: 'POST' })).url)} />
       )}
 
       {!user.can_buy && (
@@ -149,6 +161,10 @@ export function VerifyEmailPage() {
 
 export function ResetPage() {
   const { t } = useLang()
+  const { user, logout } = useAuth()
+  const [params, setParams] = useSearchParams()
+  // The bot's message links to ?step=code.
+  const hasCode = params.get('step') === 'code'
   const [way, setWay] = useState<'telegram' | 'email'>('telegram')
   const [phone, setPhone] = useState('+998')
   const [email, setEmail] = useState('')
@@ -159,45 +175,62 @@ export function ResetPage() {
     setWay(next)
     setStep('ask')
   }
+  const showCodeForm = () =>
+    setParams((old) => {
+      old.set('step', 'code')
+      return old
+    }, { replace: true })
+
+  // Only confirm/ is called here: asking for a new code would cancel the one from the bot.
+  const confirm = async () => {
+    await api('auth/password/reset/telegram/confirm/', { method: 'POST', body: { phone, code, password } })
+    setStep('done')
+    // The server ended the sessions; a signed-in visitor is signed out here too.
+    if (user) await logout().catch(() => undefined)
+  }
 
   return (
     <div className="auth card">
       <h1>{t('resetTitle')}</h1>
-      <div className="chips">
-        <button type="button" className={`chip ${way === 'telegram' ? 'active' : ''}`} onClick={() => choose('telegram')}>{t('byTelegram')}</button>
-        <button type="button" className={`chip ${way === 'email' ? 'active' : ''}`} onClick={() => choose('email')}>{t('byEmail')}</button>
-      </div>
-      {step === 'done' && <p className="notice notice-ok">{t('passwordChanged')} <Link to="/login">{t('login')} →</Link></p>}
-      {step === 'ask' && way === 'telegram' && (
-        <Form key="ask-phone" submit={t('getCode')} onSubmit={async () => {
-          await api('auth/password/reset/telegram/', { method: 'POST', body: { phone } })
-          setStep('sent')
-        }}>
-          <PhoneField label={t('phone')} value={phone} onChange={setPhone} />
-        </Form>
-      )}
-      {step === 'ask' && way === 'email' && (
-        <Form key="ask-email" submit={t('sendLetter')} onSubmit={async () => {
-          await api('auth/password/reset/', { method: 'POST', body: { email } })
-          setStep('sent')
-        }}>
-          <Field label={t('email')} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        </Form>
-      )}
-      {step === 'sent' && way === 'email' && <p className="notice notice-ok">{t('resetSentEmail')}</p>}
-      {step === 'sent' && way === 'telegram' && (
+      {step === 'done' ? (
+        <p className="notice notice-ok">{t('passwordChanged')} {t('otherSessionsEnded')} <Link to="/login">{t('login')} →</Link></p>
+      ) : (
         <>
-          <p className="notice notice-ok">{t('resetSentPhone')}</p>
-          <Form key="confirm" submit={t('save')} onSubmit={async () => {
-            await api('auth/password/reset/telegram/confirm/', { method: 'POST', body: { phone, code, password } })
-            setStep('done')
-          }}>
-            <CodeField label={t('code')} value={code} onChange={setCode} />
-            <Field label={t('newPassword')} type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </Form>
+          <div className="chips">
+            <button type="button" className={`chip ${way === 'telegram' ? 'active' : ''}`} onClick={() => choose('telegram')}>{t('byTelegram')}</button>
+            <button type="button" className={`chip ${way === 'email' ? 'active' : ''}`} onClick={() => choose('email')}>{t('byEmail')}</button>
+          </div>
+          {way === 'telegram' && (
+            <>
+              {BOT_RESET_URL && (
+                <div className="bot-reset">
+                  <p>{t('resetBotSteps')}</p>
+                  <a className="btn" href={BOT_RESET_URL} target="_blank" rel="noopener noreferrer">{t('openBot')} ↗</a>
+                </div>
+              )}
+              {hasCode ? (
+                <Form key="confirm" submit={t('save')} onSubmit={confirm}>
+                  <PhoneField label={t('phone')} value={phone} onChange={setPhone} />
+                  <CodeField label={t('code')} value={code} onChange={setCode} />
+                  <Field label={`${t('newPassword')} (${t('passwordHint')})`} type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                </Form>
+              ) : (
+                <button type="button" className="btn btn-ghost" onClick={showCodeForm}>{t('haveCode')}</button>
+              )}
+            </>
+          )}
+          {way === 'email' && step === 'ask' && (
+            <Form key="ask-email" submit={t('sendLetter')} onSubmit={async () => {
+              await api('auth/password/reset/', { method: 'POST', body: { email } })
+              setStep('sent')
+            }}>
+              <Field label={t('email')} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </Form>
+          )}
+          {way === 'email' && step === 'sent' && <p className="notice notice-ok">{t('resetSentEmail')}</p>}
+          <p><Link to="/login">← {t('login')}</Link></p>
         </>
       )}
-      <p><Link to="/login">← {t('login')}</Link></p>
     </div>
   )
 }
