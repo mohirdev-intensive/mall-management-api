@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.utils import timezone
 from rest_framework import generics, filters
 from rest_framework.exceptions import NotFound, ValidationError
@@ -111,7 +111,10 @@ class ShopDetailView(generics.RetrieveAPIView):
         return (
             Shop.objects.filter(is_active=True, status=Shop.Status.PUBLISHED, floor__is_published=True)
             .select_related('floor', 'category')
-            .prefetch_related('photos', 'items', 'instagram_posts')
+            .prefetch_related(
+                'photos', 'items',
+                Prefetch('instagram_posts', queryset=InstagramPost.objects.filter(is_published=True)),
+            )
         )
 
 
