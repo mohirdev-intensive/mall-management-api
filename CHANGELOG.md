@@ -2,6 +2,15 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-26 — Featured shops and the shop's floor on the website (0.21.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- Home page shows the mall's chosen shops; with none chosen, the first shops under "Shops".
+- The order page shows the shop's floor and a link to it on the map.
+- Instagram posts and videos play in a window on the site; nothing is loaded from Instagram before a tap.
+- Videos and photos in a row show 4 at a time (fewer on phones) and move one by one with arrows or a swipe.
+
 ## 2026-12-26 — Password reset through the bot on the website (0.20.0)
 Source: Ilyos, 2026-12-26
 

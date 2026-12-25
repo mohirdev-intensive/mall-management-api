@@ -2,10 +2,10 @@
 
 <p align="center">
   Onlayn portal: xaridor savdo markazidagi do'konni topadi, ijarachi o'z do'konini o'zi yuritadi.<br>
-  <sub>Versiya 0.20.0 · Django · React · PostgreSQL · aiogram</sub>
+  <sub>Versiya 0.21.0 · Django · React · PostgreSQL · aiogram</sub>
 </p>
 
-<p align="center"><b>Holat:</b> 0.20.0: backend API, Telegram bot va sayt lokal kompyuterda ishlaydi. Hali serverga chiqarilmagan, jonli havola 1.0.0 dan keyin.</p>
+<p align="center"><b>Holat:</b> 0.21.0: backend API, Telegram bot va sayt lokal kompyuterda ishlaydi. Hali serverga chiqarilmagan, jonli havola 1.0.0 dan keyin.</p>
 
 ---
 

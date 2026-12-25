@@ -32,7 +32,7 @@ export const TEXTS = {
   allFloors: ['Barcha qavatlar', 'Барча қаватлар', 'Все этажи', 'All floors'],
   whereToday: ['Bugun qayerga boramiz?', 'Бугун қаерга борамиз?', 'Куда пойдём сегодня?', 'Where to today?'],
   seeOnMap: ['Xaritada ko‘rish', 'Харитада кўриш', 'Показать на карте', 'Show on map'],
-  featured: ['Do‘konlar', 'Дўконлар', 'Магазины', 'Shops'],
+  featured: ['Tanlangan do‘konlar', 'Танланган дўконлар', 'Избранные магазины', 'Featured shops'],
   promo: ['Aksiya', 'Акция', 'Акция', 'Promotion'],
   seePromo: ['Aksiyani ko‘rish', 'Акцияни кўриш', 'Смотреть акцию', 'See the offer'],
   until: ['{date}gacha', '{date}гача', 'до {date}', 'until {date}'],

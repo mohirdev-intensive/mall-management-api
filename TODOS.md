@@ -1,13 +1,13 @@
 ## Now
-Phase 4 -> 5. 0.20.0 is committed on feat/frontend, not pushed; 258 backend tests pass, website builds.
-Next (new session): deploy, starting with "Before the first deploy" in docs/DEPLOY.md.
+Phase 4 -> 5. 0.21.0 is pushed on feat/frontend, not merged; 258 backend tests pass, website builds.
+Next: demo data, click through on a real phone, then deploy ("Before the first deploy" in docs/DEPLOY.md).
 
 ## Open
 - [ ] Deploy: follow "Before the first deploy" in docs/DEPLOY.md
 - [ ] End other sessions after an e-mail password reset too
 - [ ] Two shops on one floor must not share a zone_id
 - [ ] Independent review of the bot password reset (auth code) before deploy (/code-review)
-- [ ] Website: featured shops (`?featured=true`) and the shop floor on the order page
+- [ ] Mark featured shops in /admin/ (the home page shows the first shops until then)
 - [ ] Send one real mail to your own address and check that it arrives (SMTP is set in .env)
 - [ ] Try the new-comment notice and the complaint button with a real bot
 - [ ] Website: check every page in 4 languages with its loading and error states
@@ -41,6 +41,7 @@ Next (new session): deploy, starting with "Before the first deploy" in docs/DEPL
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Website: featured shops, shop floor on the order page, Instagram player, photo and video rows (0.21.0)
 - [x] New website in design D: all public and buyer pages, 4 languages (0.15.0)
 - [x] Admin 2FA, Instagram cover and title, admin guide (0.14.0)
 - [x] Demo floor maps and upload script; unpublished Instagram posts hidden (0.13.0)

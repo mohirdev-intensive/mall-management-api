@@ -13,6 +13,8 @@ export function HomePage() {
   const { lang, t } = useLang()
   const promos = useAsync(() => api<Paginated<Promotion>>('promotions/', { lang }), `promos|${lang}`)
   const shops = useAsync(() => api<Paginated<Shop>>('shops/', { lang }), `shops|${lang}`)
+  // The mall's chosen shops. With none chosen, the first shops are shown under a plain heading.
+  const chosen = useAsync(() => api<Paginated<Shop>>('shops/?featured=true', { lang }), `featured|${lang}`)
   const categories = useAsync(() => api<Category[]>('categories/', { lang }), `categories|${lang}`)
   const posts = useAsync(() => api<InstagramPost[]>('instagram/?scope=all', { lang }), `posts|${lang}`)
   const news = useAsync(() => api<Paginated<News>>('news/', { lang }), `news|${lang}`)
@@ -21,6 +23,9 @@ export function HomePage() {
   const hero = promos.data?.results.find((p) => p.banner) ?? promos.data?.results[0]
   const heroImage = hero?.banner ?? mall.data?.photos[0]
   const shopList = shops.data?.results ?? []
+  const featured = chosen.data?.results ?? []
+  // Nothing is drawn while the choice is loading, so the cards do not change under the visitor.
+  const cards = chosen.loading ? [] : featured.length ? featured : shopList
 
   return (
     <>
@@ -57,10 +62,10 @@ export function HomePage() {
       </div>
 
       <ErrorBox error={shops.error} onRetry={shops.reload} />
-      {shopList.length > 0 && (
+      {cards.length > 0 && (
         <section>
-          <SectionHead title={t('featured')}><Link to="/shops">{t('all')} →</Link></SectionHead>
-          <div className="grid grid-4">{shopList.slice(0, 4).map((shop) => <ShopCard key={shop.id} shop={shop} />)}</div>
+          <SectionHead title={t(featured.length ? 'featured' : 'shops')}><Link to="/shops">{t('all')} →</Link></SectionHead>
+          <div className="grid grid-4">{cards.slice(0, 4).map((shop) => <ShopCard key={shop.id} shop={shop} />)}</div>
         </section>
       )}
 

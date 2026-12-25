@@ -45,6 +45,9 @@ export function OrderPage() {
       <div className="card cart-shop">
         <h2>{order.shop.slug ? <Link to={`/shops/${order.shop.slug}`}>{order.shop.name}</Link> : order.shop.name}</h2>
         <p className="meta">{dateText(lang, order.created_at)}</p>
+        {order.shop.floor && (
+          <p>📍 {order.shop.floor.name} · <Link to={`/map?floor=${order.shop.floor.number}&shop=${order.shop.slug}`}>{t('seeOnMap')}</Link></p>
+        )}
         <ul>
           {order.lines.map((line, i) => (
             <li key={i} className="line">

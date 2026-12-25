@@ -145,7 +145,8 @@ export type Cart = {
 export type Order = {
   id: string
   number: string
-  shop: { id: string; name: string; slug?: string | null }
+  // floor and zone_id are null when the site no longer shows the shop.
+  shop: { id: string; name: string; slug?: string | null; floor?: { id: string; number: number; name: string } | null; zone_id?: string | null }
   status: 'new' | 'accepted' | 'ready' | 'done' | 'cancelled'
   total: number
   has_unpriced_items: boolean
