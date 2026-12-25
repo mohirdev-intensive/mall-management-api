@@ -21,6 +21,23 @@ export function InstagramGrid({ posts }: { posts: InstagramPost[] }) {
   )
 }
 
+// Small vertical covers beside the shop's details. Nothing plays by itself.
+export function ReelStrip({ posts }: { posts: InstagramPost[] }) {
+  const { t } = useLang()
+  return (
+    <div className="reel-strip">
+      {posts.map((post) => (
+        <a key={post.id} href={safeUrl(post.url)} target="_blank" rel="noopener noreferrer" aria-label={`${post.title || t('shopVideos')} · Instagram`} title={post.title}>
+          <span className="reel-cover">
+            {post.cover && <img src={post.cover} alt="" loading="lazy" />}
+            {post.kind === 'video' && <span className="play" aria-hidden="true" />}
+          </span>
+        </a>
+      ))}
+    </div>
+  )
+}
+
 // Videos uploaded or linked by the mall or a shop.
 export function VideoList({ videos }: { videos: Video[] }) {
   return (

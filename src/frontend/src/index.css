@@ -127,6 +127,12 @@ button.shop-row { cursor: pointer; }
 .thumbs button.active { border-color: var(--green); }
 .thumbs img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; }
 .contacts { display: flex; flex-wrap: wrap; gap: 1rem; }
+.shop-photo { max-height: 440px; }
+.shop-reels { margin-top: 1.25rem; }
+.shop-reels-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.shop-reels-head h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
+.reel-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 120px)); gap: .6rem; }
+.reel-strip a { display: block; }
 .item-card { display: flex; flex-direction: column; gap: .5rem; }
 .item-card a { color: var(--ink); }
 .item-name { display: block; margin-top: .5rem; font-weight: 600; }

@@ -6,9 +6,11 @@ import { useLang } from '../lib/lang'
 import { useAsync } from '../lib/useAsync'
 import { AddToCart, canOrder } from '../components/AddToCart'
 import { Comments } from '../components/Comments'
-import { InstagramGrid, VideoList } from '../components/media'
+import { InstagramGrid, ReelStrip, VideoList } from '../components/media'
 import { Empty, ErrorBox, Loading, Picture, SectionHead } from '../components/ui'
 
+// How many Instagram posts fit beside the details; the rest are listed lower.
+const BESIDE = 3
 const telegramUrl = (name: string) => (name ? `https://t.me/${encodeURIComponent(name)}` : undefined)
 
 export function ShopPage() {
@@ -87,6 +89,15 @@ export function ShopPage() {
               <span>{p.title} · {t('until', { date: dateText(lang, p.ends_at) })}</span>
             </div>
           ))}
+          {shop.instagram_posts.length > 0 && (
+            <div className="shop-reels">
+              <div className="shop-reels-head">
+                <h2>{t('shopVideos')}</h2>
+                {shop.instagram_posts.length > BESIDE && <a href="#shop-videos">{t('all')} →</a>}
+              </div>
+              <ReelStrip posts={shop.instagram_posts.slice(0, BESIDE)} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -107,8 +118,8 @@ export function ShopPage() {
         </div>
       </section>
 
-      {shop.instagram_posts.length > 0 && (
-        <section><SectionHead title={t('shopVideos')} /><InstagramGrid posts={shop.instagram_posts} /></section>
+      {shop.instagram_posts.length > BESIDE && (
+        <section id="shop-videos"><SectionHead title={t('shopVideos')} /><InstagramGrid posts={shop.instagram_posts} /></section>
       )}
       {shop.videos.length > 0 && (
         <section><SectionHead title={t('videos')} /><VideoList videos={shop.videos} /></section>

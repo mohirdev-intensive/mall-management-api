@@ -10,6 +10,9 @@ Source: Ilyos, 2026-12-26
 - `GET /api/v1/floors/` returns `spaces` for every floor: `zone_id`, `status`, `area_m2`, `phone` (the mall's phone when empty). A zone held by a published shop is left out.
 - Website map: marked places look different, have a legend and show status, area and a phone to call. A shop place with no shop and no mark answers "no information yet" with the mall's phone.
 
+### Changed
+- Shop page: up to 3 Instagram covers sit beside the shop's details, the full list moves lower only when there are more; the photo is shorter.
+
 ## 2026-12-26 — New website in design D (0.15.0)
 Source: Ilyos, 2026-12-26 ("frontend_brief.md ... shu yo'riqnoma asosida frontend qismini tayyorla")
 
