@@ -23,7 +23,7 @@ Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turga
 
 ## Sinov natijasi
 
-**75 / 75** holat kutilgandek.
+**76 / 76** holat kutilgandek.
 
 | Endpoint | Holat | Kutilgan | Olingan | Natija |
 |---|---|---|---|---|
@@ -35,6 +35,7 @@ Bu fayl `scripts/api_docs.py` tomonidan yaratiladi: javob misollari ishlab turga
 | `GET /shops/` | qidiruv: mahsulot nomi bo‘yicha | 200 | 200 | ✅ |
 | `GET /shops/` | qidiruv Demo Texno ni topdi | True | True | ✅ |
 | `GET /shops/` | kategoriya va qavat filtri | 200 | 200 | ✅ |
+| `GET /shops/` | tanlangan do‘konlar | 200 | 200 | ✅ |
 | `GET /shops/` | qavat son emas | 400 | 400 | ✅ |
 | `GET /shops/` | mavjud bo‘lmagan sahifa | 404 | 404 | ✅ |
 | `GET /shops/{slug}/` | bitta do‘kon | 200 | 200 | ✅ |
@@ -115,7 +116,7 @@ Javob `200`:
 ```json
 {
   "status": "ok",
-  "version": "0.16.0",
+  "version": "0.18.0",
   "database": "ok"
 }
 ```
@@ -209,7 +210,7 @@ Javob `200`:
 
 Sahifada 20 tadan.
 
-Parametrlar: `q` qidiruv matni (do‘kon va mahsulot nomi); `lang_only=true` faqat tanlangan tilda qidirish; `category` slug; `floor` qavat raqami; `page`; `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
+Parametrlar: `q` qidiruv matni (do‘kon va mahsulot nomi); `lang_only=true` faqat tanlangan tilda qidirish; `category` slug; `floor` qavat raqami; `featured=true` tanlangan do‘konlar; `page`; `page_size` (sukut 20, ko‘pi bilan 100); `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
 
 Javob `200`:
 ```json
@@ -239,7 +240,8 @@ Javob `200`:
       "website": "",
       "opens_at": "10:00:00",
       "closes_at": "22:00:00",
-      "zone_id": "shop-oyin-01"
+      "zone_id": "shop-oyin-01",
+      "is_featured": false
     },
     "…"
   ]
@@ -278,6 +280,7 @@ Javob `200`:
   "opens_at": "10:00:00",
   "closes_at": "22:00:00",
   "zone_id": "shop-oziq-05",
+  "is_featured": false,
   "description": "Мужская и женская одежда",
   "photos": [],
   "items": [
@@ -288,7 +291,8 @@ Javob `200`:
       "price_type": "fixed",
       "price": 320000,
       "is_available": true,
-      "sellable_quantity": 6
+      "sellable_quantity": 6,
+      "image": null
     },
     "…"
   ],
@@ -320,6 +324,7 @@ Javob `200`:
   "price": 320000,
   "is_available": true,
   "sellable_quantity": 6,
+  "image": null,
   "shop": {
     "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
     "slug": "demo-moda",
@@ -393,7 +398,17 @@ Parametrlar: `scope=all`; `kind=video`; `lang` = `uz-lat` (standart), `uz-cyr`, 
 
 Javob `200`:
 ```json
-[]
+[
+  {
+    "id": "896cbbd3-2ca4-46ad-b4b8-3bb0589250bd",
+    "url": "<maxfiy>",
+    "kind": "video",
+    "title": "DEMO yozgi chegirma",
+    "cover": "http://127.0.0.1:8000/media/instagram/covers/savdo1.jpg",
+    "shop": null
+  },
+  "…"
+]
 ```
 
 ## Fikrlar
@@ -414,7 +429,7 @@ Javob `200`:
   "previous": null,
   "results": [
     {
-      "id": "cdb04ab3-4cef-4de1-9579-91a7f73e8f71",
+      "id": "31681869-63fa-409f-804e-ac961c0bb226",
       "author": "Sinov",
       "rating": 5,
       "text": "Toza va qulay",
@@ -422,8 +437,8 @@ Javob `200`:
       "is_mine": false,
       "reply": "",
       "replied_at": null,
-      "created_at": "2026-12-26T00:33:36.777868+05:00",
-      "updated_at": "2026-12-26T00:33:36.777890+05:00"
+      "created_at": "2026-12-26T02:24:20.901714+05:00",
+      "updated_at": "2026-12-26T02:24:20.901733+05:00"
     }
   ]
 }
@@ -448,7 +463,7 @@ So‘rov:
 Javob `201`:
 ```json
 {
-  "id": "cdb04ab3-4cef-4de1-9579-91a7f73e8f71",
+  "id": "31681869-63fa-409f-804e-ac961c0bb226",
   "author": "Sinov",
   "rating": 5,
   "text": "Toza va qulay",
@@ -456,8 +471,8 @@ Javob `201`:
   "is_mine": true,
   "reply": "",
   "replied_at": null,
-  "created_at": "2026-12-26T00:33:36.777868+05:00",
-  "updated_at": "2026-12-26T00:33:36.777890+05:00"
+  "created_at": "2026-12-26T02:24:20.901714+05:00",
+  "updated_at": "2026-12-26T02:24:20.901733+05:00"
 }
 ```
 
@@ -477,7 +492,7 @@ Javob `200`:
   "previous": null,
   "results": [
     {
-      "id": "57b85799-f740-445d-9c95-819a06a8a38a",
+      "id": "71ec6aaa-860d-4b41-bbb0-bd40929b44d0",
       "author": "Sinov",
       "rating": null,
       "text": "Tanlov katta",
@@ -485,8 +500,8 @@ Javob `200`:
       "is_mine": false,
       "reply": "",
       "replied_at": null,
-      "created_at": "2026-12-26T00:33:36.841311+05:00",
-      "updated_at": "2026-12-26T00:33:36.841329+05:00"
+      "created_at": "2026-12-26T02:24:20.975352+05:00",
+      "updated_at": "2026-12-26T02:24:20.975372+05:00"
     }
   ]
 }
@@ -510,7 +525,7 @@ So‘rov:
 Javob `201`:
 ```json
 {
-  "id": "57b85799-f740-445d-9c95-819a06a8a38a",
+  "id": "71ec6aaa-860d-4b41-bbb0-bd40929b44d0",
   "author": "Sinov",
   "rating": null,
   "text": "Tanlov katta",
@@ -518,8 +533,8 @@ Javob `201`:
   "is_mine": true,
   "reply": "",
   "replied_at": null,
-  "created_at": "2026-12-26T00:33:36.841311+05:00",
-  "updated_at": "2026-12-26T00:33:36.841329+05:00"
+  "created_at": "2026-12-26T02:24:20.975352+05:00",
+  "updated_at": "2026-12-26T02:24:20.975372+05:00"
 }
 ```
 
@@ -539,7 +554,7 @@ Javob `200`:
   "previous": null,
   "results": [
     {
-      "id": "e796a12e-427b-4e53-b871-9edb178e93c5",
+      "id": "5a6a8f59-3cd0-4e80-bb5f-4d52dd51014e",
       "author": "Sinov",
       "rating": null,
       "text": "Sifati yaxshi",
@@ -547,8 +562,8 @@ Javob `200`:
       "is_mine": false,
       "reply": "",
       "replied_at": null,
-      "created_at": "2026-12-26T00:33:36.877655+05:00",
-      "updated_at": "2026-12-26T00:33:36.877670+05:00"
+      "created_at": "2026-12-26T02:24:21.018542+05:00",
+      "updated_at": "2026-12-26T02:24:21.018569+05:00"
     }
   ]
 }
@@ -572,7 +587,7 @@ So‘rov:
 Javob `201`:
 ```json
 {
-  "id": "e796a12e-427b-4e53-b871-9edb178e93c5",
+  "id": "5a6a8f59-3cd0-4e80-bb5f-4d52dd51014e",
   "author": "Sinov",
   "rating": null,
   "text": "Sifati yaxshi",
@@ -580,8 +595,8 @@ Javob `201`:
   "is_mine": true,
   "reply": "",
   "replied_at": null,
-  "created_at": "2026-12-26T00:33:36.877655+05:00",
-  "updated_at": "2026-12-26T00:33:36.877670+05:00"
+  "created_at": "2026-12-26T02:24:21.018542+05:00",
+  "updated_at": "2026-12-26T02:24:21.018569+05:00"
 }
 ```
 
@@ -603,7 +618,7 @@ So‘rov:
 Javob `200`:
 ```json
 {
-  "id": "cdb04ab3-4cef-4de1-9579-91a7f73e8f71",
+  "id": "31681869-63fa-409f-804e-ac961c0bb226",
   "author": "Sinov",
   "rating": 5,
   "text": "Juda qulay",
@@ -611,8 +626,8 @@ Javob `200`:
   "is_mine": true,
   "reply": "",
   "replied_at": null,
-  "created_at": "2026-12-26T00:33:36.777868+05:00",
-  "updated_at": "2026-12-26T00:33:37.015832+05:00"
+  "created_at": "2026-12-26T02:24:20.901714+05:00",
+  "updated_at": "2026-12-26T02:24:21.201601+05:00"
 }
 ```
 
@@ -645,10 +660,10 @@ So‘rov:
 Javob `200`:
 ```json
 {
-  "id": "af157aea-ec4b-4150-a96a-878c66408bc7",
+  "id": "5968cdce-d09e-4eaa-a0cb-55088868710c",
   "name": "Sinov",
-  "phone": "+998000106324",
-  "email": "api-test-106324@example.com",
+  "phone": "+998000203490",
+  "email": "api-test-203490@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": true,
@@ -666,19 +681,19 @@ Xaridor hisobi yaratadi. `phone` va `password` (kamida 8 belgi) majburiy, `email
 So‘rov:
 ```json
 {
-  "phone": "+998000106324",
+  "phone": "+998000203490",
   "password": "<maxfiy>",
-  "email": "api-test-106324@example.com"
+  "email": "api-test-203490@example.com"
 }
 ```
 
 Javob `201`:
 ```json
 {
-  "id": "af157aea-ec4b-4150-a96a-878c66408bc7",
+  "id": "5968cdce-d09e-4eaa-a0cb-55088868710c",
   "name": "",
-  "phone": "+998000106324",
-  "email": "api-test-106324@example.com",
+  "phone": "+998000203490",
+  "email": "api-test-203490@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": false,
@@ -697,7 +712,7 @@ Xato bo‘lsa sabab ochiq aytilmaydi. 10 so‘rov/daqiqa.
 So‘rov:
 ```json
 {
-  "phone": "+998000106324",
+  "phone": "+998000203490",
   "password": "<maxfiy>"
 }
 ```
@@ -705,10 +720,10 @@ So‘rov:
 Javob `200`:
 ```json
 {
-  "id": "af157aea-ec4b-4150-a96a-878c66408bc7",
+  "id": "5968cdce-d09e-4eaa-a0cb-55088868710c",
   "name": "",
-  "phone": "+998000106324",
-  "email": "api-test-106324@example.com",
+  "phone": "+998000203490",
+  "email": "api-test-203490@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": false,
@@ -753,10 +768,10 @@ Kim kirgani va nima tasdiqlangani.
 Javob `200`:
 ```json
 {
-  "id": "af157aea-ec4b-4150-a96a-878c66408bc7",
+  "id": "5968cdce-d09e-4eaa-a0cb-55088868710c",
   "name": "",
-  "phone": "+998000106324",
-  "email": "api-test-106324@example.com",
+  "phone": "+998000203490",
+  "email": "api-test-203490@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": false,
@@ -777,7 +792,7 @@ Javob `200`:
 ```json
 {
   "url": "<maxfiy>",
-  "expires_at": "2026-12-25T19:48:35.782993Z"
+  "expires_at": "2026-12-25T21:39:19.558265Z"
 }
 ```
 
@@ -810,7 +825,7 @@ Javob `400`:
 So‘rov:
 ```json
 {
-  "phone": "+998000106324"
+  "phone": "+998000203490"
 }
 ```
 
@@ -827,10 +842,12 @@ Javob `200`:
 
 `phone`, `code`, `password`.
 
+Parametrlar: Kod botdan ham olinadi: `https://t.me/<bot>?start=reset`. Parol o‘zgarsa eski sessiyalar tugaydi.
+
 So‘rov:
 ```json
 {
-  "phone": "+998000106324",
+  "phone": "+998000203490",
   "code": "<maxfiy>",
   "password": "<maxfiy>"
 }
@@ -873,10 +890,10 @@ So‘rov:
 Javob `200`:
 ```json
 {
-  "id": "af157aea-ec4b-4150-a96a-878c66408bc7",
+  "id": "5968cdce-d09e-4eaa-a0cb-55088868710c",
   "name": "",
-  "phone": "+998000106324",
-  "email": "api-test-106324@example.com",
+  "phone": "+998000203490",
+  "email": "api-test-203490@example.com",
   "role": "customer",
   "phone_verified": false,
   "email_verified": true,
@@ -894,7 +911,7 @@ Javob har doim bir xil (email bor-yo‘qligi oshkor bo‘lmaydi).
 So‘rov:
 ```json
 {
-  "email": "api-test-106324@example.com"
+  "email": "api-test-203490@example.com"
 }
 ```
 
@@ -949,9 +966,10 @@ Javob `200`:
       },
       "lines": [
         {
-          "id": "e91178ce-9366-4ece-b3a3-cf49627086a7",
+          "id": "27ac2585-2331-4345-9e2e-126eceab10db",
           "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
           "name": "Ayollar ko'ylagi",
+          "image": null,
           "kind": "product",
           "price_type": "fixed",
           "unit_price": 320000,
@@ -997,9 +1015,10 @@ Javob `201`:
       },
       "lines": [
         {
-          "id": "e91178ce-9366-4ece-b3a3-cf49627086a7",
+          "id": "27ac2585-2331-4345-9e2e-126eceab10db",
           "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
           "name": "Ayollar ko'ylagi",
+          "image": null,
           "kind": "product",
           "price_type": "fixed",
           "unit_price": 320000,
@@ -1044,9 +1063,10 @@ Javob `200`:
       },
       "lines": [
         {
-          "id": "e91178ce-9366-4ece-b3a3-cf49627086a7",
+          "id": "27ac2585-2331-4345-9e2e-126eceab10db",
           "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
           "name": "Ayollar ko'ylagi",
+          "image": null,
           "kind": "product",
           "price_type": "fixed",
           "unit_price": 320000,
@@ -1113,19 +1133,28 @@ Javob `201`:
 ```json
 [
   {
-    "id": "05ac629e-4e1d-4241-9d11-f30070c2ca2c",
-    "number": "M54B5B471",
+    "id": "20566894-8000-4cbd-956b-9060c778cd37",
+    "number": "M4455B25B",
     "shop": {
       "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
-      "name": "Demo Moda"
+      "name": "Demo Moda",
+      "slug": "demo-moda",
+      "floor": {
+        "id": "805ee336-5f69-4061-944a-b295515ce271",
+        "number": 0,
+        "name": "Birinchi qavat"
+      },
+      "zone_id": "shop-oziq-05"
     },
     "status": "new",
     "total": 320000,
     "has_unpriced_items": false,
-    "created_at": "2026-12-25T19:33:36.554790Z",
+    "created_at": "2026-12-25T21:24:20.636058Z",
     "lines": [
       {
+        "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
         "name": "Ayollar ko'ylagi",
+        "image": null,
         "quantity": 1,
         "unit_price": 320000,
         "price_type": "fixed"
@@ -1145,19 +1174,28 @@ Javob `200`:
 ```json
 [
   {
-    "id": "05ac629e-4e1d-4241-9d11-f30070c2ca2c",
-    "number": "M54B5B471",
+    "id": "20566894-8000-4cbd-956b-9060c778cd37",
+    "number": "M4455B25B",
     "shop": {
       "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
-      "name": "Демо Мода"
+      "name": "Демо Мода",
+      "slug": "demo-moda",
+      "floor": {
+        "id": "805ee336-5f69-4061-944a-b295515ce271",
+        "number": 0,
+        "name": "Первый этаж"
+      },
+      "zone_id": "shop-oziq-05"
     },
     "status": "new",
     "total": 320000,
     "has_unpriced_items": false,
-    "created_at": "2026-12-25T19:33:36.554790Z",
+    "created_at": "2026-12-25T21:24:20.636058Z",
     "lines": [
       {
+        "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
         "name": "Женское платье",
+        "image": null,
         "quantity": 1,
         "unit_price": 320000,
         "price_type": "fixed"
@@ -1178,19 +1216,28 @@ Parametrlar: `lang` = `uz-lat` (standart), `uz-cyr`, `ru`, `en`
 Javob `200`:
 ```json
 {
-  "id": "05ac629e-4e1d-4241-9d11-f30070c2ca2c",
-  "number": "M54B5B471",
+  "id": "20566894-8000-4cbd-956b-9060c778cd37",
+  "number": "M4455B25B",
   "shop": {
     "id": "2a25315d-392c-49b6-a606-b53e37dec4cb",
-    "name": "Demo Moda"
+    "name": "Demo Moda",
+    "slug": "demo-moda",
+    "floor": {
+      "id": "805ee336-5f69-4061-944a-b295515ce271",
+      "number": 0,
+      "name": "Birinchi qavat"
+    },
+    "zone_id": "shop-oziq-05"
   },
   "status": "new",
   "total": 320000,
   "has_unpriced_items": false,
-  "created_at": "2026-12-25T19:33:36.554790Z",
+  "created_at": "2026-12-25T21:24:20.636058Z",
   "lines": [
     {
+      "item_id": "4e39b9b6-83c3-444f-9181-75ef8f897ce7",
       "name": "Ayollar ko'ylagi",
+      "image": null,
       "quantity": 1,
       "unit_price": 320000,
       "price_type": "fixed"

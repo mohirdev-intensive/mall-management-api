@@ -190,3 +190,19 @@
 - **Muqobil:** Frontend do'konsiz har qanday joyni bo'sh deb hisoblashi.
 - **Tekshiruv savoli:** Nega joy holatini frontend o'zi hisoblamaydi?
 - **Holat:** needs review
+
+## 2026-12-26 — SMTP and secrets in settings
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** email server manzili, login va parol `.env` dan o'qiladi; `EMAIL_TIMEOUT = 10`.
+- **Nega:** parol git'ga tushmaydi; timeout bo'lmasa javob bermayotgan server so'rovni osiltirib qo'yadi.
+- **Muqobil:** email xizmatining API kutubxonasi (yana bitta bog'liqlik).
+- **Tekshiruv savoli:** `.env` va `.env.example` farqi nima?
+- **Holat:** needs review
+
+## 2026-12-26 — Password reset and account pre-hijacking
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** bot orqali tiklashda telefon tasdiqlanadi, eski sessiyalar tugatiladi, tasdiqlanmagan hisobning email'i o'chiriladi.
+- **Nega:** kimdir boshqa odamning raqami bilan oldindan hisob ochib, o'z email'ini qoldirishi mumkin; u keyin qayta kira olmasligi kerak.
+- **Muqobil:** faqat parolni almashtirish (hujumchining email'i va sessiyasi qolib ketadi).
+- **Tekshiruv savoli:** parol almashgandan keyin eski refresh token nega bekor qilinishi kerak?
+- **Holat:** needs review

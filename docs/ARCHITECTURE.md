@@ -52,8 +52,8 @@ erDiagram
 |---|---|---|
 | Floor | mall, number, name_* (4 til), description_* (4 til, majburiy), map_svg (fayl), order, is_published | Qavat; xarita yuklanmaguncha yashirin. Tavsif qidiruvda kichik detal sifatida chiqadi |
 | Category | slug, name_* (4 til), order | Yassi ro'yxat; ierarxiya keyinroq |
-| Shop | slug, name_* (4 til), description_* (4 til), floor, zone_id (SVG id), category, phone, telegram, instagram, website, opens_at, closes_at, status (draft/published), is_active, tenants (ManyToMany User) | Do'kon. Soft delete: is_active. Ijarachi faqat o'z do'konini ko'radi |
-| Item | shop, kind (product/service), name_uz_lat, name_ru (majburiy), name_uz_cyr, name_en (ixtiyoriy), price_type (fixed/from/ask), price (butun so'm), sellable_quantity (do'kon tasdiqlagan sotuvga tayyor soni, ombor emas), is_available | unavailable_message_* va deleted_message_* (tugagan va o'chirilgan mahsulot xabari, 4 til; tillar OPEN #26 ga bog'liq) | 2026-12-22 |
+| Shop | is_featured (faqat markaz), slug, name_* (4 til), description_* (4 til), floor, zone_id (SVG id), category, phone, telegram, instagram, website, opens_at, closes_at, status (draft/published), is_active, tenants (ManyToMany User) | Do'kon. Soft delete: is_active. Ijarachi faqat o'z do'konini ko'radi |
+| Item | shop, kind (product/service), name_uz_lat, name_ru (majburiy), name_uz_cyr, name_en (ixtiyoriy), price_type (fixed/from/ask), price (butun so'm), sellable_quantity (do'kon tasdiqlagan sotuvga tayyor soni, ombor emas), is_available, image (5 MB gacha) | unavailable_message_* va deleted_message_* (tugagan va o'chirilgan mahsulot xabari, 4 til; tillar OPEN #26 ga bog'liq) | 2026-12-22 |
 | Promotion | shop, items (ManyToMany), title_* (4 til), discount_percent, banner, starts_at, ends_at, is_pinned, status, channel_sent_at | Muddati o'tsa chiqmaydi (queryset filtri, cron emas) |
 | Mall | name_* (4 til), address_* (4 til), phone, opens_at, closes_at, latitude, longitude, website, instagram | Savdo markazi. Odatda bitta qator. Mall instagrami saytda postlarini ko'rsatadi |
 | FloorPhoto | floor, image, order | Qavat uchun ko'p rasm |

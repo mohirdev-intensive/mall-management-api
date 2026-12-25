@@ -38,8 +38,9 @@ Hisob berilgach, birinchi kirishni darrov o‘zingiz bajaring: QR kod ulanmagan 
 |---|---|---|---|
 | Markaz ma’lumoti | Malls | Nom va manzil (4 tilda), telefon, ish vaqti, koordinata, sayt, Instagram; pastda rasm va videolar | |
 | Yangilik | News → Add | Sarlavha va matn (uz-lat, ru majburiy), rasm, `published at` vaqtidan boshlab saytda | |
-| Qavat va xarita | Floors | Raqam, nom, SVG xarita, rasmlar; `is published` belgisi bilan saytda chiqadi | Xarita talablari: `docs/chizma_talablari.md` |
+| Qavat va xarita | Floors | Raqam, nom, SVG xarita, rasmlar; `is published` belgisi bilan saytda chiqadi | Xarita talablari: `docs/chizma_talablari.md`. Chizmada yo‘q `zone id` bo‘lsa sariq ogohlantirish chiqadi |
 | Bo‘sh joylar | Spaces → Add | Qavat, `zone id` (xaritadagi maydon), holat (ijaraga / tez orada / ta’mirda), maydon m², telefon (bo‘sh bo‘lsa markaz telefoni) | Nashr qilingan do‘kon turgan joy saqlanmaydi. Ijarachi ko‘rmaydi |
+| Tanlangan do‘kon | Shops → do‘kon → `featured` | Saytda ajratib ko‘rsatiladigan do‘konlar | Ijarachi buni o‘zgartira olmaydi |
 | Kategoriya | Categories | Nom (4 tilda), slug, tartib | |
 | Do‘kon ochish | Shops → Add | Nom, qavat, `zone id` (xaritadagi maydon), kategoriya, ijarachi. Do‘kon qoralama bo‘lib ochiladi | Matn, rasm va nashr qilishni ijarachi qiladi |
 | Ijarani boshqarish | Shops → do‘kon | Qavat, maydon, kategoriya, ijarachilar; `is active` ni o‘chirsa do‘kon saytdan yo‘qoladi | Do‘kon nomini keyin o‘zgartira olmaydi |
@@ -62,7 +63,14 @@ Markaz admini mahsulot, narx, aksiya va buyurtmalarni ko‘rmaydi va o‘zgartir
 | Buyurtmalar | Orders | Xaridor telefonini ko‘rib bog‘lanadi, `status` ni o‘zgartiradi | Summa va tarkib o‘zgarmaydi; to‘lov do‘konda |
 | Fikrlarga javob | Commentaries | `reply` ga javob yozadi; nomaqbul fikr uchun `complaint` ga sabab yozadi | Yashira olmaydi va o‘chirmaydi; shikoyatni superuser ko‘radi |
 
+**Mahsulot rasmi:** Items → mahsulot → `image` (5 MB gacha).
+
+**Yangi fikr:** do‘koningiz yoki mahsulotingizga fikr yozilsa, Telegram bog‘langan bo‘lsa bot xabar beradi.
+«⚠️ Shikoyat qilish» tugmasini bosib, sababni javob qilib yozing. Fikrni faqat superuser yashiradi.
+
 ## 4. Telegram bot
+
+**Xaridor parolni unutsa:** `https://t.me/<bot>?start=reset` havolasini ochib, o‘z kontaktini yuboradi va kod oladi. Admin aralashishi shart emas. Ijarachi va admin parollari bu yo‘l bilan tiklanmaydi.
 
 Bog‘lash (har kim o‘zi): panelga kiring → **📱 Telegramni bog‘lash** → tugmani bosing → botda **Start** → bot yuborgan 6 xonali kodni sahifaga yozing.
 

@@ -76,6 +76,8 @@ Video o'zi boshlanmaydi: muqova va ▶ tugmasi, bosilganda Instagram ochiladi.
 
 # B. Dizayn uchun boshqa o'zgarishlar
 
+**Bajarildi: B1–B4 (0.17.0, 2026-12-26).**
+
 Har biri alohida kichik qadam: test, keyin hujjatlar (A qismidagi 5-band), keyin commit.
 Hammasi qo'shimcha: mavjud maydonlar o'zgarmaydi, eski mijozlar buzilmaydi.
 

@@ -2,6 +2,27 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-26 — Password reset through the Telegram bot (0.18.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- `https://t.me/<bot>?start=reset`: the customer shares their own contact and gets a reset code, even if Telegram was never linked.
+
+### Changed
+- A reset with a Telegram code ends the other sessions.
+- A bot reset of an account whose phone was never verified verifies it, links Telegram and removes the e-mail typed at registration.
+
+## 2026-12-26 — Item pictures, featured shops and shop address in orders (0.17.0)
+Source: Ilyos, 2026-12-26 (BACKEND_BRIEF part B and the other open backend items)
+
+### Added
+- Products and services have a picture (5 MB); `image` in the shop, item, cart and order answers.
+- `GET /api/v1/shops/?page_size=` (20 by default, at most 100) and `?featured=true`; `is_featured` in the answer. Only `/admin/` sets it.
+- Order answers give the shop's `slug`, `floor` and `zone_id` (null while the site does not show the shop) and the line's `item_id`.
+- Saving a floor with a new map warns about zone ids that are not in it.
+- The bot tells a shop's tenants about a new comment, with a button to complain.
+- SMTP settings are read from `.env` (`DJANGO_EMAIL_*`).
+
 ## 2026-12-26 — Empty shop places on the floor map (0.16.0)
 Source: Ilyos, 2026-12-26
 

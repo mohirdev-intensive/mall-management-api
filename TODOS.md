@@ -1,15 +1,21 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. 0.16.0: empty places on the map (API and website); 0.15.0: new website (branch feat/frontend, not merged yet).
-Next: merge feat/stage-2-users, then feat/frontend; B1-B4 in docs/BACKEND_BRIEF.md; media/ and SMTP for production; review; deploy.
+Phase 4 (Build), sprint to 27 December. 0.18.0: password reset through the bot; website part pending (branch feat/frontend).
+Next: review (/code-review), production media/ and mail values, deploy; website uses the new API fields.
 
 ## Open
+- [ ] Website: bot link on the login and reset pages, code form at /reset?step=code (bot reset, 0.18.0)
+- [ ] Independent review of the bot password reset (auth code) before deploy (/code-review)
+- [ ] Website: item pictures, featured shops, shop address on the order page (fields are in the API since 0.17.0)
+- [ ] Put SMTP values into .env and send one real mail
+- [ ] Try the new-comment notice and the complaint button with a real bot
+- [ ] Website: check every page in 4 languages with its loading and error states
+- [ ] Website: unknown places rely on the `shop-` id prefix, against FRONTEND_BRIEF section 3 and 7; write the rule into chizma_talablari.md or drop the feature
+- [ ] Demo data: shop contacts and photos; move the demo Instagram post to a shop
 - [ ] Mall phone in /admin/ is saved without +998; floors 2, 4 and 5 have no demo shops
 - [ ] Independent review of `spaces` in the public `floors/` answer before deploy (/code-review)
 - [ ] Enrol your own admin account in 2FA and try /admin/ and /tenant/ in the browser
-- [ ] settings.py does not read SMTP host, user and password: production mail needs it
 - [ ] Make a non-superuser mall admin and a tenant, try /admin/, /tenant/ and the bot with each; link Telegram on /tenant/telegram/
 - [ ] Upload a real photo and video in /admin/ and check them on the API
-- [ ] Commentary: complaint button and bot notice to the tenant (later)
 - [ ] Production: reverse proxy serves media/ and accepts 60 MB uploads
 - [ ] Try the new bot in Telegram: all 4 languages, catalog, cart, order
 - [ ] Create the Telegram channel, make the bot its admin, set TELEGRAM_CHANNEL_ID
@@ -21,7 +27,7 @@ Next: merge feat/stage-2-users, then feat/frontend; B1-B4 in docs/BACKEND_BRIEF.
 - [ ] Telegram link button: test with the real bot token (not set yet)
 - [ ] Mobile check of the whole site on a real phone (360 px)
 - [ ] Stage 7: deploy to DigitalOcean and Netlify, then tag v1.0.0 (docs/DEPLOY.md not executed)
-- [ ] Telegram channel posting and bot-based password reset
+- [ ] Telegram channel posting
 - [ ] Stage 2 (0.2.0): data models and Django admin (STAGES.md)
 - [ ] Map approach (OPEN_QUESTIONS #19): recommend react-zoom-pan-pinch, to decide before Stage 4
 - [ ] Stakeholder: confirm that all 4 languages are mandatory for content (#20; developer decided 2026-12-22)
@@ -49,3 +55,5 @@ Next: merge feat/stage-2-users, then feat/frontend; B1-B4 in docs/BACKEND_BRIEF.
 - [x] 3. Planning: ARCHITECTURE, STAGES rewritten for DRF + React + PostgreSQL (2026-12-21), decisions and open questions (branch phase/3-planning)
 - [x] Stage 1 (0.1.0): src/backend/ (Docker), src/frontend/ (Netlify), health check, CORS, tag v0.1.0 (branch phase/4-build, 2026-12-21)
 - [x] Empty shop places: admin, `floors/` → `spaces` and the website map (0.16.0)
+- [x] BACKEND_BRIEF part B, SMTP settings, map zone check, complaint button and comment notice (0.17.0)
+- [x] Password reset through the Telegram bot, backend (0.18.0)

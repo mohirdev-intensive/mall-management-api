@@ -105,7 +105,16 @@ Bot va emaillar shu manzillarni ochadi, ularni o'zgartirmang. Hammasi `?lang=` n
 
 Email havolasi sahifasi ochilishi bilan tasdiqlamasin: foydalanuvchi tugmani bossin (AGENTS.md §7).
 
+## 6a. Bot orqali parol tiklash (0.18.0)
+
+- Havola: `https://t.me/<VITE_TELEGRAM_BOT_USERNAME>?start=reset` (kirish va `/reset` sahifalarida).
+- Botdagi xabar `/reset?step=code` ga yuboradi: telefon, kod, yangi parol formasi; kod so'ralmaydi.
+- Yuborish: `POST auth/password/reset/telegram/confirm/` `{phone, code, password}`.
+
 ## 7. Xarita
+
+- 0.17.0 maydonlari: mahsulot, savat va buyurtma qatorida `image` (yoki `null`); `shops/?page_size=100&featured=true`,
+  `is_featured`; buyurtmada `shop.{slug, floor, zone_id}` (do'kon yopiq bo'lsa `null`) va `lines[].item_id`.
 
 - `GET floors/` → `[{id, number, name, description, map_svg, photos, spaces}]`. 1-qavat `number: 0`, 5-qavat `number: 4`.
   Ekranda `name` ni ko'rsating, `number` faqat filtr uchun.

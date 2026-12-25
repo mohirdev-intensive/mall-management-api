@@ -11,6 +11,17 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-26 — Password reset through the bot, by the shared contact
+Why: a customer without a linked Telegram or verified e-mail could not get back in. Telegram vouches for the number in a person's own contact, so the code reaches only the phone's owner. Customers only; old sessions end. If the phone was never verified, the registration e-mail is removed, so whoever typed someone else's number keeps no way in.
+Accepted risk: a number that moved to a new owner opens the old account. A legitimate e-mail of a never-verified phone is lost and cannot be added again yet.
+Rejected: SMS (costs money, needs a provider); reset by an administrator only.
+Revisit when: the profile can change the e-mail, or SMS is added.
+
+## 2026-12-26 — Complaint from the bot is a reply to a question; map zone check only warns
+Why: a complaint needs a reason, so the button asks and the tenant replies (the same pattern as the contact message); no new table or state. The zone check warns, as docs/chizma_talablari.md asked: a map is often uploaded before the zone ids are filled in. SMTP uses Django's own settings, so no new library.
+Rejected: a button that complains without a reason (the superuser cannot judge it); refusing the map upload (blocks the normal order of work).
+Revisit when: comments are so many that one message each is noise (then a daily digest).
+
 ## 2026-12-26 — "Published shop" for empty places means published and active
 Why: a shop with `is_active=False` is hidden on the site (the rent ended), so its zone is empty. The same rule as in `shops/`. The API also filters taken zones, because a shop can be published after the place was marked.
 Rejected: checking `status` only (a closed shop would block its own zone for ever); deleting the Space row when a shop is published (loses data the admin entered).
