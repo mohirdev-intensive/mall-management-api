@@ -212,7 +212,7 @@ ENDPOINTS = [
     ('health', 'Tizim', 'GET', '/health/', ANY, 'Holat tekshiruvi', 'Server va baza ishlayotganini bildiradi. Baza javob bermasa 503.', ''),
     ('mall', 'Katalog', 'GET', '/mall/', ANY, 'Savdo markazi', 'Markazning nomi, manzili va ish vaqti.', LANG),
     ('categories', 'Katalog', 'GET', '/categories/', ANY, 'Kategoriyalar', 'Do‘konlarni filtrlash uchun kategoriyalar.', LANG),
-    ('floors', 'Katalog', 'GET', '/floors/', ANY, 'Qavatlar', 'Faqat nashr qilingan qavatlar.', LANG),
+    ('floors', 'Katalog', 'GET', '/floors/', ANY, 'Qavatlar', 'Faqat nashr qilingan qavatlar. `spaces` — bo‘sh do‘kon joylari: status `for_rent`, `opening_soon` yoki `repair`.', LANG),
     ('shops', 'Katalog', 'GET', '/shops/', ANY, 'Do‘konlar va qidiruv', 'Sahifada 20 tadan.', '`q` qidiruv matni (do‘kon va mahsulot nomi); `lang_only=true` faqat tanlangan tilda qidirish; `category` slug; `floor` qavat raqami; `page`; ' + LANG),
     ('shop', 'Katalog', 'GET', '/shops/{slug}/', ANY, 'Do‘kon sahifasi', 'Do‘kon, uning mahsulotlari va postlari.', LANG),
     ('item', 'Katalog', 'GET', '/items/{id}/', ANY, 'Bitta mahsulot', 'Narxi, do‘koni, videolari va reytingi.', LANG),

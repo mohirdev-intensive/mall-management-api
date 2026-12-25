@@ -99,7 +99,7 @@
           "request": {
             "method": "GET",
             "url": "{{base_url}}/floors/",
-            "description": "Faqat nashr qilingan qavatlar.",
+            "description": "Faqat nashr qilingan qavatlar. `spaces` — bo‘sh do‘kon joylari: status `for_rent`, `opening_soon` yoki `repair`.",
             "header": [],
             "auth": {
               "type": "noauth"

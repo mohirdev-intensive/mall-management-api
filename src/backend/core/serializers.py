@@ -149,10 +149,18 @@ class FloorSerializer(LanguageMixin, serializers.ModelSerializer):
     description = serializers.SerializerMethodField()
     map_svg = serializers.SerializerMethodField()
     photos = FloorPhotoSerializer(many=True, read_only=True)
+    spaces = serializers.SerializerMethodField()
 
     class Meta:
         model = Floor
-        fields = ['id', 'number', 'name', 'description', 'map_svg', 'photos']
+        fields = ['id', 'number', 'name', 'description', 'map_svg', 'photos', 'spaces']
+
+    def get_spaces(self, obj):
+        # The view prefetches only the empty ones.
+        return [
+            {'zone_id': s.zone_id, 'status': s.status, 'area_m2': s.area_m2, 'phone': s.phone or obj.mall.phone}
+            for s in obj.spaces.all()
+        ]
 
     def get_name(self, obj):
         return localized(obj, 'name', self.lang)

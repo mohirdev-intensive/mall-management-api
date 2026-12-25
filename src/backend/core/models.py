@@ -99,7 +99,7 @@ _ALL = ('view', 'add', 'change', 'delete')
 # or orders. "shop" is limited to opening a shop and renting it out; "user" to tenant accounts.
 MALL_ADMIN_PERMISSIONS = set().union(
     *(_permissions(model, _ALL) for model in (
-        'mall', 'mallphoto', 'news', 'floor', 'floorphoto', 'category', 'video', 'instagrampost')),
+        'mall', 'mallphoto', 'news', 'floor', 'floorphoto', 'space', 'category', 'video', 'instagrampost')),
     _permissions('shop', ('view', 'add', 'change')),
     _permissions('user', ('view', 'add', 'change')),
     _permissions('commentary', ('view', 'change')),
@@ -252,6 +252,39 @@ class Shop(UUIDModel):
 
     def __str__(self):
         return self.name_uz_lat
+
+
+class Space(UUIDModel):
+    """An empty shop place on a floor map that the mall wants to show. The mall admin marks it."""
+
+    class Status(models.TextChoices):
+        FOR_RENT = 'for_rent', 'For rent'
+        OPENING_SOON = 'opening_soon', 'Opening soon'
+        REPAIR = 'repair', 'Repair'
+
+    floor = models.ForeignKey(Floor, on_delete=models.CASCADE, related_name='spaces')
+    # The id of the place's element in the floor SVG, as in Shop.zone_id.
+    zone_id = models.CharField(max_length=50)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.FOR_RENT)
+    area_m2 = models.PositiveIntegerField('area, m²', null=True, blank=True)
+    # Whom to call about this place. Empty = the mall's phone is shown.
+    phone = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        ordering = ['floor', 'zone_id']
+        constraints = [
+            models.UniqueConstraint(fields=['floor', 'zone_id'], name='unique_space_zone_per_floor'),
+        ]
+
+    def clean(self):
+        # A shop the site shows (published and active) already holds the zone.
+        if self.floor_id and Shop.objects.filter(
+            floor_id=self.floor_id, zone_id=self.zone_id, status=Shop.Status.PUBLISHED, is_active=True,
+        ).exists():
+            raise ValidationError({'zone_id': 'A published shop is already in this zone on this floor.'})
+
+    def __str__(self):
+        return f'{self.floor}: {self.zone_id}'
 
 
 class ShopPhoto(UUIDModel):

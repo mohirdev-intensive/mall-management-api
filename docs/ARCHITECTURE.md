@@ -57,6 +57,7 @@ erDiagram
 | Promotion | shop, items (ManyToMany), title_* (4 til), discount_percent, banner, starts_at, ends_at, is_pinned, status, channel_sent_at | Muddati o'tsa chiqmaydi (queryset filtri, cron emas) |
 | Mall | name_* (4 til), address_* (4 til), phone, opens_at, closes_at, latitude, longitude, website, instagram | Savdo markazi. Odatda bitta qator. Mall instagrami saytda postlarini ko'rsatadi |
 | FloorPhoto | floor, image, order | Qavat uchun ko'p rasm |
+| Space | floor, zone_id, status (for_rent/opening_soon/repair), area_m2, phone; (floor, zone_id) unique | Xaritadagi bo'sh joy; faqat markaz admini boshqaradi |
 | ShopPhoto | shop, image, order | Do'kon uchun ko'p rasm, doimiy qo'shiladi |
 | InstagramPost | mall yoki shop (bittasi), url, kind (post/video), order, is_published | Instagram post/video havolasi, saytda ko'rsatiladi |
 | Notification | user, channel (telegram/email/web), title, body, promotion, status, sent_at | Xabarlar navbati va tarixi. Buyurtma holati xabari qurildi |

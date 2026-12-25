@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Savdo markazi API
-  version: 0.14.0
+  version: 0.16.0
   description: |-
     Savdo markazi portali: katalog, hisob, savat va buyurtma. Narxlar butun so‘mda.
 
@@ -1058,7 +1058,8 @@ paths:
   /api/v1/floors/:
     get:
       operationId: floors_list
-      description: Faqat nashr qilingan qavatlar.
+      description: Faqat nashr qilingan qavatlar. `spaces` — qavatdagi bo‘sh do‘kon
+        joylari.
       summary: Qavatlar
       parameters:
       - in: query
@@ -2130,6 +2131,11 @@ components:
           items:
             $ref: '#/components/schemas/FloorPhoto'
           readOnly: true
+        spaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceRef'
+          readOnly: true
       required:
       - description
       - id
@@ -2137,6 +2143,7 @@ components:
       - name
       - number
       - photos
+      - spaces
     FloorPhoto:
       type: object
       properties:
@@ -2470,7 +2477,7 @@ components:
         shop:
           $ref: '#/components/schemas/OrderShop'
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/OrderStatusEnum'
         total:
           type: integer
         has_unpriced_items:
@@ -2519,6 +2526,20 @@ components:
       required:
       - id
       - name
+    OrderStatusEnum:
+      enum:
+      - new
+      - accepted
+      - ready
+      - done
+      - cancelled
+      type: string
+      description: |-
+        * `new` - New
+        * `accepted` - Accepted by the shop
+        * `ready` - Ready
+        * `done` - Done
+        * `cancelled` - Cancelled
     PaginatedCommentaryList:
       type: object
       required:
@@ -2947,20 +2968,33 @@ components:
       - id
       - name
       - photo
-    StatusEnum:
+    SpaceRef:
+      type: object
+      properties:
+        zone_id:
+          type: string
+        status:
+          $ref: '#/components/schemas/SpaceRefStatusEnum'
+        area_m2:
+          type: integer
+          nullable: true
+        phone:
+          type: string
+      required:
+      - area_m2
+      - phone
+      - status
+      - zone_id
+    SpaceRefStatusEnum:
       enum:
-      - new
-      - accepted
-      - ready
-      - done
-      - cancelled
+      - for_rent
+      - opening_soon
+      - repair
       type: string
       description: |-
-        * `new` - New
-        * `accepted` - Accepted by the shop
-        * `ready` - Ready
-        * `done` - Done
-        * `cancelled` - Cancelled
+        * `for_rent` - For rent
+        * `opening_soon` - Opening soon
+        * `repair` - Repair
     TelegramLink:
       type: object
       properties:

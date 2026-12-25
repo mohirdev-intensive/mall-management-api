@@ -1,11 +1,11 @@
-from django.db.models import Prefetch, Q
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 from rest_framework import generics, filters
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Category, Floor, InstagramPost, Mall, News, Promotion, Shop
+from .models import Category, Floor, InstagramPost, Mall, News, Promotion, Shop, Space
 from .serializers import (
     LANGUAGE_SUFFIX,
     CategorySerializer,
@@ -51,7 +51,15 @@ class FloorListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        return Floor.objects.filter(is_published=True).prefetch_related('photos')
+        # A zone taken by a shop the site shows is not empty, even if a space row is still there.
+        taken = Shop.objects.filter(
+            floor=OuterRef('floor'), zone_id=OuterRef('zone_id'), status=Shop.Status.PUBLISHED, is_active=True,
+        )
+        return (
+            Floor.objects.filter(is_published=True)
+            .select_related('mall')  # its phone is the fallback for a space without one
+            .prefetch_related('photos', Prefetch('spaces', queryset=Space.objects.filter(~Exists(taken))))
+        )
 
 
 class ShopListView(generics.ListAPIView):

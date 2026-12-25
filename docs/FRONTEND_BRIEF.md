@@ -107,8 +107,10 @@ Email havolasi sahifasi ochilishi bilan tasdiqlamasin: foydalanuvchi tugmani bos
 
 ## 7. Xarita
 
-- `GET floors/` → `[{id, number, name, description, map_svg, photos}]`. 1-qavat `number: 0`, 5-qavat `number: 4`.
+- `GET floors/` → `[{id, number, name, description, map_svg, photos, spaces}]`. 1-qavat `number: 0`, 5-qavat `number: 4`.
   Ekranda `name` ni ko'rsating, `number` faqat filtr uchun.
+- `spaces` (bo'sh joylar): `[{zone_id, status, area_m2, phone}]`; `status`: `for_rent`, `opening_soon`, `repair`;
+  `area_m2` son yoki `null`; `phone` bo'sh satr bo'lishi mumkin.
 - `GET shops/?floor=<number>` → har do'konda `slug` va `zone_id` (20 tadan sahifalangan: `next` bo'yicha hammasini oling).
 - SVG'ni `fetch` qiling, DOMPurify bilan tozalab sahifaga qo'ying. `<img>` ichida do'konlar bosilmaydi.
 - `id == zone_id` bo'lgan shakl do'kon: ajratib ko'rsating, bosilganda `/shops/:slug`.

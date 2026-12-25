@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-26 — "Published shop" for empty places means published and active
+Why: a shop with `is_active=False` is hidden on the site (the rent ended), so its zone is empty. The same rule as in `shops/`. The API also filters taken zones, because a shop can be published after the place was marked.
+Rejected: checking `status` only (a closed shop would block its own zone for ever); deleting the Space row when a shop is published (loses data the admin entered).
+Revisit when: the mall wants to announce who comes next to a place that is still taken.
+
 ## 2026-12-25 — Admin 2FA with django-otp TOTP, self-enrolment at first login
 Why: the developer asked for the quickest second factor; django-otp 1.8.1 gives the device model, code check, replay protection and back-off on wrong codes. It works without Telegram or email. Own 2FA page instead of OTPAdminSite, which needs devices created beforehand.
 Accepted risk: until a new account enrols, the password alone is enough to enrol, so staff sign in right after getting an account. TOTP secrets are stored unencrypted in the database (django-otp default). No backup codes: the superuser resets a lost device.

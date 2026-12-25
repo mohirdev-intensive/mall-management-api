@@ -33,6 +33,7 @@ from .models import (
     Promotion,
     Shop,
     ShopPhoto,
+    Space,
     SupportMessage,
     User,
     Video,
@@ -208,6 +209,15 @@ class FloorAdmin(admin.ModelAdmin):
     list_filter = ('mall', 'is_published')
     search_fields = LANGUAGE_SEARCH
     inlines = [FloorPhotoInline]
+
+
+@admin.register(Space, site=mall_admin_site)
+class SpaceAdmin(admin.ModelAdmin):
+    """Empty places on the map: for rent, opening soon or under repair. Mall admin only."""
+
+    list_display = ('zone_id', 'floor', 'status', 'area_m2', 'phone')
+    list_filter = ('floor', 'status')
+    search_fields = ('zone_id', 'phone')
 
 
 @admin.register(Category, site=mall_admin_site)

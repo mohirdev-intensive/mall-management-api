@@ -10,7 +10,7 @@ from rest_framework import serializers
 
 from . import auth_views, catalog_views, comment_views, order_views, views
 from . import serializers as catalog
-from .models import Item, Order, User
+from .models import Item, Order, Space, User
 
 
 # ---------- Shapes of the answers that views build by hand ----------
@@ -91,6 +91,13 @@ class FloorRefSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     number = serializers.IntegerField()
     name = serializers.CharField()
+
+
+class SpaceRefSerializer(serializers.Serializer):
+    zone_id = serializers.CharField()
+    status = serializers.ChoiceField(choices=Space.Status.choices)
+    area_m2 = serializers.IntegerField(allow_null=True)
+    phone = serializers.CharField(allow_blank=True)
 
 
 class CartLineSerializer(serializers.Serializer):
@@ -182,6 +189,7 @@ for _method in (catalog.FloorPhotoSerializer.get_image, catalog.FloorSerializer.
                 catalog.NewsSerializer.get_image, catalog.InstagramPostSerializer.get_cover):
     extend_schema_field(_URL)(_method)
 extend_schema_field(FloorRefSerializer)(catalog.ShopListSerializer.get_floor)
+extend_schema_field(SpaceRefSerializer(many=True))(catalog.FloorSerializer.get_spaces)
 extend_schema_field(NamedShopSerializer)(catalog.PromotionSerializer.get_shop)
 extend_schema_field(NamedShopSerializer(allow_null=True))(catalog.InstagramPostSerializer.get_shop)
 extend_schema_field(NamedShopSerializer)(catalog.ItemDetailSerializer.get_shop)
@@ -231,7 +239,7 @@ doc(catalog_views.MallView, 'get', 'Katalog', 'Savdo markazi', 'Nomi, manzili va
     errors=[404], parameters=[LANG])
 doc(catalog_views.CategoryListView, 'get', 'Katalog', 'Kategoriyalar', 'Do‘konlarni filtrlash uchun.',
     catalog.CategorySerializer(many=True), parameters=[LANG])
-doc(catalog_views.FloorListView, 'get', 'Katalog', 'Qavatlar', 'Faqat nashr qilingan qavatlar.',
+doc(catalog_views.FloorListView, 'get', 'Katalog', 'Qavatlar', 'Faqat nashr qilingan qavatlar. `spaces` — qavatdagi bo‘sh do‘kon joylari.',
     catalog.FloorSerializer(many=True), parameters=[LANG])
 doc(catalog_views.ShopListView, 'get', 'Katalog', 'Do‘konlar va qidiruv', 'Sahifada 20 tadan.', catalog.ShopListSerializer,
     errors=[400, 404], parameters=[

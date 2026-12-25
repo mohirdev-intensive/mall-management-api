@@ -39,6 +39,7 @@ Hisob berilgach, birinchi kirishni darrov o‘zingiz bajaring: QR kod ulanmagan 
 | Markaz ma’lumoti | Malls | Nom va manzil (4 tilda), telefon, ish vaqti, koordinata, sayt, Instagram; pastda rasm va videolar | |
 | Yangilik | News → Add | Sarlavha va matn (uz-lat, ru majburiy), rasm, `published at` vaqtidan boshlab saytda | |
 | Qavat va xarita | Floors | Raqam, nom, SVG xarita, rasmlar; `is published` belgisi bilan saytda chiqadi | Xarita talablari: `docs/chizma_talablari.md` |
+| Bo‘sh joylar | Spaces → Add | Qavat, `zone id` (xaritadagi maydon), holat (ijaraga / tez orada / ta’mirda), maydon m², telefon (bo‘sh bo‘lsa markaz telefoni) | Nashr qilingan do‘kon turgan joy saqlanmaydi. Ijarachi ko‘rmaydi |
 | Kategoriya | Categories | Nom (4 tilda), slug, tartib | |
 | Do‘kon ochish | Shops → Add | Nom, qavat, `zone id` (xaritadagi maydon), kategoriya, ijarachi. Do‘kon qoralama bo‘lib ochiladi | Matn, rasm va nashr qilishni ijarachi qiladi |
 | Ijarani boshqarish | Shops → do‘kon | Qavat, maydon, kategoriya, ijarachilar; `is active` ni o‘chirsa do‘kon saytdan yo‘qoladi | Do‘kon nomini keyin o‘zgartira olmaydi |
