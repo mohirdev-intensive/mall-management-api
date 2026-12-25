@@ -124,6 +124,14 @@ def log_in():
     final, html = fetch(url, urlencode(form).encode())
     if '/login/' in final:
         sys.exit(f'Login failed (is this a mall admin account?): {errors(html)}')
+    if '/2fa/' in final:
+        if 'Skaner ishlamasa' in html:  # the QR page of core/two_factor.html
+            sys.exit('Two-factor login is not set up for this account: sign in to /admin/ in a browser first.')
+        form = dict(Form(html).fields)
+        form['code'] = os.environ.get('ADMIN_OTP') or input('6-digit code from the authenticator app: ')
+        final, html = fetch(final, urlencode(form).encode())
+        if '/2fa/' in final:
+            sys.exit('Wrong code.')
 
 
 def existing_floors():

@@ -76,6 +76,8 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'drf_spectacular',
     'drf_spectacular_sidecar',
+    'django_otp',
+    'django_otp.plugins.otp_totp',
     'core',
 ]
 
@@ -91,6 +93,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django_otp.middleware.OTPMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -183,6 +186,12 @@ AUTHENTICATION_BACKENDS = [
     'core.auth_backends.PhoneBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
+
+# Second factor for the two admin sites: a 6-digit code from an authenticator app (core/admin_2fa.py).
+# On unless DJANGO_ADMIN_2FA=0. The customer API is not affected.
+ADMIN_2FA = env_bool('DJANGO_ADMIN_2FA', default=True)
+OTP_TOTP_ISSUER = 'Savdo markazi'  # the account name shown in the authenticator app
+TEST_RUNNER = 'core.test_runner.TestRunner'
 
 # Cookies cross-site: the React app (Netlify) and the API (DigitalOcean) are on different
 # domains. In production the cookies must be Secure and SameSite=None (decisions, Stage 5).

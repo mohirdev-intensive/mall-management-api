@@ -1,12 +1,20 @@
 from functools import partial
 
 from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin import AdminSite
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.core.exceptions import ValidationError
-from django.urls import path
 from django.db.models import Q
+from django.shortcuts import redirect
+from django.urls import path, reverse
+from django.utils.http import urlencode
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_protect
+from django_otp.plugins.otp_totp.models import TOTPDevice
+
+from .admin_2fa import two_factor
 
 from .admin_telegram import link_telegram
 from .models import (
@@ -36,9 +44,29 @@ class TelegramLinkSite(AdminSite):
 
     index_template = 'core/admin_index.html'
 
+    role = None  # who may use the site
+
+    def role_allows(self, user):
+        return user.is_authenticated and user.is_active and user.role == self.role
+
+    def has_permission(self, request):
+        return self.role_allows(request.user) and (not settings.ADMIN_2FA or request.user.is_verified())
+
+    def login(self, request, extra_context=None):
+        # Password accepted, code not yet: go to the second step.
+        if settings.ADMIN_2FA and self.role_allows(request.user) and not request.user.is_verified():
+            target = request.GET.get('next', reverse(f'{self.name}:index'))
+            return redirect(f"{reverse(f'{self.name}:two_factor')}?{urlencode({'next': target})}")
+        return super().login(request, extra_context)
+
     def get_urls(self):
         page = self.admin_view(partial(link_telegram, self))
-        return [path('telegram/', page, name='telegram')] + super().get_urls()
+        # Not wrapped in admin_view: that needs the second factor, which this page gives.
+        second_step = never_cache(csrf_protect(partial(two_factor, self)))
+        return [
+            path('2fa/', second_step, name='two_factor'),
+            path('telegram/', page, name='telegram'),
+        ] + super().get_urls()
 
 
 class MallAdminSite(TelegramLinkSite):
@@ -47,11 +75,7 @@ class MallAdminSite(TelegramLinkSite):
     site_header = 'Mall administration'
     site_title = 'Mall admin'
     index_title = 'Dashboard'
-
-    def has_permission(self, request):
-        # Only admins. A tenant who logs in here is sent back to the login page.
-        user = request.user
-        return user.is_authenticated and user.is_active and user.role == User.Role.ADMIN
+    role = User.Role.ADMIN  # a tenant who logs in here is sent back to the login page
 
 
 class TenantAdminSite(TelegramLinkSite):
@@ -63,10 +87,7 @@ class TenantAdminSite(TelegramLinkSite):
     site_header = 'Tenant console'
     site_title = 'Tenant console'
     index_title = 'My shops'
-
-    def has_permission(self, request):
-        user = request.user
-        return user.is_authenticated and user.is_active and user.role == User.Role.TENANT
+    role = User.Role.TENANT
 
 
 mall_admin_site = MallAdminSite(name='mall_admin')
@@ -430,3 +451,28 @@ class CommentaryTenantAdmin(CommentaryAdminBase):
     def get_queryset(self, request):
         own = Q(shop__tenants=request.user) | Q(item__shop__tenants=request.user)
         return super().get_queryset(request).filter(own).distinct()
+
+
+# ---------- Second factor: the superuser can reset a lost phone ----------
+
+@admin.register(TOTPDevice, site=mall_admin_site)
+class TOTPDeviceAdmin(admin.ModelAdmin):
+    """Only whose device and whether it is confirmed: the secret is never shown. Delete = reset."""
+
+    list_display = ('user', 'confirmed')
+    fields = readonly_fields = ('user', 'confirmed')
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
