@@ -232,6 +232,7 @@ TEXTS = {
     ),
     'reset_no_account': ('Bu raqam bilan xaridor hisobi topilmadi.', 'Бу рақам билан харидор ҳисоби топилмади.', 'Аккаунт покупателя с этим номером не найден.', 'No customer account has this number.'),
     'reset_wait': ('Kod hozirgina yuborildi. Bir daqiqadan keyin qayta urinib ko‘ring.', 'Код ҳозиргина юборилди. Бир дақиқадан кейин қайта уриниб кўринг.', 'Код только что отправлен. Повторите через минуту.', 'A code was just sent. Try again in a minute.'),
+    'continue_on_site': ('Kodni saytga kiriting:', 'Кодни сайтга киритинг:', 'Введите код на сайте:', 'Enter the code on the website:'),
     'confirm_cancel': ('Buyurtma bekor qilinsinmi? Buni qaytarib bo‘lmaydi.', 'Буюртма бекор қилинсинми? Буни қайтариб бўлмайди.', 'Отменить заказ? Это нельзя вернуть.', 'Cancel the order? This cannot be undone.'),
     'yes_cancel': ('Ha, bekor qilinsin', 'Ҳа, бекор қилинсин', 'Да, отменить', 'Yes, cancel it'),
     'order_moved': ('Buyurtma holati allaqachon o‘zgargan.', 'Буюртма ҳолати аллақачон ўзгарган.', 'Статус заказа уже изменён.', 'The order status has already changed.'),

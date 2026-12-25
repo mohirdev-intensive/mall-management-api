@@ -120,5 +120,27 @@ class DispatchTests(TransactionTestCase):
             'text': None, 'contact': Contact(phone_number='998901112233', first_name='A', user_id=7)}))
         self.assertIn('Password reset code:', self.texts(shared)[0])
 
+    def share_contact_after(self, start):
+        Account.objects.get_or_create(username='+998901112233', phone='+998901112233')
+        self.feed(message(start))
+        sent = message('x', update_id=5).message.model_copy(update={
+            'text': None, 'contact': Contact(phone_number='998901112233', first_name='A', user_id=7)})
+        return self.feed(Update(update_id=5, message=sent))
+
+    @override_settings(FRONTEND_URL='https://mall.example')
+    def test_code_is_followed_by_a_button_to_the_site(self):
+        button = self.share_contact_after('/start reset')[-1].reply_markup.inline_keyboard[0][0]
+        self.assertEqual(button.url, 'https://mall.example/reset?step=code&lang=en')
+
+    @override_settings(FRONTEND_URL='http://localhost:5173')
+    def test_no_button_for_a_local_site(self):
+        self.assertEqual(len(self.share_contact_after('/start reset')), 1)  # Telegram refuses such links
+
+    @override_settings(FRONTEND_URL='https://mall.example')
+    def test_verifying_the_phone_leads_to_the_verify_page(self):
+        user = Account.objects.create(username='+998901112233', phone='+998901112233')
+        calls = self.share_contact_after(f'/start {create_link_code(user).code}')
+        self.assertEqual(calls[-1].reply_markup.inline_keyboard[0][0].url, 'https://mall.example/verify?lang=en')
+
     def test_group_chats_get_no_answer(self):
         self.assertEqual(self.feed(message('🛒 Cart', chat_type='group')), [])

@@ -33,7 +33,7 @@ from . import bot_catalog as catalog
 from . import bot_shopping as shopping
 from . import bot_staff as staff
 from .bot_lang import language_for, set_language, toggle_order_updates
-from .bot_screen import Button, Screen
+from .bot_screen import Button, Screen, site_row
 from .bot_texts import LANGUAGE_NAMES, LANGUAGES, TEXTS, t
 from .telegram import (
     RESET_START,
@@ -172,6 +172,10 @@ async def start_plain(message: Message) -> None:
     await send(message, language_screen(lang))
 
 
+# Where the person types the code they have just received.
+CODE_PAGES = {'code_sent': '/verify', 'reset_code': '/reset?step=code'}
+
+
 async def got_contact(message: Message) -> None:
     contact = message.contact
     lang = await lang_of(message)
@@ -182,6 +186,10 @@ async def got_contact(message: Message) -> None:
         key, code = reset
     url = f'{settings.FRONTEND_URL}/reset?step=code'
     await message.answer(t(key, lang, code=code, url=url), reply_markup=menu_keyboard(lang))
+    # A second message: one message cannot carry both the menu keyboard and a link button.
+    rows = site_row(CODE_PAGES[key], lang) if key in CODE_PAGES else []
+    if rows:
+        await send(message, Screen(t('continue_on_site', lang), rows))
 
 
 async def choose_language(message: Message) -> None:

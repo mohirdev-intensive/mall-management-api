@@ -1,5 +1,5 @@
 ## Now
-Phase 4 (Build), sprint to 27 December. 0.18.0: password reset through the bot; website part pending (branch feat/frontend).
+Phase 4 (Build), sprint to 27 December. 0.19.0: bot password reset with a button to the site; website part in progress (branch feat/frontend).
 Next: review (/code-review), production media/ and mail values, deploy; website uses the new API fields.
 
 ## Open
@@ -57,3 +57,4 @@ Next: review (/code-review), production media/ and mail values, deploy; website 
 - [x] Empty shop places: admin, `floors/` → `spaces` and the website map (0.16.0)
 - [x] BACKEND_BRIEF part B, SMTP settings, map zone check, complaint button and comment notice (0.17.0)
 - [x] Password reset through the Telegram bot, backend (0.18.0)
+- [x] Bot: button to the website after a code (0.19.0)

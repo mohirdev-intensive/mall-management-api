@@ -2,6 +2,15 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-26 — Button to the website after the bot's code (0.19.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- After the bot sends a code for phone verification or password reset, a button opens the page where it is typed. Shown only when `DJANGO_FRONTEND_URL` is a public https address.
+
+### Fixed
+- Phone verification in the bot failed when Telegram sent the contact's number without `+`.
+
 ## 2026-12-26 — Password reset through the Telegram bot (0.18.0)
 Source: Ilyos, 2026-12-26
 
