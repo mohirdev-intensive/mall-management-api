@@ -1,6 +1,6 @@
 ## Now
-Phase 4 -> 5. 0.21.1 and CI are pushed on feat/frontend (first run green), not merged.
-Next (demo day, 27 Dec): demo data and video, click through on a real phone, then deploy ("Before the first deploy" in docs/DEPLOY.md).
+Phase 5 (Ship). 0.21.1 is on main and prod; docker-compose.prod.yml and the Caddy steps are written, tested locally only.
+Next: merge deploy/prod-compose, then first deploy by docs/DEPLOY.md (domain, server .env, Caddy, Netlify).
 
 ## Open
 - [ ] Developer: make the AI demo video (HeyGen), under 50 MB, and upload it in /admin/

@@ -230,3 +230,11 @@
 - **Muqobil:** `main` dan to'g'ridan-to'g'ri deploy (sodda, har bir merge jonli bo'ladi).
 - **Tekshiruv savoli:** nega CI yiqilsa ham ruleset bo'lmasa kod prod'ga kirib ketadi?
 - **Holat:** needs review
+
+## 2026-12-27 — Umumiy reverse proxy va alohida prod compose
+- **Stage / faza:** Phase 5
+- **Qaror / vaziyat:** serverda port ochilmaydi; Caddy `proxy` tarmog'i orqali faqat `web` ni ko'radi.
+- **Nega:** baza porti internetga chiqmaydi; 80/443 ni bitta Caddy boshqaradi.
+- **Muqobil:** portni `127.0.0.1` ga bog'lash (bitta loyihali serverda yetarli).
+- **Tekshiruv savoli:** nega `db` xizmati `proxy` tarmog'iga ulanmaydi?
+- **Holat:** needs review

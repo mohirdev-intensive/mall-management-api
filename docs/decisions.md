@@ -5,6 +5,11 @@ hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
 <!--
+## 2026-12-27 — The server runs `docker-compose.prod.yml` behind the shared Caddy
+Why: The server already has one Caddy for all projects (umumiy-caddy.md), so the project publishes no port; only `web` joins the `proxy` network (`mall-web`), and Caddy serves `media/` from the volume with a CORS header for the Netlify site. A separate full file keeps the local `docker-compose.yml` unchanged. The bot stays on polling.
+Rejected: an override file on top of `docker-compose.yml` (published ports are merged, not replaced, without `!reset`), an own Caddy in this project (ports 80/443 are taken), webhook for the first deploy (more to configure).
+Revisit when: a shared parent domain is available (cookies on Safari) or the bot needs a webhook.
+
 ## 2026-12-27 — Production is a separate `prod` branch that takes pull requests from `main` only
 Why: The developer asked that untested code cannot reach the server. GitHub rulesets cannot limit the source branch of a pull request, so a CI job fails for any source but this repository's `main`, and the ruleset makes that job and the tests required.
 Rejected: deploying from `main` (every merge would be live), automatic deploy from CI (needs server secrets in GitHub; not set up).
