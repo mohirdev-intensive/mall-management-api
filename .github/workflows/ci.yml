@@ -5,7 +5,7 @@ name: CI
 on:
   push:
   pull_request:
-    branches: [main]
+    branches: [main, prod]
 
 permissions:
   contents: read
@@ -16,6 +16,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  prod-source:
+    name: Only main may go to prod
+    if: github.event_name == 'pull_request' && github.base_ref == 'prod'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # A fork also has a branch called "main", so the repository is checked too.
+      - name: The pull request must come from this repository's main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REF" != "main" ] || [ "$HEAD_REPO" != "$THIS_REPO" ]; then
+            echo "::error::prod accepts pull requests only from main (got $HEAD_REPO:$HEAD_REF)."
+            exit 1
+          fi
+
   backend:
     name: Backend tests
     runs-on: ubuntu-latest

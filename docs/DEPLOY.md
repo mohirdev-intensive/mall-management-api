@@ -34,8 +34,22 @@ Put these in `src/backend/.env` on the server, or in the server environment. Nam
 HTTPS: `DJANGO_BEHIND_PROXY=1`, `DJANGO_SECURE_SSL_REDIRECT=1`, `DJANGO_HSTS_SECONDS=31536000`
 (set these only after HTTPS works).
 
+## Branches: what reaches the server
+`feature branch -> pull request -> main -> pull request -> prod`. The server and Netlify (production
+branch) use `prod` only. CI runs the tests on both pull requests, and the job "Only main may go to
+prod" fails for any other source.
+
+GitHub settings (Settings -> Rules -> Rulesets -> New branch ruleset, needs repository admin):
+- Target branch `prod`, enforcement **Active**, bypass list empty.
+- Restrict deletions; Block force pushes.
+- Require a pull request before merging (blocks direct push).
+- Require status checks, branch up to date not required: `Only main may go to prod`, `Backend tests`,
+  `Website lint and build`, `Docs format`.
+- A second ruleset for `main` with the same rules except `Only main may go to prod`.
+
 ## Deploy
-1. On the server: `git fetch --tags && git checkout v<X.Y.Z>` (the tag to release).
+1. Merge the `main -> prod` pull request with a merge commit, tag it, then on the server:
+   `git fetch --tags && git checkout v<X.Y.Z>` (a tag on `prod`).
 2. `docker compose up -d --build`
 3. Check: `curl -s https://<api-host>/api/v1/health/` must return 200 and the version.
 4. Check the site: open the Netlify address, the catalog must load shops from the API.

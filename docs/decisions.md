@@ -5,6 +5,11 @@ hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
 <!--
+## 2026-12-27 — Production is a separate `prod` branch that takes pull requests from `main` only
+Why: The developer asked that untested code cannot reach the server. GitHub rulesets cannot limit the source branch of a pull request, so a CI job fails for any source but this repository's `main`, and the ruleset makes that job and the tests required.
+Rejected: deploying from `main` (every merge would be live), automatic deploy from CI (needs server secrets in GitHub; not set up).
+Revisit when: deploy is automated.
+
 ## 2026-12-26 — CI with GitHub Actions now, CD later
 Why: developer's decision. CI tests and builds on every push and needs no secrets; all its steps passed on a clean copy (263 tests, website lint and build, docs check).
 Rejected: CD now (no manual deploy has been done yet, needs server access and secrets the day before the demo). Netlify does not wait for CI, so a red run does not stop a Netlify deploy.
