@@ -1,6 +1,6 @@
 ## Now
-Phase 4 -> 5. 0.21.1 (review fixes) is on feat/frontend, not merged; 263 backend tests pass, website builds.
-Next: commit, demo data, click through on a real phone, then deploy ("Before the first deploy" in docs/DEPLOY.md).
+Phase 4 -> 5. 0.21.1 and CI are pushed on feat/frontend (first run green), not merged.
+Next: demo data, click through on a real phone, then deploy ("Before the first deploy" in docs/DEPLOY.md).
 
 ## Open
 - [ ] Review nit: the reset confirm answer can tell whether a phone is registered (password similarity check)
@@ -36,7 +36,6 @@ Next: commit, demo data, click through on a real phone, then deploy ("Before the
 - [ ] Developer: fit Stage 5b (marketplace: cart, orders) into the 6-day plan. Bot is minimal, 2FA after 27 December. Stage 5b still needs a cut or an extended date (#12)
 - [ ] Next version (after the demo): product import/export for shops with django-import-export, each shop only its own products
 - [ ] Next version (after the demo): shops add their own products through the Telegram bot
-- [ ] Push the CI workflow and check that the first GitHub Actions run is green
 - [ ] CD: deploy automatically only after CI passes, added after the first manual deploy
 
 ## Phases
@@ -45,6 +44,7 @@ Next: commit, demo data, click through on a real phone, then deploy ("Before the
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] CI: GitHub Actions for backend tests, website build and docs check; first run green (0.21.1)
 - [x] Independent review of feat/frontend (10 findings) and 8 fixes (0.21.1)
 - [x] Website: featured shops, shop floor on the order page, Instagram player, photo and video rows (0.21.0)
 - [x] New website in design D: all public and buyer pages, 4 languages (0.15.0)
