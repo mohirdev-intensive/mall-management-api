@@ -150,3 +150,75 @@
 - **Muqobil:** Django Group va permissionlarni bazada berish (moslashuvchan, lekin har muhitda sozlash kerak).
 - **Tekshiruv savoli:** Ertaga yangi `Coupon` modeli qo'shilsa, markaz admini uni ko'ra oladimi? Nega?
 - **Holat:** needs review
+
+## 2026-12-25 — Generating SVG maps from a script
+- **Stage / faza:** Stage 4, Phase 4
+- **Qaror / vaziyat:** 5 qavat chizmasi qo'lda emas, `scripts/make_floor_maps.py` bilan chiziladi. Har bosiladigan do'konda `id` bor, u admin'dagi "Zone ID" ga yoziladi. "3D" aslida izometrik proyeksiya (2D vektorlar).
+- **Nega:** Zina, lift va hojatxona hamma qavatda bir joyda turishi kerak; kod buni kafolatlaydi va o'zgartirish bir joyda qilinadi.
+- **Muqobil:** Figma yoki Inkscape'da qo'lda chizish (chiroyliroq detallar, lekin o'zgartirish qiyin).
+- **Tekshiruv savoli:** SVG'dagi `id` va bazadagi `zone_id` mos kelmasa, saytda nima bo'ladi?
+- **Holat:** needs review
+
+## 2026-12-25 — Driving the Django admin from a script
+- **Stage / faza:** Stage 4, Phase 4
+- **Qaror / vaziyat:** `scripts/upload_floor_maps.py` brauzerdek ishlaydi: login, formani o'qish, CSRF token bilan multipart POST.
+- **Nega:** Admin ruxsatlari va SVG tekshiruvi ham sinaladi. Parol kodga yozilmaydi (so'raladi yoki muhit o'zgaruvchisidan olinadi).
+- **Muqobil:** Django management command (qisqaroq va ishonchliroq, lekin admin panelni sinamaydi).
+- **Tekshiruv savoli:** CSRF token nima uchun kerak va script uni qayerdan oldi?
+- **Holat:** needs review
+
+## 2026-12-25 — Two-factor login with TOTP (django-otp)
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** `/admin/` va `/tenant/` ga parol + authenticator ilovasi kodi.
+- **Nega:** Server va telefon bitta sirli kalitni biladi; kod shu kalit va joriy vaqtdan (30 soniya) hisoblanadi, shuning uchun internet yoki SMS kerak emas.
+- **Muqobil:** Telegram orqali kod (bot ishlamasa admin kira olmay qoladi).
+- **Tekshiruv savoli:** Nega telefon vaqti noto'g'ri bo'lsa kod o'tmaydi?
+- **Holat:** needs review
+
+## 2026-12-26 — Prefetch with a subquery (N+1)
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** `floors/` javobidagi bo'sh joylar `Prefetch('spaces', queryset=...filter(~Exists(do'kon)))` bilan olinadi.
+- **Nega:** Qavatlar soni qancha bo'lsa ham so'rovlar soni 3 ta qoladi; band joylar bazaning o'zida chiqarib tashlanadi.
+- **Muqobil:** Har bir qavat uchun alohida so'rov (N+1) yoki hammasini olib Python'da saralash.
+- **Tekshiruv savoli:** N+1 muammosi nima va uni qaysi test ushlaydi?
+- **Holat:** needs review
+
+## 2026-12-26 — "Ma'lumot yo'q" degani "bo'sh" degani emas
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** Do'koni ham, holati ham yo'q joy saytda "ma'lumot yo'q" deb ko'rsatiladi; "ijaraga beriladi" faqat admin belgilaganda.
+- **Nega:** Do'kon draft bo'lishi yoki zone_id xato yozilishi mumkin; sayt taxmin qilsa band joyni ijaraga e'lon qiladi.
+- **Muqobil:** Frontend do'konsiz har qanday joyni bo'sh deb hisoblashi.
+- **Tekshiruv savoli:** Nega joy holatini frontend o'zi hisoblamaydi?
+- **Holat:** needs review
+
+## 2026-12-26 — SMTP and secrets in settings
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** email server manzili, login va parol `.env` dan o'qiladi; `EMAIL_TIMEOUT = 10`.
+- **Nega:** parol git'ga tushmaydi; timeout bo'lmasa javob bermayotgan server so'rovni osiltirib qo'yadi.
+- **Muqobil:** email xizmatining API kutubxonasi (yana bitta bog'liqlik).
+- **Tekshiruv savoli:** `.env` va `.env.example` farqi nima?
+- **Holat:** needs review
+
+## 2026-12-26 — Password reset and account pre-hijacking
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** bot orqali tiklashda telefon tasdiqlanadi, eski sessiyalar tugatiladi, tasdiqlanmagan hisobning email'i o'chiriladi.
+- **Nega:** kimdir boshqa odamning raqami bilan oldindan hisob ochib, o'z email'ini qoldirishi mumkin; u keyin qayta kira olmasligi kerak.
+- **Muqobil:** faqat parolni almashtirish (hujumchining email'i va sessiyasi qolib ketadi).
+- **Tekshiruv savoli:** parol almashgandan keyin eski refresh token nega bekor qilinishi kerak?
+- **Holat:** needs review
+
+## 2026-12-26 — Mustaqil review va "qulaylik yoki xavfsizlik" tanlovi
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** alohida reviewer 10 ta muammo topdi, 8 tasi tuzatildi. Bot orqali tiklashda tasdiqlangan email saqlanadi, lekin qayta tasdiqlanishi kerak.
+- **Nega:** email tasdiqlangan bo'lib qolsa, sizning raqamingizga hisob ochgan odam uni qaytarib olardi; o'chirilsa, haqiqiy mijoz manzilini yo'qotardi.
+- **Muqobil:** o'chirish (sodda, mijozga noqulay) yoki saqlash (qulay, xavfli).
+- **Tekshiruv savoli:** nega eski email tasdiqlash havolasi parol almashgandan keyin ishlamasligi kerak?
+- **Holat:** needs review
+
+## 2026-12-26 — CI va CD farqi
+- **Stage / faza:** Phase 4 -> 5
+- **Qaror / vaziyat:** GitHub Actions'da CI yozildi (backend testlari, sayt lint va build, hujjat formati); CD keyinga qoldirildi.
+- **Nega:** CI har push'da kodni toza mashinada tekshiradi, "menda ishlayapti" muammosini ushlaydi. CD serverga o'zi joylaydi, unga server kaliti va sinalgan qo'lda deploy kerak.
+- **Muqobil:** testlarni faqat o'z kompyuterida ishlatish (unutilishi oson). CI va CD'ni birga qilish (qo'lda deploy ishlagandan keyin yaxshi).
+- **Tekshiruv savoli:** nega CI'da baza paroli ochiq yozilsa bo'ladi, lekin server `.env` dagi parol yozilmaydi?
+- **Holat:** needs review

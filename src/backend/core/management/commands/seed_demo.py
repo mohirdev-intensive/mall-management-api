@@ -6,12 +6,15 @@ All names and prices are invented. Shops get the slug prefix "demo-", so they ar
 """
 
 from datetime import time
+from io import BytesIO
 
 from django.conf import settings
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from PIL import Image
 
-from core.models import Category, Floor, Item, Mall, Shop
+from core.models import Category, Floor, InstagramPost, Item, Mall, Shop
 
 from ._demo_data import CATEGORIES, FLOORS, SHOPS
 
@@ -40,6 +43,13 @@ def to_cyrillic(text):
 
 def four(prefix, uz, ru, en):
     return {f'{prefix}_uz_lat': uz, f'{prefix}_uz_cyr': to_cyrillic(uz), f'{prefix}_ru': ru, f'{prefix}_en': en}
+
+
+def demo_picture(number):
+    buffer = BytesIO()
+    color = (80 + number * 37 % 150, 90 + number * 71 % 140, 110 + number * 13 % 120)
+    Image.new('RGB', (400, 400), color).save(buffer, 'PNG')
+    return ContentFile(buffer.getvalue())
 
 
 class Command(BaseCommand):
@@ -89,7 +99,7 @@ class Command(BaseCommand):
                 elif data['kind'] == Item.Kind.SERVICE and position % 3 == 0:
                     price_type = Item.PriceType.FROM
                 sold_out = data['kind'] == Item.Kind.PRODUCT and position == 19
-                _, created = Item.objects.get_or_create(
+                item, created = Item.objects.get_or_create(
                     shop=shop, name_uz_lat=uz,
                     defaults={
                         **four('name', uz, ru, en), 'kind': data['kind'], 'price_type': price_type, 'price': price,
@@ -98,4 +108,16 @@ class Command(BaseCommand):
                     },
                 )
                 new_items += created
+                # Every fourth item gets a plain demo picture, so the site shows both cases.
+                if position % 4 == 0 and not item.image:
+                    item.image.save(f'demo-{item.pk.hex}.png', demo_picture(position))
+        # Demo videos without a cover: covers are uploaded in the admin.
+        owners = [{'mall': mall}] + [{'shop': shop} for shop in Shop.objects.filter(slug__startswith='demo-')[:2]]
+        for position, owner in enumerate(owners):
+            uz, ru, en = 'Demo video', 'Демо видео', 'Demo video'
+            InstagramPost.objects.get_or_create(
+                url=f'https://www.instagram.com/reel/demo-{position + 1}/',
+                defaults={**owner, **four('title', uz, ru, en), 'kind': InstagramPost.Kind.VIDEO},
+            )
+
         self.stdout.write(f'Added {new_shops} shops and {new_items} items.')

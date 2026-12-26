@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from core.models import Floor, Item, Mall, Promotion, Shop
+from core.models import Floor, InstagramPost, Item, Mall, Promotion, Shop
 from core.tests.test_catalog import make_category, make_floor, make_mall, make_shop
 
 
@@ -130,3 +130,12 @@ class CatalogApiTests(APITestCase):
         response = self.client.get('/api/v1/categories/?lang=en')
 
         self.assertEqual({c['slug'] for c in response.json()}, {'clothing', 'cosmetics'})
+
+    def test_detail_shows_only_published_instagram_posts(self):
+        InstagramPost.objects.create(shop=self.shop, url='https://www.instagram.com/p/shown/')
+        InstagramPost.objects.create(shop=self.shop, url='https://www.instagram.com/p/hidden/', is_published=False)
+
+        response = self.client.get('/api/v1/shops/nike-store/')
+
+        self.assertEqual([p['url'] for p in response.json()['instagram_posts']],
+                         ['https://www.instagram.com/p/shown/'])

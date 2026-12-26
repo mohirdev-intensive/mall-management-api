@@ -10,7 +10,7 @@ from rest_framework import serializers
 
 from . import auth_views, catalog_views, comment_views, order_views, views
 from . import serializers as catalog
-from .models import Item, Order, User
+from .models import Item, Order, Space, User
 
 
 # ---------- Shapes of the answers that views build by hand ----------
@@ -23,6 +23,10 @@ class HealthSerializer(serializers.Serializer):
 
 class DetailSerializer(serializers.Serializer):
     detail = serializers.CharField()
+
+
+class TelegramResetDoneSerializer(DetailSerializer):
+    email_unverified = serializers.BooleanField(help_text='Email saqlandi, lekin qayta tasdiqlash kerak')
 
 
 class UserSerializer(serializers.Serializer):
@@ -93,10 +97,18 @@ class FloorRefSerializer(serializers.Serializer):
     name = serializers.CharField()
 
 
+class SpaceRefSerializer(serializers.Serializer):
+    zone_id = serializers.CharField()
+    status = serializers.ChoiceField(choices=Space.Status.choices)
+    area_m2 = serializers.IntegerField(allow_null=True)
+    phone = serializers.CharField(allow_blank=True)
+
+
 class CartLineSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     item_id = serializers.UUIDField()
     name = serializers.CharField()
+    image = serializers.URLField(allow_null=True)
     kind = serializers.ChoiceField(choices=Item.Kind.choices)
     price_type = serializers.ChoiceField(choices=Item.PriceType.choices)
     unit_price = serializers.IntegerField(allow_null=True)
@@ -125,10 +137,15 @@ class QuantitySerializer(serializers.Serializer):
 class OrderShopSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
+    slug = serializers.SlugField(allow_null=True, help_text='Do‘kon saytda ko‘rinmasa null')
+    floor = FloorRefSerializer(allow_null=True)
+    zone_id = serializers.CharField(allow_null=True, allow_blank=True)
 
 
 class OrderLineSerializer(serializers.Serializer):
+    item_id = serializers.UUIDField(allow_null=True, help_text='Mahsulot o‘chirilgan bo‘lsa null')
     name = serializers.CharField()
+    image = serializers.URLField(allow_null=True, help_text='Mahsulotning hozirgi rasmi')
     quantity = serializers.IntegerField()
     unit_price = serializers.IntegerField(allow_null=True)
     price_type = serializers.ChoiceField(choices=Item.PriceType.choices)
@@ -173,15 +190,19 @@ for _serializer, _fields in {
     catalog.ItemSerializer: ['name'],
     catalog.PromotionSerializer: ['title'],
     catalog.NewsSerializer: ['title', 'text'],
+    catalog.InstagramPostSerializer: ['title'],
 }.items():
     for _field in _fields:
         extend_schema_field(str)(getattr(_serializer, f'get_{_field}'))
 for _method in (catalog.FloorPhotoSerializer.get_image, catalog.FloorSerializer.get_map_svg,
                 catalog.ShopListSerializer.get_photo, catalog.PromotionSerializer.get_banner,
-                catalog.NewsSerializer.get_image):
+                catalog.NewsSerializer.get_image, catalog.InstagramPostSerializer.get_cover,
+                catalog.ItemSerializer.get_image):
     extend_schema_field(_URL)(_method)
 extend_schema_field(FloorRefSerializer)(catalog.ShopListSerializer.get_floor)
+extend_schema_field(SpaceRefSerializer(many=True))(catalog.FloorSerializer.get_spaces)
 extend_schema_field(NamedShopSerializer)(catalog.PromotionSerializer.get_shop)
+extend_schema_field(NamedShopSerializer(allow_null=True))(catalog.InstagramPostSerializer.get_shop)
 extend_schema_field(NamedShopSerializer)(catalog.ItemDetailSerializer.get_shop)
 extend_schema_field(VideoSerializer(many=True))(catalog.FeedbackMixin.get_videos)
 extend_schema_field(RatingSerializer)(catalog.FeedbackMixin.get_rating)
@@ -229,7 +250,7 @@ doc(catalog_views.MallView, 'get', 'Katalog', 'Savdo markazi', 'Nomi, manzili va
     errors=[404], parameters=[LANG])
 doc(catalog_views.CategoryListView, 'get', 'Katalog', 'Kategoriyalar', 'Do‘konlarni filtrlash uchun.',
     catalog.CategorySerializer(many=True), parameters=[LANG])
-doc(catalog_views.FloorListView, 'get', 'Katalog', 'Qavatlar', 'Faqat nashr qilingan qavatlar.',
+doc(catalog_views.FloorListView, 'get', 'Katalog', 'Qavatlar', 'Faqat nashr qilingan qavatlar. `spaces` — qavatdagi bo‘sh do‘kon joylari.',
     catalog.FloorSerializer(many=True), parameters=[LANG])
 doc(catalog_views.ShopListView, 'get', 'Katalog', 'Do‘konlar va qidiruv', 'Sahifada 20 tadan.', catalog.ShopListSerializer,
     errors=[400, 404], parameters=[
@@ -238,13 +259,20 @@ doc(catalog_views.ShopListView, 'get', 'Katalog', 'Do‘konlar va qidiruv', 'Sah
         query('lang_only', 'Faqat tanlangan tilda qidirish', OpenApiTypes.BOOL),
         query('category', 'Kategoriya slug’i'),
         query('floor', 'Qavat raqami', OpenApiTypes.INT),
+        query('featured', 'true: faqat tanlangan do‘konlar', OpenApiTypes.BOOL),
+        query('page_size', 'Sahifadagi do‘konlar soni: sukut 20, ko‘pi bilan 100', OpenApiTypes.INT),
     ])
 doc(catalog_views.ShopDetailView, 'get', 'Katalog', 'Do‘kon sahifasi', 'Mahsulotlar, aksiyalar va postlar bilan.',
     catalog.ShopDetailSerializer, errors=[404], parameters=[LANG])
 doc(catalog_views.PromotionListView, 'get', 'Katalog', 'Aksiyalar', 'Faqat hozir amal qilayotganlari, yangisi birinchi.',
     catalog.PromotionSerializer, parameters=[LANG])
-doc(catalog_views.InstagramPostListView, 'get', 'Katalog', 'Instagram postlari', 'Markazning o‘z postlari.',
-    catalog.InstagramPostSerializer(many=True))
+doc(catalog_views.InstagramPostListView, 'get', 'Katalog', 'Instagram postlari',
+    'Sukut bo‘yicha markazning o‘z postlari. `scope=all`: markaz va do‘konlar birga, ko‘pi bilan 12 ta.',
+    catalog.InstagramPostSerializer(many=True), parameters=[
+        LANG,
+        query('scope', '`all`: do‘kon postlari ham', enum=['all']),
+        query('kind', 'Faqat videolar', enum=['video']),
+    ])
 
 doc(auth_views.RegisterView, 'post', 'Hisob', 'Ro‘yxatdan o‘tish',
     'Xaridor hisobi yaratadi. Refresh token httpOnly cookie’da keladi.' + AUTH_LIMIT,
@@ -272,7 +300,7 @@ doc(auth_views.TelegramVerifyView, 'post', 'Tasdiqlash', 'Telefonni kod bilan ta
 doc(auth_views.TelegramPasswordResetRequestView, 'post', 'Tasdiqlash', 'Parolni Telegram orqali tiklash so‘rovi',
     'Javob har doim bir xil.' + AUTH_LIMIT, DetailSerializer, request=TelegramResetSerializer, errors=[429])
 doc(auth_views.TelegramPasswordResetConfirmView, 'post', 'Tasdiqlash', 'Telegram kodi bilan yangi parol',
-    'Telefon, kod va yangi parol.' + AUTH_LIMIT, DetailSerializer, request=TelegramResetConfirmSerializer,
+    'Telefon, kod va yangi parol. Kod saytdan so‘ralgan yoki botdan (`t.me/<bot>?start=reset`) olingan bo‘lishi mumkin.' + AUTH_LIMIT, TelegramResetDoneSerializer, request=TelegramResetConfirmSerializer,
     errors=[400, 429])
 doc(auth_views.EmailVerificationRequestView, 'post', 'Tasdiqlash', 'Email xatini yuborish',
     'Hisobdagi emailga havola yuboradi.' + AUTH_LIMIT, DetailSerializer, errors=[400, 401, 429])

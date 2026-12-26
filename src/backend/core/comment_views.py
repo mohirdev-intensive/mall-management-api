@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .notifications import notify_new_commentary
 from .models import Commentary, Item, Mall, Order, Shop
 from .serializers import DEFAULT_LANGUAGE, ItemDetailSerializer
 
@@ -141,6 +142,7 @@ class CommentaryListView(generics.ListAPIView):
                 commentary = Commentary.objects.create(
                     author=request.user, text=data.validated_data['text'], rating=rating,
                     **{self.target_field: target})
+                notify_new_commentary(commentary)
         except IntegrityError:  # two requests at once: the database rule wins
             raise ValidationError({'rating': 'You already rated this.'})
         return answer(commentary, request, target, status.HTTP_201_CREATED)

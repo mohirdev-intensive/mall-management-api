@@ -36,7 +36,7 @@ def site_row(path, lang):
     parts = urlsplit(settings.FRONTEND_URL)
     if parts.scheme != 'https' or parts.hostname in (None, 'localhost', '127.0.0.1'):
         return []
-    url = f"{settings.FRONTEND_URL.rstrip('/')}{path}?lang={lang}"
+    url = f"{settings.FRONTEND_URL.rstrip('/')}{path}{'&' if '?' in path else '?'}lang={lang}"
     return [[Button(t('open_site', lang), url=url)]]
 
 

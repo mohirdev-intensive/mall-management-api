@@ -5,11 +5,63 @@ hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
 <!--
+## 2026-12-26 — CI with GitHub Actions now, CD later
+Why: developer's decision. CI tests and builds on every push and needs no secrets; all its steps passed on a clean copy (263 tests, website lint and build, docs check).
+Rejected: CD now (no manual deploy has been done yet, needs server access and secrets the day before the demo). Netlify does not wait for CI, so a red run does not stop a Netlify deploy.
+Revisit when: the first manual deploy to DigitalOcean and Netlify has worked.
+
+## 2026-12-26 — Product import/export and adding products through the bot go to the next version
+Why: developer's decision. The demo is on 2026-12-27; today products are added one by one in /tenant/.
+Rejected: building it before the demo (no time left); a multi-row admin form (slow for a large catalog).
+Revisit when: the demo is over and the next version is planned.
+
+## 2026-12-26 — A bot password reset keeps a verified e-mail but un-verifies it
+Why: The independent review found that the reset deleted the e-mail of a real customer who had verified by e-mail only. Keeping it verified would let someone who opened an account on another person's phone take it back by e-mail. So the address stays, stops working for reset until it is confirmed again, and old confirmation links die (the token now includes the password hash). A never-verified address is still removed. Remaining risk: the real owner confirms an address that is not theirs; the website warns about it.
+Rejected: deleting it (loses the customer's address, and the profile cannot add one), keeping it verified (account takeover).
+Revisit when: the profile lets a user add or change the e-mail.
+
+## 2026-12-26 — Hand over a working demo on 27 December; no code change for the pending questions
+Why: The developer approved these recommendations on 2026-12-26. Deploy and the real-phone test are not done yet, so the remaining day goes to review, demo data and deploy. The channel post stays in uz-lat + ru (already how the code works). Language requirements stay as they are: 4 languages for mall, floor, category, shop name and promotion; uz-lat + ru for item and news. This differs from the OPEN_QUESTIONS #20 answer ("4 languages for the demo") and is left as is to avoid a migration and retest.
+Rejected: making all models require 4 languages (or making them optional) before the demo, a 4-language channel post, measuring KPIs now (analytics is deferred, #16).
+Revisit when: the stakeholder answers (#4, #20, #28, and whether a demo is accepted instead of the full MVP, #15) or after the demo.
+
 ## YYYY-MM-DD — <the decision, one line>
 Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
+
+## 2026-12-26 — Password reset through the bot, by the shared contact
+Why: a customer without a linked Telegram or verified e-mail could not get back in. Telegram vouches for the number in a person's own contact, so the code reaches only the phone's owner. Customers only; old sessions end. If the phone was never verified, the registration e-mail is removed, so whoever typed someone else's number keeps no way in.
+Accepted risk: a number that moved to a new owner opens the old account. A legitimate e-mail of a never-verified phone is lost and cannot be added again yet.
+Rejected: SMS (costs money, needs a provider); reset by an administrator only.
+Revisit when: the profile can change the e-mail, or SMS is added.
+
+## 2026-12-26 — Complaint from the bot is a reply to a question; map zone check only warns
+Why: a complaint needs a reason, so the button asks and the tenant replies (the same pattern as the contact message); no new table or state. The zone check warns, as docs/chizma_talablari.md asked: a map is often uploaded before the zone ids are filled in. SMTP uses Django's own settings, so no new library.
+Rejected: a button that complains without a reason (the superuser cannot judge it); refusing the map upload (blocks the normal order of work).
+Revisit when: comments are so many that one message each is noise (then a daily digest).
+
+## 2026-12-26 — "Published shop" for empty places means published and active
+Why: a shop with `is_active=False` is hidden on the site (the rent ended), so its zone is empty. The same rule as in `shops/`. The API also filters taken zones, because a shop can be published after the place was marked.
+Rejected: checking `status` only (a closed shop would block its own zone for ever); deleting the Space row when a shop is published (loses data the admin entered).
+Revisit when: the mall wants to announce who comes next to a place that is still taken.
+
+## 2026-12-25 — Admin 2FA with django-otp TOTP, self-enrolment at first login
+Why: the developer asked for the quickest second factor; django-otp 1.8.1 gives the device model, code check, replay protection and back-off on wrong codes. It works without Telegram or email. Own 2FA page instead of OTPAdminSite, which needs devices created beforehand.
+Accepted risk: until a new account enrols, the password alone is enough to enrol, so staff sign in right after getting an account. TOTP secrets are stored unencrypted in the database (django-otp default). No backup codes: the superuser resets a lost device.
+Rejected: codes through the Telegram bot (needs a linked account and a running bot); a hand-written TOTP (more code to review).
+Revisit when: a real deployment has many staff, or the client asks for backup codes.
+
+## 2026-12-25 — docs/ADMIN_GUIDE.md added as a new top-level doc
+Why: the developer asked for an admin manual with one table per role (overrides the "no new top-level docs" rule).
+Rejected: a section in README (too long for staff to use).
+Revisit when: the guide moves into the admin panel itself.
+
+## 2026-12-25 — Demo floor maps are generated by a script; "3D" is an isometric vector view
+Why: Five floors share the same stairs, lifts, toilets and mother's room, so one script (scripts/make_floor_maps.py) keeps them aligned and redrawable. Floor contents 4 (electronics, shoes, beauty, sport, books) and 5 (food court, cinema, services) are ASSUMPTIONS: the developer asked to make them up. These are demo visitor maps, not the customer's drawings (OPEN_QUESTIONS #23 stays as is) and not construction or fire-safety documents.
+Rejected: Drawing each SVG by hand (they would drift apart). A real 3D model (Blender, Three.js): much more work, and the site map is 2D.
+Revisit when: The customer sends real floor plans.
 
 ## 2026-12-25 — Staff link their own Telegram; the mall admin cannot set anyone's Telegram id
 Why: With the field in the admin form, a mall admin could put their own id on a tenant and get the shop's order notices and bot buttons. 2FA would not stop that, because the bot trusts the id. The code typed back into the same session proves that the browser and the Telegram account belong to one person.

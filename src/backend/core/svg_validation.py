@@ -19,6 +19,14 @@ def _local_name(tag):
     return tag.split('}', 1)[-1].lower()
 
 
+def element_ids(file):
+    """Every id in an SVG that already passed validate_svg."""
+    file.seek(0)
+    root = SafeET.fromstring(file.read())
+    file.seek(0)
+    return {element.get('id') for element in root.iter() if element.get('id')}
+
+
 def validate_svg(file):
     """Raise ValidationError if the file is not a safe SVG."""
     if file.size > MAX_SVG_BYTES:

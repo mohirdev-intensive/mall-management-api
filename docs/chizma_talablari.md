@@ -72,5 +72,5 @@ Yo'lak va ustunlar `id` siz bo'lishi mumkin: ular bosilmaydi.
 
 ## 7. Ochiq masalalar (dasturchi tomonidan qo'shiladi)
 
-- **Do'kon id tekshiruvi yo'q.** Hozir admin "Zone ID" ga istalgan matn yozishi mumkin, va chizmada mavjudligi tekshirilmaydi. Tuzatish: chizma yuklanganda, shu qavatdagi har bir do'konning `zone_id` i SVG ichida bor-yo'qligini tekshirish va topilmasa ogohlantirish. Kod hali yozilmagan (Stage 4 ga qo'shiladi).
+- **Do'kon id tekshiruvi yo'q.** Hozir admin "Zone ID" ga istalgan matn yozishi mumkin, va chizmada mavjudligi tekshirilmaydi. Tuzatish: chizma yuklanganda, shu qavatdagi har bir do'konning `zone_id` i SVG ichida bor-yo'qligini tekshirish va topilmasa ogohlantirish. **Tuzatildi (0.17.0):** yangi chizma saqlanganda topilmagan `zone_id` lar haqida ogohlantirish chiqadi (bo'sh joylar ham tekshiriladi).
 - **Bitta qavatda bir xil Zone ID** ikki do'konga berilsa, tekshiruv yo'q. Tuzatish: bir qavatda `zone_id` takrorlanmasligi (model cheklovi).

@@ -8,7 +8,7 @@ from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from .media_validation import validate_video_file, validate_video_url
+from .media_validation import validate_cover_size, validate_image_size, validate_instagram_url, validate_video_file, validate_video_url
 from .svg_validation import validate_svg
 
 
@@ -99,7 +99,7 @@ _ALL = ('view', 'add', 'change', 'delete')
 # or orders. "shop" is limited to opening a shop and renting it out; "user" to tenant accounts.
 MALL_ADMIN_PERMISSIONS = set().union(
     *(_permissions(model, _ALL) for model in (
-        'mall', 'mallphoto', 'news', 'floor', 'floorphoto', 'category', 'video', 'instagrampost')),
+        'mall', 'mallphoto', 'news', 'floor', 'floorphoto', 'space', 'category', 'video', 'instagrampost')),
     _permissions('shop', ('view', 'add', 'change')),
     _permissions('user', ('view', 'add', 'change')),
     _permissions('commentary', ('view', 'change')),
@@ -229,6 +229,8 @@ class Shop(UUIDModel):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PUBLISHED)
     # Soft delete: an inactive shop is hidden but its data (and history) stays.
     is_active = models.BooleanField(default=True)
+    # Chosen by the mall for the home page. A tenant cannot set it.
+    is_featured = models.BooleanField('featured', default=False)
     tenants = models.ManyToManyField(
         User,
         blank=True,
@@ -252,6 +254,39 @@ class Shop(UUIDModel):
 
     def __str__(self):
         return self.name_uz_lat
+
+
+class Space(UUIDModel):
+    """An empty shop place on a floor map that the mall wants to show. The mall admin marks it."""
+
+    class Status(models.TextChoices):
+        FOR_RENT = 'for_rent', 'For rent'
+        OPENING_SOON = 'opening_soon', 'Opening soon'
+        REPAIR = 'repair', 'Repair'
+
+    floor = models.ForeignKey(Floor, on_delete=models.CASCADE, related_name='spaces')
+    # The id of the place's element in the floor SVG, as in Shop.zone_id.
+    zone_id = models.CharField(max_length=50)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.FOR_RENT)
+    area_m2 = models.PositiveIntegerField('area, m²', null=True, blank=True)
+    # Whom to call about this place. Empty = the mall's phone is shown.
+    phone = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        ordering = ['floor', 'zone_id']
+        constraints = [
+            models.UniqueConstraint(fields=['floor', 'zone_id'], name='unique_space_zone_per_floor'),
+        ]
+
+    def clean(self):
+        # A shop the site shows (published and active) already holds the zone.
+        if self.floor_id and Shop.objects.filter(
+            floor_id=self.floor_id, zone_id=self.zone_id, status=Shop.Status.PUBLISHED, is_active=True,
+        ).exists():
+            raise ValidationError({'zone_id': 'A published shop is already in this zone on this floor.'})
+
+    def __str__(self):
+        return f'{self.floor}: {self.zone_id}'
 
 
 class ShopPhoto(UUIDModel):
@@ -288,6 +323,7 @@ class Item(UUIDModel):
     name_uz_cyr = models.CharField(max_length=200, blank=True)
     name_ru = models.CharField(max_length=200)
     name_en = models.CharField(max_length=200, blank=True)
+    image = models.ImageField(upload_to='items/', blank=True, validators=[validate_image_size])
     price_type = models.CharField(max_length=10, choices=PriceType.choices, default=PriceType.FIXED)
     # Whole sums only (no decimals), so no rounding errors.
     price = models.PositiveIntegerField(null=True, blank=True)
@@ -406,8 +442,13 @@ class InstagramPost(UUIDModel):
 
     mall = models.ForeignKey(Mall, on_delete=models.CASCADE, null=True, blank=True, related_name='instagram_posts')
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, null=True, blank=True, related_name='instagram_posts')
-    url = models.URLField()
+    url = models.URLField(validators=[validate_instagram_url])
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.POST)
+    cover = models.ImageField(upload_to='instagram/covers/', blank=True, validators=[validate_cover_size])
+    title_uz_lat = models.CharField(max_length=120, blank=True)
+    title_uz_cyr = models.CharField(max_length=120, blank=True)
+    title_ru = models.CharField(max_length=120, blank=True)
+    title_en = models.CharField(max_length=120, blank=True)
     order = models.PositiveSmallIntegerField(default=0)
     is_published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -594,6 +635,8 @@ class BotProfile(UUIDModel):
     )
     # Order status messages. Codes and answers from the admin are always sent.
     order_updates = models.BooleanField(default=True)
+    # Set by /start reset: until then a shared contact asks for a password reset code.
+    reset_until = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

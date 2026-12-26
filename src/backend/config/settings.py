@@ -29,6 +29,11 @@ def env_bool(name, default=False):
     return os.environ.get(name, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
 
 
+def env_on_unless_zero(name):
+    """For security switches: only an explicit 0 turns them off, an empty value does not."""
+    return os.environ.get(name, '').strip() != '0'
+
+
 def env_required(name):
     value = os.environ.get(name, '').strip()
     if not value:
@@ -76,6 +81,8 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'drf_spectacular',
     'drf_spectacular_sidecar',
+    'django_otp',
+    'django_otp.plugins.otp_totp',
     'core',
 ]
 
@@ -91,6 +98,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django_otp.middleware.OTPMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -184,6 +192,12 @@ AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
 ]
 
+# Second factor for the two admin sites: a 6-digit code from an authenticator app (core/admin_2fa.py).
+# On unless DJANGO_ADMIN_2FA=0. The customer API is not affected.
+ADMIN_2FA = env_on_unless_zero('DJANGO_ADMIN_2FA')
+OTP_TOTP_ISSUER = 'Savdo markazi'  # the account name shown in the authenticator app
+TEST_RUNNER = 'core.test_runner.TestRunner'
+
 # Cookies cross-site: the React app (Netlify) and the API (DigitalOcean) are on different
 # domains. In production the cookies must be Secure and SameSite=None (decisions, Stage 5).
 SESSION_COOKIE_SECURE = not DEBUG
@@ -194,6 +208,14 @@ CSRF_COOKIE_SAMESITE = 'None' if not DEBUG else 'Lax'
 # Email (verification and password reset). The console backend prints mails in development.
 EMAIL_BACKEND = os.environ.get('DJANGO_EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'no-reply@localhost')
+# Used when EMAIL_BACKEND is django.core.mail.backends.smtp.EmailBackend. The password lives in .env only.
+EMAIL_HOST = os.environ.get('DJANGO_EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('DJANGO_EMAIL_PORT') or 587)
+EMAIL_HOST_USER = os.environ.get('DJANGO_EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('DJANGO_EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_SSL = env_bool('DJANGO_EMAIL_USE_SSL', default=False)  # port 465
+EMAIL_USE_TLS = env_bool('DJANGO_EMAIL_USE_TLS', default=not EMAIL_USE_SSL)  # STARTTLS, port 587
+EMAIL_TIMEOUT = 10  # seconds: a dead mail server must not hang a request
 # Telegram bot. The token itself is secret (TELEGRAM_BOT_TOKEN in .env, never in code).
 # Used in https://t.me/<name> links, so a leading @ is removed.
 TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '').lstrip('@')

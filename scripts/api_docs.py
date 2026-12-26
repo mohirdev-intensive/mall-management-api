@@ -106,6 +106,7 @@ def run():
     found = check('shops', 'qidiruv: mahsulot nomi bo‘yicha', 200, 'GET', '/shops/?q=Smartfon')
     results.append(('shops', 'qidiruv Demo Texno ni topdi', True, any(s.get('slug') == 'demo-texno' for s in found['results'])))
     check('shops', 'kategoriya va qavat filtri', 200, 'GET', '/shops/?category=demo-services&floor=1')
+    check('shops', 'tanlangan do‘konlar', 200, 'GET', '/shops/?featured=true&page_size=100')
     check('shops', 'qavat son emas', 400, 'GET', '/shops/?floor=abc')
     check('shops', 'mavjud bo‘lmagan sahifa', 404, 'GET', '/shops/?page=999')
     shop = check('shop', 'bitta do‘kon', 200, 'GET', '/shops/demo-moda/?lang=ru', example=True)
@@ -212,13 +213,13 @@ ENDPOINTS = [
     ('health', 'Tizim', 'GET', '/health/', ANY, 'Holat tekshiruvi', 'Server va baza ishlayotganini bildiradi. Baza javob bermasa 503.', ''),
     ('mall', 'Katalog', 'GET', '/mall/', ANY, 'Savdo markazi', 'Markazning nomi, manzili va ish vaqti.', LANG),
     ('categories', 'Katalog', 'GET', '/categories/', ANY, 'Kategoriyalar', 'Do‘konlarni filtrlash uchun kategoriyalar.', LANG),
-    ('floors', 'Katalog', 'GET', '/floors/', ANY, 'Qavatlar', 'Faqat nashr qilingan qavatlar.', LANG),
-    ('shops', 'Katalog', 'GET', '/shops/', ANY, 'Do‘konlar va qidiruv', 'Sahifada 20 tadan.', '`q` qidiruv matni (do‘kon va mahsulot nomi); `lang_only=true` faqat tanlangan tilda qidirish; `category` slug; `floor` qavat raqami; `page`; ' + LANG),
+    ('floors', 'Katalog', 'GET', '/floors/', ANY, 'Qavatlar', 'Faqat nashr qilingan qavatlar. `spaces` — bo‘sh do‘kon joylari: status `for_rent`, `opening_soon` yoki `repair`.', LANG),
+    ('shops', 'Katalog', 'GET', '/shops/', ANY, 'Do‘konlar va qidiruv', 'Sahifada 20 tadan.', '`q` qidiruv matni (do‘kon va mahsulot nomi); `lang_only=true` faqat tanlangan tilda qidirish; `category` slug; `floor` qavat raqami; `featured=true` tanlangan do‘konlar; `page`; `page_size` (sukut 20, ko‘pi bilan 100); ' + LANG),
     ('shop', 'Katalog', 'GET', '/shops/{slug}/', ANY, 'Do‘kon sahifasi', 'Do‘kon, uning mahsulotlari va postlari.', LANG),
     ('item', 'Katalog', 'GET', '/items/{id}/', ANY, 'Bitta mahsulot', 'Narxi, do‘koni, videolari va reytingi.', LANG),
     ('news', 'Katalog', 'GET', '/news/', ANY, 'Savdo markazi yangiliklari', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
     ('promotions', 'Katalog', 'GET', '/promotions/', ANY, 'Aksiyalar', 'Faqat hozir amal qilayotgan aksiyalar, yangisi birinchi.', LANG),
-    ('instagram', 'Katalog', 'GET', '/instagram/', ANY, 'Instagram postlari', 'Markazning o‘z postlari.', ''),
+    ('instagram', 'Katalog', 'GET', '/instagram/', ANY, 'Instagram postlari', 'Markazning o‘z postlari; `scope=all` da do‘konlarniki ham (ko‘pi bilan 12 ta). Har birida `title`, `cover`, `shop`.', '`scope=all`; `kind=video`; ' + LANG),
     ('mall_comments', 'Fikrlar', 'GET', '/mall/comments/', ANY, 'Markaz haqidagi fikrlar', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
     ('mall_comment_add', 'Fikrlar', 'POST', '/mall/comments/', BUYER, 'Markaz haqida fikr yozish', '`text` (1000 belgigacha), `rating` 1–5 ixtiyoriy (bir marta). 5 so‘rov/daqiqa.', LANG),
     ('shop_comments', 'Fikrlar', 'GET', '/shops/{slug}/comments/', ANY, 'Do‘kon haqidagi fikrlar', 'Yangisi birinchi, 20 tadan.', '`page`; ' + LANG),
@@ -236,7 +237,7 @@ ENDPOINTS = [
     ('tg_link', 'Tasdiqlash', 'POST', '/auth/telegram/link/', USER, 'Telegram havolasi', 'Bir martalik bot havolasi, 15 daqiqa amal qiladi.', ''),
     ('tg_verify', 'Tasdiqlash', 'POST', '/auth/telegram/verify/', USER, 'Telefonni kod bilan tasdiqlash', 'Botga kontakt yuborilgach bot bergan 6 xonali `code`. 5 daqiqa, 5 urinish.', ''),
     ('tg_reset', 'Tasdiqlash', 'POST', '/auth/password/reset/telegram/', ANY, 'Parolni Telegram orqali tiklash', '`phone`. Javob har doim bir xil.', ''),
-    ('tg_reset_confirm', 'Tasdiqlash', 'POST', '/auth/password/reset/telegram/confirm/', ANY, 'Telegram kodi bilan yangi parol', '`phone`, `code`, `password`.', ''),
+    ('tg_reset_confirm', 'Tasdiqlash', 'POST', '/auth/password/reset/telegram/confirm/', ANY, 'Telegram kodi bilan yangi parol', '`phone`, `code`, `password`.', 'Kod botdan ham olinadi: `https://t.me/<bot>?start=reset`. Parol o‘zgarsa eski sessiyalar tugaydi. `email_unverified: true` bo‘lsa, email qayta tasdiqlanishi kerak.'),
     ('email_request', 'Tasdiqlash', 'POST', '/auth/email/verify/request/', USER, 'Email xatini yuborish', 'Hisobdagi emailga havola yuboradi.', ''),
     ('email_confirm', 'Tasdiqlash', 'POST', '/auth/email/verify/confirm/', ANY, 'Emailni tasdiqlash', 'Xatdagi `uid` va `token`.', ''),
     ('reset', 'Tasdiqlash', 'POST', '/auth/password/reset/', ANY, 'Parolni tiklash so‘rovi', 'Javob har doim bir xil (email bor-yo‘qligi oshkor bo‘lmaydi).', ''),

@@ -2,6 +2,121 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-26 — Fixes from the independent review (0.21.1)
+Source: /code-review of feat/frontend, 2026-12-26
+
+### Changed
+- A Telegram password reset keeps a verified e-mail of an account with an unproven phone, but it must be confirmed again.
+- Old e-mail confirmation links stop working after a password change.
+
+### Fixed
+- An empty `DJANGO_ADMIN_2FA=` no longer turns two-factor login off.
+- An ended session signs the website out; public pages and logout keep working.
+- A password reset by e-mail ends the other sessions.
+- The 2FA code page has a button to sign in with another account.
+- The bot's "try again in a minute" now works for a password reset.
+- Netlify no longer skips a build without cache or a redeploy of the same commit.
+- docs/DEPLOY.md asks for the CORS header the floor map needs on `media/`.
+
+## 2026-12-26 — Featured shops and the shop's floor on the website (0.21.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- Home page shows the mall's chosen shops; with none chosen, the first shops under "Shops".
+- The order page shows the shop's floor and a link to it on the map.
+- Instagram posts and videos play in a window on the site; nothing is loaded from Instagram before a tap.
+- Videos and photos in a row show 4 at a time (fewer on phones) and move one by one with arrows or a swipe.
+
+## 2026-12-26 — Password reset through the bot on the website (0.20.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- Login and reset pages link to the bot; `/reset?step=code` takes phone, code and new password.
+- `/verify?step=code` opens the code field at once; the bot's button leads there.
+- `VITE_TELEGRAM_BOT_USERNAME` for the website (public value; empty hides the bot button).
+
+### Changed
+- The website no longer asks for a reset code itself: the bot gives it.
+
+### Fixed
+- The same error sentence is not shown twice.
+
+## 2026-12-26 — Button to the website after the bot's code (0.19.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- After the bot sends a code for phone verification or password reset, a button opens the page where it is typed. Shown only when `DJANGO_FRONTEND_URL` is a public https address.
+
+### Fixed
+- Phone verification in the bot failed when Telegram sent the contact's number without `+`.
+
+## 2026-12-26 — Password reset through the Telegram bot (0.18.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- `https://t.me/<bot>?start=reset`: the customer shares their own contact and gets a reset code, even if Telegram was never linked.
+
+### Changed
+- A reset with a Telegram code ends the other sessions.
+- A bot reset of an account whose phone was never verified verifies it, links Telegram and removes the e-mail typed at registration.
+
+## 2026-12-26 — Item pictures, featured shops and shop address in orders (0.17.0)
+Source: Ilyos, 2026-12-26 (BACKEND_BRIEF part B and the other open backend items)
+
+### Added
+- Products and services have a picture (5 MB); `image` in the shop, item, cart and order answers.
+- `GET /api/v1/shops/?page_size=` (20 by default, at most 100) and `?featured=true`; `is_featured` in the answer. Only `/admin/` sets it.
+- Order answers give the shop's `slug`, `floor` and `zone_id` (null while the site does not show the shop) and the line's `item_id`.
+- Saving a floor with a new map warns about zone ids that are not in it.
+- The bot tells a shop's tenants about a new comment, with a button to complain.
+- SMTP settings are read from `.env` (`DJANGO_EMAIL_*`).
+
+## 2026-12-26 — Empty shop places on the floor map (0.16.0)
+Source: Ilyos, 2026-12-26
+
+### Added
+- The mall admin marks empty places on a floor in `/admin/`: for rent, opening soon or repair, with area and phone.
+- `GET /api/v1/floors/` returns `spaces` for every floor: `zone_id`, `status`, `area_m2`, `phone` (the mall's phone when empty). A zone held by a published shop is left out.
+- Website map: marked places look different, have a legend and show status, area and a phone to call. A shop place with no shop and no mark answers "no information yet" with the mall's phone.
+
+### Changed
+- Shop page: up to 3 Instagram covers sit beside the shop's details, the full list moves lower only when there are more; the photo is shorter.
+
+## 2026-12-26 — New website in design D (0.15.0)
+Source: Ilyos, 2026-12-26 ("frontend_brief.md ... shu yo'riqnoma asosida frontend qismini tayyorla")
+
+### Added
+- Website in `src/frontend/` (React, TypeScript, Vite): home, shops with search and filters, shop, product, floor map with clickable zones, promotions.
+- Register, verify, log in, reset password, profile, cart, checkout with a code, orders.
+- Ratings and comments, Instagram and video blocks.
+- 4 languages (Uzbek Latin and Cyrillic, Russian, English); layout for phones from 360 px.
+
+## 2026-12-25 — Two-factor admin login and Instagram covers (0.14.0)
+Source: Ilyos, 2026-12-25
+
+### Added
+- `/admin/` and `/tenant/` ask for a code from an authenticator app after the password (django-otp). On by default; `DJANGO_ADMIN_2FA=0` turns it off. `manage.py reset_2fa <username>` for a lost phone.
+- Instagram posts have a cover image and a title in 4 languages; the API also returns the shop.
+- `GET /api/v1/instagram/?scope=all` (mall and shop posts, at most 12) and `?kind=video`.
+- `docs/ADMIN_GUIDE.md`: what each admin role does and how.
+
+### Changed
+- Instagram links must be https Instagram addresses.
+- `scripts/upload_floor_maps.py` asks for the 2FA code.
+
+## 2026-12-25 — Demo floor maps and hidden Instagram posts (0.13.0)
+Source: Ilyos, 2026-12-25
+
+### Added
+- Five demo floor maps and an isometric view in `docs/maps/`, drawn by `scripts/make_floor_maps.py`. Test data only; the server gets its own.
+- `scripts/upload_floor_maps.py`: uploads the maps through `/admin/` of a local server and fills the shops' Zone ID.
+
+### Changed
+- `docs/FRONTEND_BRIEF.md` rewritten as the starting document for the frontend.
+
+### Fixed
+- Unpublished Instagram posts no longer show on the shop page.
+
 ## 2026-12-25 — Tenants and admins link their own Telegram (0.12.0)
 Source: Ilyos, 2026-12-25
 

@@ -109,3 +109,10 @@ Mahsulotda AI ishlatilmaydi (TZ da ko'rsatilmagan). Shu sababli bu bo'lim bo'sh.
 - lotin-kirill (npm): https://cdn.jsdelivr.net/npm/lotin-kirill@1.2.0/README.md — tekshirildi 2026-12-19
 - alifbo (PyPI): https://pypi.org/project/alifbo/ — tekshirildi 2026-12-19
 - react-svg-pan-zoom (npm): https://www.npmjs.com/package/react-svg-pan-zoom — tekshirildi 2026-12-19
+
+## AI video tools for the demo video (checked 2026-12-26)
+Facts below come from third-party reviews, not vendor pages; prices and free credits conflict between them.
+- Kling: start and end frame control; paid plans reported from about $7–9/month; free clips carry a watermark. https://www.flowjam.com/blog/kling-ai-review-2026 , https://www.gamsgo.com/blog/kling-price
+- Veo 3.1 (Google Flow): 4/6/8 s clips, first and last frame, up to 3 reference images; Google AI Pro reported at $19.99/month; one source says some Veo 3.1 tiers left Flow on 2026-12-05 (not confirmed). https://toyboxai.io/blog/veo-3-pricing/ , https://voyager.so/resources/models/veo-3-1
+- Runway: reported $12–15/month, strong camera control. https://mstudio.ai/insights/best-ai-video-generator-2026
+- Opinion (recommendation): Kling with start/end frames; no AI tool is expected to keep a floor plan exact, so add labels in a video editor and mark the video as AI demo.
