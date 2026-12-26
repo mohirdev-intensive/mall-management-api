@@ -13,5 +13,7 @@
 | 2026-12-25 | Claude Code · Sonnet 5.6 | 4 | unknown | unknown | unknown | Qavat chizmalari, upload script, frontend brief, Instagram tuzatishi (0.13.0) |
 | 2026-12-26 | Claude Code · Sonnet 5.6 (frontend sessiyasi) | 4 | 1.4 | unknown | unknown | Sayt, bo'sh joylar xaritada, do'kon sahifasi, v0.15.0; 00:19–01:40 |
 | 2026-12-26 | Claude Code · Sonnet 5.6 (backend sessiyasi) | 4 | 2.4 | unknown | unknown | Bo‘sh joylar API, B1–B4, SMTP, bot orqali parol tiklash, v0.16.0–0.20.0; 00:25–02:50 (frontend sessiyasi bilan bir vaqtda) |
+| 2026-12-26/27 | Claude Code · Sonnet 5.6 (kechki sessiya) | 4 | unknown | unknown | unknown | Holat, keyingi versiya rejasi, CI (GitHub Actions), push; 17:55–01:11 tanaffuslar bilan, faol vaqt noma'lum |
+| 2026-12-26 | Claude Code · Sonnet 5.6 (review va qarorlar sessiyasi) | 4 | unknown | unknown | unknown | Ochiq savollar, review tuzatishlari (0.21.1), AI video prompti; 11:01 dan 27-dekabrgacha, tanaffuslar bilan |
 
-**Jami:** 3.8 soat · 0 token · $0
+**Jami:** 3.8 soat (vaqti ma'lum qatorlar bo'yicha) · token unknown · narx unknown

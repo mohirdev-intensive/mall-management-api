@@ -1,8 +1,9 @@
 ## Now
 Phase 4 -> 5. 0.21.1 and CI are pushed on feat/frontend (first run green), not merged.
-Next: demo data, click through on a real phone, then deploy ("Before the first deploy" in docs/DEPLOY.md).
+Next (demo day, 27 Dec): demo data and video, click through on a real phone, then deploy ("Before the first deploy" in docs/DEPLOY.md).
 
 ## Open
+- [ ] Developer: make the AI demo video (HeyGen), under 50 MB, and upload it in /admin/
 - [ ] Review nit: the reset confirm answer can tell whether a phone is registered (password similarity check)
 - [ ] Review nit: a star rating cannot be removed while editing a comment
 - [ ] Independent review of the 0.21.1 fixes (auth code) in a fresh session
