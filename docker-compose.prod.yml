@@ -1,0 +1,115 @@
+# Production backend (DigitalOcean server). Local development uses docker-compose.yml.
+# The website is not here: Netlify builds it from src/frontend.
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# HTTPS and the domain are handled by the server's shared Caddy (/opt/caddy), which reaches
+# this project only through the external "proxy" network, as "mall-web:8000".
+# No port is published here. How to configure Caddy: docs/DEPLOY.md.
+#
+# Secrets: src/backend/.env on the server. The "environment" values below win over it.
+name: mall
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: src/backend/Dockerfile
+  image: mall-backend
+  restart: unless-stopped
+  env_file: src/backend/.env
+  logging: *logging
+
+x-app-environment: &app-environment
+  DJANGO_DEBUG: "0"
+  # Caddy ends HTTPS and forwards plain HTTP with X-Forwarded-Proto.
+  DJANGO_BEHIND_PROXY: "1"
+  DJANGO_ADMIN_2FA: "1"
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  REDIS_HOST: redis
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    env_file: src/backend/.env
+    logging: *logging
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8.12-alpine
+    restart: unless-stopped
+    env_file: src/backend/.env
+    logging: *logging
+    command: ["sh", "-c", 'test -n "$$REDIS_PASSWORD" || { echo "REDIS_PASSWORD is empty in src/backend/.env" >&2; exit 1; }; exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    <<: *app
+    environment: *app-environment
+    volumes:
+      # Uploaded files. The shared Caddy mounts the same volume ("mall_media") read-only.
+      - media:/app/src/backend/media
+    # "default" reaches the database; "proxy" is how Caddy reaches this service.
+    networks:
+      default: {}
+      proxy:
+        aliases: [mall-web]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    environment: *app-environment
+    # Only "web" runs migrations. -B runs the scheduler inside this one worker.
+    entrypoint: ["celery", "-A", "config", "worker", "-B", "--schedule=/tmp/celerybeat-schedule", "--loglevel=INFO", "--concurrency=2"]
+    command: []
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  bot:
+    <<: *app
+    # Polling by default: it needs no public address. One token, one running bot.
+    environment: *app-environment
+    entrypoint: ["python", "manage.py", "runbot"]
+    command: []
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_started
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  pgdata:
+  redisdata:
+  media:

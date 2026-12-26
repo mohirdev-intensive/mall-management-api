@@ -1,38 +1,112 @@
 # Deploy and rollback
 
-> Status: written on 2026-12-22, **not executed yet**. Steps marked (ASSUMPTION) need a choice
-> from the developer (OPEN_QUESTIONS #21, real hosting and cost).
+> Status: **not executed on the server yet**. The website runs on Netlify, the backend on a
+> DigitalOcean server behind the server's shared Caddy.
 
 ## What runs where
-- Frontend: Netlify, base directory `src/frontend`, build `npm run build`, publish `dist`.
-  Set `VITE_API_BASE_URL` in the Netlify dashboard to the API address (public value).
-- Backend: DigitalOcean server with Docker: `docker compose up -d --build` in the repo root.
-  Services: `web` (gunicorn), `db` (PostgreSQL 18), `redis` (job queue, no published port), `worker` (Celery).
-- Telegram bot: compose service `bot` (long polling), started by `docker compose up -d` with the rest. Only one process may poll a token: do not run it locally and on the server with the same token at once. Check with `docker compose logs bot` for `Run polling for bot`. On the server use webhook mode, see "Telegram bot on the server" below.
+- Website: Netlify, base directory `src/frontend`, build `npm run build`, publish `dist`,
+  **production branch `prod`**. Variables: `VITE_API_BASE_URL=https://<api-host>` and
+  `VITE_TELEGRAM_BOT_USERNAME` (public values, never a token).
+- Backend: DigitalOcean server, `docker-compose.prod.yml`: `web` (gunicorn), `db`, `redis`,
+  `worker` (Celery), `bot` (long polling). No port is published.
+- HTTPS: the shared Caddy in `/opt/caddy`, which reaches `web` over the Docker network `proxy`.
+- Local development uses `docker-compose.yml` instead. Do not run it on the server: it publishes
+  the database port.
 
-## Before the first deploy (state on 2026-12-26, version 0.20.0)
-
-- [ ] The code is on branch `feat/frontend` and **not pushed**. Push, merge into `main`, then tag.
-- [ ] `docker-compose.yml` publishes PostgreSQL (`5433`) and the API (`8000`) on every interface. Docker
-      bypasses `ufw`, so on a public server bind them to `127.0.0.1` (or remove the `db` port) first.
-- [ ] Set up the reverse proxy: HTTPS, API, `media/` from the volume with a CORS header (see "Uploaded files"), request bodies up to 60 MB, the webhook path.
-- [ ] Netlify: `VITE_API_BASE_URL` and `VITE_TELEGRAM_BOT_USERNAME` (username only, never the token).
-- [ ] Server `.env`: `DJANGO_FRONTEND_URL` with `https://` (the bot's site buttons appear only then), SMTP values,
-      `TELEGRAM_CHANNEL_ID`, a new `DJANGO_SECRET_KEY` and new database and Redis passwords.
-- [ ] Stop the local bot before the server's bot starts (one process per token).
-- [ ] Independent review (`/code-review`) of auth, bot and public endpoints.
+## Before the first deploy
+- [ ] A DNS A record for `<api-host>` points to the server.
+- [ ] The shared Caddy runs and the network exists (`docker network ls` shows `proxy`).
+- [ ] Server `.env` is filled in (next section) with new secrets, not the local ones.
+- [ ] The local bot is stopped: one token, one running bot.
+- [ ] Independent review (`/code-review`) of the 0.21.1 auth fixes.
 - [ ] Do not run `seed_demo` on a real site. Enter the mall's phone as `+998...`.
-- Migrations up to `0015` run by themselves when `web` starts.
+
+## First deploy on the server
+```bash
+git clone -b prod https://github.com/mohirdev-intensive/mall-management-api.git
+cd mall-management-api
+cp .env.example src/backend/.env && chmod 600 src/backend/.env   # then fill it in
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml ps                     # all services "running"
+docker compose -f docker-compose.prod.yml exec web python manage.py createsuperuser
+```
+Then configure Caddy (below). Migrations run by themselves when `web` starts.
+
+## Caddy
+Do this after the first `up`, which creates the volume `mall_media`.
+
+1. `/opt/caddy/conf/sites/mall.caddy` (replace both host names):
+   ```
+   <api-host> {
+     encode zstd gzip
+     request_body {
+       max_size 60MB
+     }
+     handle_path /media/* {
+       header Access-Control-Allow-Origin "https://<site>.netlify.app"
+       header X-Content-Type-Options nosniff
+       root * /srv/mall-media
+       file_server
+     }
+     handle {
+       reverse_proxy mall-web:8000
+     }
+   }
+   ```
+2. In `/opt/caddy/compose.yaml` add the media volume (keep what is already there):
+   ```yaml
+   services:
+     caddy:
+       volumes:
+         - mall_media:/srv/mall-media:ro
+   volumes:
+     mall_media:
+       external: true
+   ```
+3. Apply. `up -d` recreates Caddy, so **every site on the server is down for a few seconds**:
+   ```bash
+   cd /opt/caddy
+   docker compose run --rm caddy caddy validate --config /etc/caddy/Caddyfile
+   docker compose up -d
+   ```
+   Later changes of `mall.caddy` only need `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`.
+
+Why the CORS header: the website reads the floor map SVG with `fetch` from another domain;
+without the header the map does not open. `60MB`: videos are up to 50 MB.
+Django static files (admin CSS) are served by WhiteNoise inside `web`; Caddy needs nothing for them.
 
 ## Secrets (never in git)
-Put these in `src/backend/.env` on the server, or in the server environment. Names only:
-`DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`,
-`DJANGO_CORS_ALLOWED_ORIGINS` (the Netlify address), `POSTGRES_DB`, `POSTGRES_USER`,
-`POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `DJANGO_EMAIL_BACKEND`
-(`django.core.mail.backends.smtp.EmailBackend`), `DJANGO_EMAIL_HOST`,
-`DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_PASSWORD`, `DJANGO_EMAIL_USE_SSL`, `DJANGO_DEFAULT_FROM_EMAIL`, `DJANGO_FRONTEND_URL` (the Netlify address).
-HTTPS: `DJANGO_BEHIND_PROXY=1`, `DJANGO_SECURE_SSL_REDIRECT=1`, `DJANGO_HSTS_SECONDS=31536000`
-(set these only after HTTPS works).
+`src/backend/.env` on the server:
+
+```ini
+DJANGO_SECRET_KEY=
+DJANGO_ALLOWED_HOSTS=<api-host>
+DJANGO_CORS_ALLOWED_ORIGINS=https://<site>.netlify.app
+DJANGO_CSRF_TRUSTED_ORIGINS=https://<site>.netlify.app,https://<api-host>
+DJANGO_FRONTEND_URL=https://<site>.netlify.app
+POSTGRES_DB=
+POSTGRES_USER=
+POSTGRES_PASSWORD=
+REDIS_PASSWORD=
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_BOT_USERNAME=
+TELEGRAM_CHANNEL_ID=
+DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+DJANGO_EMAIL_HOST=
+DJANGO_EMAIL_PORT=587
+DJANGO_EMAIL_HOST_USER=
+DJANGO_EMAIL_HOST_PASSWORD=
+DJANGO_EMAIL_USE_SSL=0
+DJANGO_DEFAULT_FROM_EMAIL=
+# After HTTPS works:
+DJANGO_HSTS_SECONDS=31536000
+```
+`DJANGO_DEBUG=0` and `DJANGO_BEHIND_PROXY=1` are set by `docker-compose.prod.yml`. Caddy already
+redirects HTTP to HTTPS.
+
+Known limit: the site (`netlify.app`) and the API are on different domains, so a browser that
+blocks third-party cookies (Safari) signs the buyer out on reload. A shared parent domain
+(`www.` and `api.`) removes it.
 
 ## Branches: what reaches the server
 `feature branch -> pull request -> main -> pull request -> prod`. The server and Netlify (production
@@ -47,50 +121,38 @@ GitHub settings (Settings -> Rules -> Rulesets -> New branch ruleset, needs repo
   `Website lint and build`, `Docs format`.
 - A second ruleset for `main` with the same rules except `Only main may go to prod`.
 
-## Deploy
-1. Merge the `main -> prod` pull request with a merge commit, tag it, then on the server:
-   `git fetch --tags && git checkout v<X.Y.Z>` (a tag on `prod`).
-2. `docker compose up -d --build`
-3. Check: `curl -s https://<api-host>/api/v1/health/` must return 200 and the version.
-4. Check the site: open the Netlify address, the catalog must load shops from the API.
+## Deploy (every next release)
+1. Merge the `main -> prod` pull request with a merge commit and tag it (`v<X.Y.Z>`).
+2. On the server, back up first:
+   `docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > ~/mall-$(date +%F-%H%M).sql`
+3. `git fetch --tags && git checkout v<X.Y.Z> && docker compose -f docker-compose.prod.yml up -d --build`
+4. Check: `curl -s https://<api-host>/api/v1/health/` returns 200 and the version.
+5. Check the site: the catalog loads, `/map` shows the floor map, sign in works after a reload.
 
 ## Rollback (last known good version)
-1. `git checkout v<previous>` on the server.
-2. `docker compose up -d --build`
-3. Check the health endpoint again.
-Database migrations are forward-only in this project. If a release added a migration, restore
-the database from a backup first (ASSUMPTION: backups are set up on the server; to confirm).
+1. `git checkout v<previous> && docker compose -f docker-compose.prod.yml up -d --build`
+2. Check the health endpoint again.
 
-## Telegram bot on the server (webhook)
+Database migrations are forward-only. If the release added a migration, restore the backup from
+step 2 into an empty database before starting the old version (not rehearsed yet).
+Netlify: Deploys -> pick the previous deploy -> "Publish deploy".
 
-Not run on a real server yet.
+## Telegram bot on the server
+It uses long polling and needs nothing else. Check: `docker compose -f docker-compose.prod.yml logs bot`
+shows `Run polling for bot`.
 
-1. In `src/backend/.env`: `BOT_MODE=webhook`, `TELEGRAM_WEBHOOK_URL=https://<domain>`, `TELEGRAM_WEBHOOK_SECRET=<32+ random characters>`, `TELEGRAM_CHANNEL_ID`.
-2. The proxy forwards one path to the bot. Caddy in the same Docker network: `handle /telegram/webhook { reverse_proxy bot:8080 }` before the rule for the API. A proxy on the host instead needs `ports: ["127.0.0.1:8080:8080"]` on the `bot` service.
-3. `docker compose up -d --build`, then send `/start` to the bot.
-4. Back to polling (rollback): set `BOT_MODE=polling` and restart `bot`; it removes the webhook itself.
+Optional webhook (not run on a real server): set `BOT_MODE=webhook`, `TELEGRAM_WEBHOOK_URL=https://<api-host>`,
+`TELEGRAM_WEBHOOK_SECRET=<32+ random characters>`; give `bot` the same `networks` block as `web` with
+the alias `mall-bot`; add `handle /telegram/webhook { reverse_proxy mall-bot:8080 }` (on separate lines)
+to `mall.caddy`. Back: set `BOT_MODE=polling`.
 
 ## Telegram accounts for staff
 
 Each tenant or mall admin links their own: log in, open `/tenant/telegram/` or `/admin/telegram/`, press the link button, press Start in the bot, type the 6-digit code into the page. Only the superuser can edit the `telegram id` field.
 
 ## Admin two-factor login
-On unless `DJANGO_ADMIN_2FA=0`. Right after deploy the superuser signs in to `/admin/` and scans the QR code; each new staff account does the same at once. Lost phone: `docker compose exec web python manage.py reset_2fa <username>`. The server clock must be correct (NTP).
+On unless `DJANGO_ADMIN_2FA=0`. Right after deploy the superuser signs in to `/admin/` and scans the QR code; each new staff account does the same at once. Lost phone: `docker compose -f docker-compose.prod.yml exec web python manage.py reset_2fa <username>`. The server clock must be correct (NTP).
 
 ## Uploaded files
-Floor maps, photos, banners and videos are stored in the `media` Docker volume (`/app/src/backend/media` in `web`).
-- Back it up together with the database. `docker compose down -v` deletes it.
-- Django serves `media/` only with `DJANGO_DEBUG=1`. In production the reverse proxy must serve it from the volume (not set up yet).
-- The proxy must accept request bodies of at least 60 MB (videos are up to 50 MB).
-- The proxy must add a CORS header to `media/`: the website on Netlify reads the floor map SVG with
-  `fetch`, and without the header the browser blocks it and the map does not open. Caddy example
-  (not run on a server yet; mount the volume into Caddy as `mall_media:/srv/media:ro`):
-  ```
-  handle_path /media/* {
-      header Access-Control-Allow-Origin "https://<site>.netlify.app"
-      header X-Content-Type-Options nosniff
-      root * /srv/media
-      file_server
-  }
-  ```
-  Check: `curl -sI https://<api-host>/media/<file>` shows `access-control-allow-origin`, and `/map` opens on the site.
+Floor maps, photos, banners and videos are in the volume `mall_media`. Back it up together with the
+database. `docker compose down -v` deletes both: never use `-v` on the server.
