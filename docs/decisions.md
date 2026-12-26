@@ -5,6 +5,16 @@ hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
 <!--
+## 2026-12-26 — A bot password reset keeps a verified e-mail but un-verifies it
+Why: The independent review found that the reset deleted the e-mail of a real customer who had verified by e-mail only. Keeping it verified would let someone who opened an account on another person's phone take it back by e-mail. So the address stays, stops working for reset until it is confirmed again, and old confirmation links die (the token now includes the password hash). A never-verified address is still removed. Remaining risk: the real owner confirms an address that is not theirs; the website warns about it.
+Rejected: deleting it (loses the customer's address, and the profile cannot add one), keeping it verified (account takeover).
+Revisit when: the profile lets a user add or change the e-mail.
+
+## 2026-12-26 — Hand over a working demo on 27 December; no code change for the pending questions
+Why: The developer approved these recommendations on 2026-12-26. Deploy and the real-phone test are not done yet, so the remaining day goes to review, demo data and deploy. The channel post stays in uz-lat + ru (already how the code works). Language requirements stay as they are: 4 languages for mall, floor, category, shop name and promotion; uz-lat + ru for item and news. This differs from the OPEN_QUESTIONS #20 answer ("4 languages for the demo") and is left as is to avoid a migration and retest.
+Rejected: making all models require 4 languages (or making them optional) before the demo, a 4-language channel post, measuring KPIs now (analytics is deferred, #16).
+Revisit when: the stakeholder answers (#4, #20, #28, and whether a demo is accepted instead of the full MVP, #15) or after the demo.
+
 ## YYYY-MM-DD — <the decision, one line>
 Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>

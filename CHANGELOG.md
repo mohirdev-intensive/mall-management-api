@@ -2,6 +2,22 @@
 
 Notable changes to this project. Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 
+## 2026-12-26 — Fixes from the independent review (0.21.1)
+Source: /code-review of feat/frontend, 2026-12-26
+
+### Changed
+- A Telegram password reset keeps a verified e-mail of an account with an unproven phone, but it must be confirmed again.
+- Old e-mail confirmation links stop working after a password change.
+
+### Fixed
+- An empty `DJANGO_ADMIN_2FA=` no longer turns two-factor login off.
+- An ended session signs the website out; public pages and logout keep working.
+- A password reset by e-mail ends the other sessions.
+- The 2FA code page has a button to sign in with another account.
+- The bot's "try again in a minute" now works for a password reset.
+- Netlify no longer skips a build without cache or a redeploy of the same commit.
+- docs/DEPLOY.md asks for the CORS header the floor map needs on `media/`.
+
 ## 2026-12-26 — Featured shops and the shop's floor on the website (0.21.0)
 Source: Ilyos, 2026-12-26
 

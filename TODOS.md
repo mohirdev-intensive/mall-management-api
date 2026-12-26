@@ -1,12 +1,14 @@
 ## Now
-Phase 4 -> 5. 0.21.0 is pushed on feat/frontend, not merged; 258 backend tests pass, website builds.
-Next: demo data, click through on a real phone, then deploy ("Before the first deploy" in docs/DEPLOY.md).
+Phase 4 -> 5. 0.21.1 (review fixes) is on feat/frontend, not merged; 263 backend tests pass, website builds.
+Next: commit, demo data, click through on a real phone, then deploy ("Before the first deploy" in docs/DEPLOY.md).
 
 ## Open
+- [ ] Review nit: the reset confirm answer can tell whether a phone is registered (password similarity check)
+- [ ] Review nit: a star rating cannot be removed while editing a comment
+- [ ] Independent review of the 0.21.1 fixes (auth code) in a fresh session
+- [ ] Developer: send the stakeholder the questions on languages, 22-December answers, shop count, channel address and demo on 27 December (#4, #15, #20, #28)
 - [ ] Deploy: follow "Before the first deploy" in docs/DEPLOY.md
-- [ ] End other sessions after an e-mail password reset too
 - [ ] Two shops on one floor must not share a zone_id
-- [ ] Independent review of the bot password reset (auth code) before deploy (/code-review)
 - [ ] Mark featured shops in /admin/ (the home page shows the first shops until then)
 - [ ] Send one real mail to your own address and check that it arrives (SMTP is set in .env)
 - [ ] Try the new-comment notice and the complaint button with a real bot
@@ -14,7 +16,6 @@ Next: demo data, click through on a real phone, then deploy ("Before the first d
 - [ ] Website: unknown places rely on the `shop-` id prefix, against FRONTEND_BRIEF section 3 and 7; write the rule into chizma_talablari.md or drop the feature
 - [ ] Demo data: shop contacts and photos; move the demo Instagram post to a shop
 - [ ] Mall phone in /admin/ is saved without +998; floors 2, 4 and 5 have no demo shops
-- [ ] Independent review of `spaces` in the public `floors/` answer before deploy (/code-review)
 - [ ] Enrol your own admin account in 2FA and try /admin/ and /tenant/ in the browser
 - [ ] Make a non-superuser mall admin and a tenant, try /admin/, /tenant/ and the bot with each; link Telegram on /tenant/telegram/
 - [ ] Upload a real photo and video in /admin/ and check them on the API
@@ -22,7 +23,6 @@ Next: demo data, click through on a real phone, then deploy ("Before the first d
 - [ ] Try the new bot in Telegram: all 4 languages, catalog, cart, order
 - [ ] Create the Telegram channel, make the bot its admin, set TELEGRAM_CHANNEL_ID
 - [ ] Link a tenant and an admin on /tenant/telegram/ and /admin/telegram/, then try order notice, channel approval and contact
-- [ ] Independent review of the bot and code endpoints (/code-review) before deploy
 - [ ] Developer: click through the new website yourself (checked so far by an automated browser)
 - [ ] Website: try Telegram verification and password reset with a real bot; check Instagram and video blocks with real data
 - [ ] Replace demo data before the server: promotion banner shows a phone number, floor 2 name and description, duplicate category
@@ -41,6 +41,7 @@ Next: demo data, click through on a real phone, then deploy ("Before the first d
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Independent review of feat/frontend (10 findings) and 8 fixes (0.21.1)
 - [x] Website: featured shops, shop floor on the order page, Instagram player, photo and video rows (0.21.0)
 - [x] New website in design D: all public and buyer pages, 4 languages (0.15.0)
 - [x] Admin 2FA, Instagram cover and title, admin guide (0.14.0)

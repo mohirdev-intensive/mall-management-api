@@ -206,3 +206,11 @@
 - **Muqobil:** faqat parolni almashtirish (hujumchining email'i va sessiyasi qolib ketadi).
 - **Tekshiruv savoli:** parol almashgandan keyin eski refresh token nega bekor qilinishi kerak?
 - **Holat:** needs review
+
+## 2026-12-26 — Mustaqil review va "qulaylik yoki xavfsizlik" tanlovi
+- **Stage / faza:** Phase 4
+- **Qaror / vaziyat:** alohida reviewer 10 ta muammo topdi, 8 tasi tuzatildi. Bot orqali tiklashda tasdiqlangan email saqlanadi, lekin qayta tasdiqlanishi kerak.
+- **Nega:** email tasdiqlangan bo'lib qolsa, sizning raqamingizga hisob ochgan odam uni qaytarib olardi; o'chirilsa, haqiqiy mijoz manzilini yo'qotardi.
+- **Muqobil:** o'chirish (sodda, mijozga noqulay) yoki saqlash (qulay, xavfli).
+- **Tekshiruv savoli:** nega eski email tasdiqlash havolasi parol almashgandan keyin ishlamasligi kerak?
+- **Holat:** needs review

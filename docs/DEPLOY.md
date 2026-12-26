@@ -15,7 +15,7 @@
 - [ ] The code is on branch `feat/frontend` and **not pushed**. Push, merge into `main`, then tag.
 - [ ] `docker-compose.yml` publishes PostgreSQL (`5433`) and the API (`8000`) on every interface. Docker
       bypasses `ufw`, so on a public server bind them to `127.0.0.1` (or remove the `db` port) first.
-- [ ] Set up the reverse proxy: HTTPS, API, `media/` from the volume, request bodies up to 60 MB, the webhook path.
+- [ ] Set up the reverse proxy: HTTPS, API, `media/` from the volume with a CORS header (see "Uploaded files"), request bodies up to 60 MB, the webhook path.
 - [ ] Netlify: `VITE_API_BASE_URL` and `VITE_TELEGRAM_BOT_USERNAME` (username only, never the token).
 - [ ] Server `.env`: `DJANGO_FRONTEND_URL` with `https://` (the bot's site buttons appear only then), SMTP values,
       `TELEGRAM_CHANNEL_ID`, a new `DJANGO_SECRET_KEY` and new database and Redis passwords.
@@ -68,3 +68,15 @@ Floor maps, photos, banners and videos are stored in the `media` Docker volume (
 - Back it up together with the database. `docker compose down -v` deletes it.
 - Django serves `media/` only with `DJANGO_DEBUG=1`. In production the reverse proxy must serve it from the volume (not set up yet).
 - The proxy must accept request bodies of at least 60 MB (videos are up to 50 MB).
+- The proxy must add a CORS header to `media/`: the website on Netlify reads the floor map SVG with
+  `fetch`, and without the header the browser blocks it and the map does not open. Caddy example
+  (not run on a server yet; mount the volume into Caddy as `mall_media:/srv/media:ro`):
+  ```
+  handle_path /media/* {
+      header Access-Control-Allow-Origin "https://<site>.netlify.app"
+      header X-Content-Type-Options nosniff
+      root * /srv/media
+      file_server
+  }
+  ```
+  Check: `curl -sI https://<api-host>/media/<file>` shows `access-control-allow-origin`, and `/map` opens on the site.
