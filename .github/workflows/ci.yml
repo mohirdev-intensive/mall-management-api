@@ -1,0 +1,86 @@
+# Continuous integration: runs the checks on every push and pull request.
+# It only tests and builds. It does not deploy and needs no repository secrets.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:18 # same version as docker-compose.yml
+        env:
+          POSTGRES_DB: mall
+          POSTGRES_USER: mall
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mall -d mall"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Throwaway values for a database that lives only during this run.
+      DJANGO_SECRET_KEY: ci-only-not-a-real-key-0123456789-abcdefghijklmnopqrstuvwxyz
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      POSTGRES_DB: mall
+      POSTGRES_USER: mall
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_HOST: localhost
+    defaults:
+      run:
+        working-directory: src/backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12" # same as src/backend/Dockerfile
+          cache: pip
+          cache-dependency-path: src/backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python manage.py check
+      - name: No model change without a migration
+        run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test
+
+  frontend:
+    name: Website lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24" # same as netlify.toml
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  docs:
+    name: Docs format
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/docs_check.py
