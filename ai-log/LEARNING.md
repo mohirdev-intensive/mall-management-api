@@ -222,3 +222,11 @@
 - **Muqobil:** testlarni faqat o'z kompyuterida ishlatish (unutilishi oson). CI va CD'ni birga qilish (qo'lda deploy ishlagandan keyin yaxshi).
 - **Tekshiruv savoli:** nega CI'da baza paroli ochiq yozilsa bo'ladi, lekin server `.env` dagi parol yozilmaydi?
 - **Holat:** needs review
+
+## 2026-12-27 — prod branch va branch protection
+- **Stage / faza:** Phase 5
+- **Qaror / vaziyat:** server faqat `prod` dan yangilanadi; `prod` ga faqat `main` dan PR.
+- **Nega:** workflow faqat xabar beradi, taqiqni GitHub ruleset qo'yadi (majburiy tekshiruv va PR).
+- **Muqobil:** `main` dan to'g'ridan-to'g'ri deploy (sodda, har bir merge jonli bo'ladi).
+- **Tekshiruv savoli:** nega CI yiqilsa ham ruleset bo'lmasa kod prod'ga kirib ketadi?
+- **Holat:** needs review
