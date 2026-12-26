@@ -186,6 +186,12 @@ export function setAccessToken(token: string | null): void {
   accessToken = token
 }
 
+let sessionEnded: () => void = () => {}
+
+export function onSessionEnded(handler: () => void): void {
+  sessionEnded = handler
+}
+
 // The refresh token rotates on every use, so parallel callers must share one request.
 export function refreshAccessToken(): Promise<boolean> {
   refreshing ??= fetch(`${API_BASE_URL}/api/v1/auth/refresh/`, {
@@ -194,7 +200,13 @@ export function refreshAccessToken(): Promise<boolean> {
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
   })
     .then(async (response) => {
-      accessToken = response.ok ? ((await response.json()) as { access: string }).access : null
+      if (response.ok) {
+        accessToken = ((await response.json()) as { access: string }).access
+      } else if (response.status === 401) {
+        // Only 401 means the session is over; a 429 or 500 must not sign the person out.
+        accessToken = null
+        sessionEnded()
+      }
       return response.ok
     })
     .catch(() => false)
@@ -215,7 +227,8 @@ export async function api<T>(
 
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`
+  const sentToken = accessToken
+  if (sentToken) headers.Authorization = `Bearer ${sentToken}`
 
   const response = await fetch(url, {
     method,
@@ -224,8 +237,11 @@ export async function api<T>(
     credentials: path.startsWith('auth/') ? 'include' : 'same-origin',
     body: body === undefined ? undefined : JSON.stringify(body),
   })
-  // The access token expires after 15 minutes: on 401 refresh once and repeat.
-  if (response.status === 401 && retry && accessToken && (await refreshAccessToken())) {
+  // The access token expires after 15 minutes: on 401 refresh once and repeat. If the session
+  // is over, the repeat goes without a token, so public pages and logout still work.
+  if (response.status === 401 && retry && sentToken) {
+    // Another request may have refreshed or ended the session already.
+    if (accessToken === sentToken) await refreshAccessToken()
     return api<T>(path, options, false)
   }
   const text = await response.text()

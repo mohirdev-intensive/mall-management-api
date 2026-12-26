@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api, refreshAccessToken, setAccessToken, type User } from './api'
+import { api, onSessionEnded, refreshAccessToken, setAccessToken, type User } from './api'
 
 type Session = User & { access: string }
 type AuthValue = {
@@ -24,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    onSessionEnded(() => setUser(null))
     refreshAccessToken()
       .then((ok) => (ok ? reloadUser() : undefined))
       .catch(() => undefined)

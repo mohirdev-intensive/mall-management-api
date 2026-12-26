@@ -109,7 +109,7 @@ export function VerifyPage() {
         <Form key="link" submit={t('byTelegram')} onSubmit={async () => setBot((await api<{ url: string }>('auth/telegram/link/', { method: 'POST' })).url)} />
       )}
 
-      {!user.can_buy && (
+      {(!user.can_buy || (user.email && !user.email_verified)) && (
         <>
           <h2>{t('byEmail')}</h2>
           {!user.email ? (
@@ -171,6 +171,7 @@ export function ResetPage() {
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
   const [step, setStep] = useState<'ask' | 'sent' | 'done'>('ask')
+  const [emailUnverified, setEmailUnverified] = useState(false)
   const choose = (next: typeof way) => {
     setWay(next)
     setStep('ask')
@@ -183,7 +184,8 @@ export function ResetPage() {
 
   // Only confirm/ is called here: asking for a new code would cancel the one from the bot.
   const confirm = async () => {
-    await api('auth/password/reset/telegram/confirm/', { method: 'POST', body: { phone, code, password } })
+    const answer = await api<{ email_unverified: boolean }>('auth/password/reset/telegram/confirm/', { method: 'POST', body: { phone, code, password } })
+    setEmailUnverified(answer.email_unverified)
     setStep('done')
     // The server ended the sessions; a signed-in visitor is signed out here too.
     if (user) await logout().catch(() => undefined)
@@ -193,7 +195,10 @@ export function ResetPage() {
     <div className="auth card">
       <h1>{t('resetTitle')}</h1>
       {step === 'done' ? (
-        <p className="notice notice-ok">{t('passwordChanged')} {t('otherSessionsEnded')} <Link to="/login">{t('login')} →</Link></p>
+        <>
+          <p className="notice notice-ok">{t('passwordChanged')} {t('otherSessionsEnded')} <Link to="/login">{t('login')} →</Link></p>
+          {emailUnverified && <p className="notice">{t('confirmEmailAgain')}</p>}
+        </>
       ) : (
         <>
           <div className="chips">
@@ -273,7 +278,7 @@ export function ProfilePage() {
       <h1>{t('profile')}</h1>
       <p>{user.phone}{user.email && <><br />{user.email}</>}</p>
       {user.can_buy ? <p className="notice notice-ok">{t('verified')}</p> : null}
-      {(!user.can_buy || !user.telegram_linked) && <p><Link to="/verify">{t('verifyTitle')} →</Link></p>}
+      {(!user.can_buy || !user.telegram_linked || (user.email && !user.email_verified)) && <p><Link to="/verify">{t('verifyTitle')} →</Link></p>}
       <Form submit={t(saved ? 'saved' : 'save')} onSubmit={async () => {
         setUser(await api<User>('auth/me/', { method: 'PATCH', body: { name } }))
         setSaved(true)

@@ -5,7 +5,8 @@
   publish = "dist"
   # Skip the Netlify build when nothing in this folder (src/frontend) changed since the last deploy.
   # Exit code 0 = no change = skip. Backend-only commits do not redeploy the frontend.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+  # A build without cache or a redeploy of the same commit (new env value) is never skipped.
+  ignore = '[ -n "$CACHED_COMMIT_REF" ] && [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- .'
 
 [build.environment]
   NODE_VERSION = "24"
