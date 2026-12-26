@@ -5,6 +5,16 @@ hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
 <!--
+## 2026-12-26 — CI with GitHub Actions now, CD later
+Why: developer's decision. CI tests and builds on every push and needs no secrets; all its steps passed on a clean copy (263 tests, website lint and build, docs check).
+Rejected: CD now (no manual deploy has been done yet, needs server access and secrets the day before the demo). Netlify does not wait for CI, so a red run does not stop a Netlify deploy.
+Revisit when: the first manual deploy to DigitalOcean and Netlify has worked.
+
+## 2026-12-26 — Product import/export and adding products through the bot go to the next version
+Why: developer's decision. The demo is on 2026-12-27; today products are added one by one in /tenant/.
+Rejected: building it before the demo (no time left); a multi-row admin form (slow for a large catalog).
+Revisit when: the demo is over and the next version is planned.
+
 ## 2026-12-26 — A bot password reset keeps a verified e-mail but un-verifies it
 Why: The independent review found that the reset deleted the e-mail of a real customer who had verified by e-mail only. Keeping it verified would let someone who opened an account on another person's phone take it back by e-mail. So the address stays, stops working for reset until it is confirmed again, and old confirmation links die (the token now includes the password hash). A never-verified address is still removed. Remaining risk: the real owner confirms an address that is not theirs; the website warns about it.
 Rejected: deleting it (loses the customer's address, and the profile cannot add one), keeping it verified (account takeover).

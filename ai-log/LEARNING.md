@@ -214,3 +214,11 @@
 - **Muqobil:** o'chirish (sodda, mijozga noqulay) yoki saqlash (qulay, xavfli).
 - **Tekshiruv savoli:** nega eski email tasdiqlash havolasi parol almashgandan keyin ishlamasligi kerak?
 - **Holat:** needs review
+
+## 2026-12-26 — CI va CD farqi
+- **Stage / faza:** Phase 4 -> 5
+- **Qaror / vaziyat:** GitHub Actions'da CI yozildi (backend testlari, sayt lint va build, hujjat formati); CD keyinga qoldirildi.
+- **Nega:** CI har push'da kodni toza mashinada tekshiradi, "menda ishlayapti" muammosini ushlaydi. CD serverga o'zi joylaydi, unga server kaliti va sinalgan qo'lda deploy kerak.
+- **Muqobil:** testlarni faqat o'z kompyuterida ishlatish (unutilishi oson). CI va CD'ni birga qilish (qo'lda deploy ishlagandan keyin yaxshi).
+- **Tekshiruv savoli:** nega CI'da baza paroli ochiq yozilsa bo'ladi, lekin server `.env` dagi parol yozilmaydi?
+- **Holat:** needs review

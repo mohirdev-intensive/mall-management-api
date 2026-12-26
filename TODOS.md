@@ -34,6 +34,10 @@ Next: commit, demo data, click through on a real phone, then deploy ("Before the
 - [ ] Stakeholder: confirm in writing the answers of 2026-12-22 (#5–#9, #13, #20, #23); #24 answered: the mall does not hide promotions
 - [ ] Floor plans: check against docs/chizma_talablari.md before import
 - [ ] Developer: fit Stage 5b (marketplace: cart, orders) into the 6-day plan. Bot is minimal, 2FA after 27 December. Stage 5b still needs a cut or an extended date (#12)
+- [ ] Next version (after the demo): product import/export for shops with django-import-export, each shop only its own products
+- [ ] Next version (after the demo): shops add their own products through the Telegram bot
+- [ ] Push the CI workflow and check that the first GitHub Actions run is green
+- [ ] CD: deploy automatically only after CI passes, added after the first manual deploy
 
 ## Phases
 - [ ] 4. Build: stage by stage, VERSION + CHANGELOG + git tag per stage (Stage 1 tagged v0.1.0)
