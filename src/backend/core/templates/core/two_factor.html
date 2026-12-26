@@ -19,4 +19,8 @@
   <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus>
   <input type="submit" value="Tasdiqlash">
 </form>
+<form method="post" action="logout/" style="margin-top:1em">
+  {% csrf_token %}
+  <button type="submit" class="button">Boshqa hisob bilan kirish</button>
+</form>
 {% endblock %}

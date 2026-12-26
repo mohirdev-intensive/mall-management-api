@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Savdo markazi API
-  version: 0.20.0
+  version: 0.21.1
   description: |-
     Savdo markazi portali: katalog, hisob, savat va buyurtma. Narxlar butun so‘mda.
 
@@ -361,7 +361,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Detail'
+                $ref: '#/components/schemas/TelegramResetDone'
           description: ''
         '400':
           content:
@@ -3085,6 +3085,17 @@ components:
       - code
       - password
       - phone
+    TelegramResetDone:
+      type: object
+      properties:
+        detail:
+          type: string
+        email_unverified:
+          type: boolean
+          description: Email saqlandi, lekin qayta tasdiqlash kerak
+      required:
+      - detail
+      - email_unverified
     TelegramResetRequest:
       type: object
       properties:

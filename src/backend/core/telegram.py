@@ -68,26 +68,34 @@ def reset_contact(telegram_id, contact_user_id, contact_phone):
         return None
     if contact_user_id != telegram_id:
         return 'contact_not_yours', None
-    waiting.update(reset_until=None)
     phone = contact_number(contact_phone)
     user = User.objects.filter(phone=phone, role=User.Role.CUSTOMER, is_active=True).first() if phone else None
+    if user is not None and recently_sent(user, VerificationCode.Purpose.PASSWORD_RESET):
+        return 'reset_wait', None  # the window stays open, so sharing again later works
+    waiting.update(reset_until=None)
     if user is None:
         return 'reset_no_account', None
-    if recently_sent(user, VerificationCode.Purpose.PASSWORD_RESET):
-        return 'reset_wait', None
     return 'reset_code', create_code(user, VerificationCode.Purpose.PASSWORD_RESET, telegram_id=telegram_id)
 
 
 def apply_bot_reset(user, telegram_id):
-    """After a code from reset_contact was typed: the person owns this phone."""
+    """After a code from reset_contact was typed: the person owns this phone.
+
+    True if a verified e-mail stayed on the account but must be confirmed again.
+    """
+    email_unverified = False
     if not user.phone_verified:
-        # Whoever opened this account never proved the phone. Their e-mail must not stay as a way back in.
-        user.email = ''
+        # Whoever opened this account never proved the phone, so their e-mail must not stay a way
+        # back in. A verified address may still be the owner's own: keep it, but ask to confirm again.
+        email_unverified = user.email_verified
+        if not user.email_verified:
+            user.email = ''
         user.email_verified = False
         user.phone_verified = True
     if not User.objects.filter(telegram_id=telegram_id).exclude(pk=user.pk).exists():
         user.telegram_id = telegram_id
     user.save(update_fields=['email', 'email_verified', 'phone_verified', 'telegram_id'])
+    return email_unverified
 
 
 def contact_number(raw):

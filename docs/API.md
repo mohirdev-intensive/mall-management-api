@@ -842,7 +842,7 @@ Javob `200`:
 
 `phone`, `code`, `password`.
 
-Parametrlar: Kod botdan ham olinadi: `https://t.me/<bot>?start=reset`. Parol o‘zgarsa eski sessiyalar tugaydi.
+Parametrlar: Kod botdan ham olinadi: `https://t.me/<bot>?start=reset`. Parol o‘zgarsa eski sessiyalar tugaydi. `email_unverified: true` bo‘lsa, email qayta tasdiqlanishi kerak.
 
 So‘rov:
 ```json

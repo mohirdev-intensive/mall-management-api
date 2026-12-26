@@ -300,9 +300,17 @@ class PasswordResetConfirmView(AuthThrottleMixin, APIView):
             validate_password(password, user=user)
         except DjangoValidationError as error:
             return Response({'password': list(error.messages)}, status=status.HTTP_400_BAD_REQUEST)
-        user.set_password(password)
-        user.save(update_fields=['password'])
+        with transaction.atomic():
+            user.set_password(password)
+            user.save(update_fields=['password'])
+            _end_sessions(user)
         return Response({'detail': 'Password changed. Log in with the new password.'})
+
+
+def _end_sessions(user):
+    """Sessions opened with the old password end (access tokens live 15 minutes at most)."""
+    for token in OutstandingToken.objects.filter(user=user, blacklistedtoken__isnull=True):
+        BlacklistedToken.objects.get_or_create(token=token)
 
 
 def _user_from_uid(uid):
@@ -386,9 +394,7 @@ class TelegramPasswordResetConfirmView(AuthThrottleMixin, APIView):
         with transaction.atomic():
             user.set_password(password)
             user.save(update_fields=['password'])
-            if row.telegram_id is not None:
-                apply_bot_reset(user, row.telegram_id)
-            # Sessions opened with the old password end (access tokens live 15 minutes at most).
-            for token in OutstandingToken.objects.filter(user=user, blacklistedtoken__isnull=True):
-                BlacklistedToken.objects.get_or_create(token=token)
-        return Response({'detail': 'Password changed. Log in with the new password.'})
+            email_unverified = row.telegram_id is not None and apply_bot_reset(user, row.telegram_id)
+            _end_sessions(user)
+        return Response({'detail': 'Password changed. Log in with the new password.',
+                         'email_unverified': email_unverified})

@@ -14,7 +14,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from .admin_2fa import two_factor
+from .admin_2fa import leave_two_factor, two_factor
 
 from .admin_telegram import link_telegram
 from .models import (
@@ -67,6 +67,7 @@ class TelegramLinkSite(AdminSite):
         second_step = never_cache(csrf_protect(partial(two_factor, self)))
         return [
             path('2fa/', second_step, name='two_factor'),
+            path('2fa/logout/', never_cache(csrf_protect(partial(leave_two_factor, self))), name='two_factor_logout'),
             path('telegram/', page, name='telegram'),
         ] + super().get_urls()
 

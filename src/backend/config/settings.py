@@ -29,6 +29,11 @@ def env_bool(name, default=False):
     return os.environ.get(name, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
 
 
+def env_on_unless_zero(name):
+    """For security switches: only an explicit 0 turns them off, an empty value does not."""
+    return os.environ.get(name, '').strip() != '0'
+
+
 def env_required(name):
     value = os.environ.get(name, '').strip()
     if not value:
@@ -189,7 +194,7 @@ AUTHENTICATION_BACKENDS = [
 
 # Second factor for the two admin sites: a 6-digit code from an authenticator app (core/admin_2fa.py).
 # On unless DJANGO_ADMIN_2FA=0. The customer API is not affected.
-ADMIN_2FA = env_bool('DJANGO_ADMIN_2FA', default=True)
+ADMIN_2FA = env_on_unless_zero('DJANGO_ADMIN_2FA')
 OTP_TOTP_ISSUER = 'Savdo markazi'  # the account name shown in the authenticator app
 TEST_RUNNER = 'core.test_runner.TestRunner'
 

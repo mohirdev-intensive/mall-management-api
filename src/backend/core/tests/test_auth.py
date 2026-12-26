@@ -6,6 +6,7 @@ from django.test import override_settings
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from rest_framework.test import APITestCase
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from core.models import User
 from core.phone import normalize_phone
@@ -231,6 +232,21 @@ class PasswordResetTests(APITestCase):
         self.assertEqual(again.status_code, 400)  # a used link stops working
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password('New-strong-2026'))
+
+    def test_reset_by_email_ends_open_sessions(self):
+        self.user.email_verified = True
+        self.user.save()
+        old_session = RefreshToken.for_user(self.user)
+        uid = urlsafe_base64_encode(force_bytes(self.user.pk))
+        token = default_token_generator.make_token(self.user)
+
+        response = self.client.post('/api/v1/auth/password/reset/confirm/',
+                                    {'uid': uid, 'token': token, 'password': 'New-strong-2026'}, format='json')
+        self.client.cookies['refresh_token'] = str(old_session)
+        refreshed = self.client.post('/api/v1/auth/refresh/', HTTP_X_REQUESTED_WITH='fetch')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(refreshed.status_code, 401)
 
     def test_answer_is_the_same_for_unknown_email(self):
         response = self.client.post('/api/v1/auth/password/reset/', {'email': 'nobody@example.com'}, format='json')

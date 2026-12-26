@@ -237,7 +237,7 @@ ENDPOINTS = [
     ('tg_link', 'Tasdiqlash', 'POST', '/auth/telegram/link/', USER, 'Telegram havolasi', 'Bir martalik bot havolasi, 15 daqiqa amal qiladi.', ''),
     ('tg_verify', 'Tasdiqlash', 'POST', '/auth/telegram/verify/', USER, 'Telefonni kod bilan tasdiqlash', 'Botga kontakt yuborilgach bot bergan 6 xonali `code`. 5 daqiqa, 5 urinish.', ''),
     ('tg_reset', 'Tasdiqlash', 'POST', '/auth/password/reset/telegram/', ANY, 'Parolni Telegram orqali tiklash', '`phone`. Javob har doim bir xil.', ''),
-    ('tg_reset_confirm', 'Tasdiqlash', 'POST', '/auth/password/reset/telegram/confirm/', ANY, 'Telegram kodi bilan yangi parol', '`phone`, `code`, `password`.', 'Kod botdan ham olinadi: `https://t.me/<bot>?start=reset`. Parol o‘zgarsa eski sessiyalar tugaydi.'),
+    ('tg_reset_confirm', 'Tasdiqlash', 'POST', '/auth/password/reset/telegram/confirm/', ANY, 'Telegram kodi bilan yangi parol', '`phone`, `code`, `password`.', 'Kod botdan ham olinadi: `https://t.me/<bot>?start=reset`. Parol o‘zgarsa eski sessiyalar tugaydi. `email_unverified: true` bo‘lsa, email qayta tasdiqlanishi kerak.'),
     ('email_request', 'Tasdiqlash', 'POST', '/auth/email/verify/request/', USER, 'Email xatini yuborish', 'Hisobdagi emailga havola yuboradi.', ''),
     ('email_confirm', 'Tasdiqlash', 'POST', '/auth/email/verify/confirm/', ANY, 'Emailni tasdiqlash', 'Xatdagi `uid` va `token`.', ''),
     ('reset', 'Tasdiqlash', 'POST', '/auth/password/reset/', ANY, 'Parolni tiklash so‘rovi', 'Javob har doim bir xil (email bor-yo‘qligi oshkor bo‘lmaydi).', ''),

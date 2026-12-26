@@ -185,7 +185,10 @@ async def got_contact(message: Message) -> None:
     else:
         key, code = reset
     url = f'{settings.FRONTEND_URL}/reset?step=code'
-    await message.answer(t(key, lang, code=code, url=url), reply_markup=menu_keyboard(lang))
+    # A reset that can be retried keeps the "send my number" button.
+    retry = reset is not None and key in ('reset_wait', 'contact_not_yours')
+    keyboard = contact_keyboard(lang) if retry else menu_keyboard(lang)
+    await message.answer(t(key, lang, code=code, url=url), reply_markup=keyboard)
     # A second message: one message cannot carry both the menu keyboard and a link button.
     rows = site_row(CODE_PAGES[key], lang) if key in CODE_PAGES else []
     if rows:

@@ -8,6 +8,8 @@ After that only the code is asked. A lost phone: the superuser deletes the perso
 from base64 import b32encode
 
 import qrcode
+from django.contrib.auth import logout
+from django.http import HttpResponseNotAllowed
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -15,6 +17,14 @@ from django.utils.safestring import mark_safe
 from django_otp import login as otp_login
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from qrcode.image.svg import SvgPathImage
+
+
+def leave_two_factor(site, request):
+    """Sign out from the code page: without the phone the person could not switch accounts."""
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    logout(request)
+    return redirect(f'{site.name}:login')
 
 
 def two_factor(site, request):

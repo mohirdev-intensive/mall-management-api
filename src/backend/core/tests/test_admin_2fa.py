@@ -1,10 +1,12 @@
 from io import StringIO
+from unittest.mock import patch
 
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django_otp.oath import totp
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from config.settings import env_on_unless_zero
 from core.models import User
 
 
@@ -54,6 +56,18 @@ class AdminTwoFactorTests(TestCase):
         answer = self.client.post('/tenant/2fa/', {'code': wrong, 'next': '/tenant/'})
         self.assertContains(answer, 'Kod xato')
         self.assertEqual(self.client.get('/tenant/').status_code, 302)
+
+    def test_the_code_page_can_be_left_without_the_phone(self):
+        for site, username in (('admin', 'admin'), ('tenant', 'tenant')):
+            self.assertContains(self.sign_in(site, username), 'action="logout/"')
+            self.assertEqual(self.client.get(f'/{site}/2fa/logout/').status_code, 405)
+            self.assertRedirects(self.client.post(f'/{site}/2fa/logout/'), f'/{site}/login/', fetch_redirect_response=False)
+            self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_only_zero_turns_the_second_step_off(self):
+        for value, expected in (('', True), ('1', True), ('0', False)):
+            with patch.dict('os.environ', {'DJANGO_ADMIN_2FA': value}):
+                self.assertIs(env_on_unless_zero('DJANGO_ADMIN_2FA'), expected)
 
     def test_next_cannot_point_to_another_site(self):
         self.sign_in('admin', 'admin')

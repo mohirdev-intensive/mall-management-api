@@ -25,6 +25,10 @@ class DetailSerializer(serializers.Serializer):
     detail = serializers.CharField()
 
 
+class TelegramResetDoneSerializer(DetailSerializer):
+    email_unverified = serializers.BooleanField(help_text='Email saqlandi, lekin qayta tasdiqlash kerak')
+
+
 class UserSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField(allow_blank=True, help_text='Fikr yonida ko‘rinadigan ism')
@@ -296,7 +300,7 @@ doc(auth_views.TelegramVerifyView, 'post', 'Tasdiqlash', 'Telefonni kod bilan ta
 doc(auth_views.TelegramPasswordResetRequestView, 'post', 'Tasdiqlash', 'Parolni Telegram orqali tiklash so‘rovi',
     'Javob har doim bir xil.' + AUTH_LIMIT, DetailSerializer, request=TelegramResetSerializer, errors=[429])
 doc(auth_views.TelegramPasswordResetConfirmView, 'post', 'Tasdiqlash', 'Telegram kodi bilan yangi parol',
-    'Telefon, kod va yangi parol. Kod saytdan so‘ralgan yoki botdan (`t.me/<bot>?start=reset`) olingan bo‘lishi mumkin.' + AUTH_LIMIT, DetailSerializer, request=TelegramResetConfirmSerializer,
+    'Telefon, kod va yangi parol. Kod saytdan so‘ralgan yoki botdan (`t.me/<bot>?start=reset`) olingan bo‘lishi mumkin.' + AUTH_LIMIT, TelegramResetDoneSerializer, request=TelegramResetConfirmSerializer,
     errors=[400, 429])
 doc(auth_views.EmailVerificationRequestView, 'post', 'Tasdiqlash', 'Email xatini yuborish',
     'Hisobdagi emailga havola yuboradi.' + AUTH_LIMIT, DetailSerializer, errors=[400, 401, 429])
