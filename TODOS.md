@@ -1,9 +1,8 @@
 ## Now
-Phase 5 (Ship). 0.21.1 is on main and prod; docker-compose.prod.yml and the Caddy steps are written, tested locally only.
-Next: merge deploy/prod-compose, then first deploy by docs/DEPLOY.md (domain, server .env, Caddy, Netlify).
+Phase 5–6. 0.21.1 is live (mall.linux1.uz, mall-api.linux1.uz); PORTFOLIO.md is filled in.
+Next: maps and demo data on the server, phone test, auth review, README and DEPLOY.md, tags, submission.
 
 ## Open
-- [ ] Developer: make the AI demo video (HeyGen), under 50 MB, and upload it in /admin/
 - [ ] Review nit: the reset confirm answer can tell whether a phone is registered (password similarity check)
 - [ ] Review nit: a star rating cannot be removed while editing a comment
 - [ ] Independent review of the 0.21.1 fixes (auth code) in a fresh session
